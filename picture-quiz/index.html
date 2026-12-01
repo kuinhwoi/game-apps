@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<!--
+  그림 맞추기 퀴즈
+  Copyright (c) 2026 과학교사 구인회. All rights reserved.
+  수업·교육 목적의 비영리 사용(링크 공유 포함)은 자유롭게 할 수 있습니다.
+  제작자의 허락 없이 복제·수정·재배포하거나 상업적으로 이용할 수 없습니다.
+-->
+<html lang="ko">
+<head><meta name="author" content="과학교사 구인회"><meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>그림 맞추기 퀴즈</title>
+<style>
+  :root {
+    --bg: #14161f;
+    --panel: #1e2130;
+    --panel2: #272b3d;
+    --line: #353a52;
+    --text: #eef0f7;
+    --muted: #9aa0b8;
+    --accent: #ffb703;
+    --accent2: #4cc9f0;
+    --good: #52d68a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    overflow: hidden;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- 설정 화면 ---------- */
+  #setup {
+    height: 100%;
+    overflow: auto;
+    padding: 32px 16px 48px;
+  }
+  .setup-wrap { max-width: 760px; margin: 0 auto; }
+  .setup-wrap h1 {
+    margin: 0 0 4px;
+    font-size: 34px;
+    letter-spacing: -0.5px;
+  }
+  .setup-wrap h1 span { color: var(--accent); }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .num {
+    display: inline-grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #222; font-size: 14px; font-weight: 800;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .field {
+    flex: 1; min-width: 220px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    outline: none;
+  }
+  .field:focus { border-color: var(--accent2); }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  .btn:hover { border-color: var(--accent2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: #1b1b1b; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.small { padding: 6px 11px; font-size: 14px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .hint { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 10px; }
+  .hint code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; color: var(--accent2); }
+  .status { margin-top: 12px; font-size: 15px; min-height: 22px; }
+  .status.ok { color: var(--good); }
+  .status.err { color: var(--danger); }
+  .sheet-example {
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 14px;
+    width: 100%;
+  }
+  .sheet-example th, .sheet-example td {
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .sheet-example th { background: #2f3550; color: var(--accent); }
+  .sheet-example td.c { color: var(--muted); text-align: center; width: 36px; background: var(--panel2); }
+  .sheet-example td.url { color: var(--muted); font-size: 12px; word-break: break-all; }
+
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .preset {
+    border: 2px solid var(--line);
+    background: var(--panel2);
+    border-radius: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .preset.on { border-color: var(--accent); color: var(--accent); }
+  .grid-input { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .grid-input input[type=number] {
+    width: 74px; text-align: center;
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 6px; font-size: 18px; font-weight: 700;
+  }
+  .grid-input .total { color: var(--accent); font-weight: 800; font-size: 18px; }
+
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode {
+    border: 2px solid var(--line);
+    background: var(--panel2);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mode b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .mode span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .mode.on { border-color: var(--accent); }
+  .mode.on b { color: var(--accent); }
+  .checks { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--muted); }
+  .checks input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .start-bar { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 8px; }
+  .start-bar .info { color: var(--muted); margin-right: auto; }
+  .start-bar .btn.primary { font-size: 19px; padding: 14px 30px; }
+
+  /* ---------- 게임 화면 ---------- */
+  #game {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .q-count {
+    font-weight: 800; font-size: 18px;
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 6px 12px; white-space: nowrap;
+  }
+  .topic {
+    flex: 1; min-width: 0;
+    font-size: clamp(18px, 2.4vw, 30px);
+    font-weight: 800;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .topic small { color: var(--muted); font-weight: 600; font-size: .6em; margin-right: 8px; }
+  .topbar .tools { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel2); cursor: pointer; font-size: 18px;
+    display: grid; place-items: center;
+  }
+  .icon-btn:hover { border-color: var(--accent2); }
+
+  .stage {
+    flex: 1; min-height: 0;
+    display: grid; place-items: center;
+    padding: 14px;
+    position: relative;
+  }
+  .board {
+    position: relative;
+    width: 640px; height: 480px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0c12;
+    box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    perspective: 1400px;
+  }
+  .board img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: fill;
+    user-select: none; -webkit-user-drag: none;
+  }
+  .board .img-msg {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    text-align: center; padding: 20px;
+    color: var(--muted); font-size: 16px;
+  }
+  .tiles {
+    position: absolute; inset: 0;
+    display: grid;
+  }
+  .tile {
+    position: relative;
+    border: 0; padding: 0; margin: 0;
+    background: transparent;
+    cursor: pointer;
+    perspective: 900px;
+    outline: none;
+  }
+  .tile .inner {
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transition: transform .6s cubic-bezier(.4,.15,.25,1);
+  }
+  .tile .front {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: grid; place-items: center;
+    font-weight: 900;
+    font-size: var(--tile-font, 40px);
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25);
+    box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.35), inset 0 0 0 4px rgba(255,255,255,.12);
+    transition: filter .15s;
+  }
+  .tile:hover .front { filter: brightness(1.15); }
+  .tile.open { cursor: default; pointer-events: none; }
+  .tile.open .inner { transform: rotateY(180deg); }
+  .tiles.no-anim .inner { transition: none !important; }
+  .tile.spot .front {
+    filter: brightness(1.45);
+    box-shadow: inset 0 0 0 5px #fff;
+  }
+  .tile.last .front { }
+  .random-mode .tile { cursor: pointer; }
+
+  .answer-banner {
+    position: absolute; left: 50%; bottom: 6%;
+    transform: translateX(-50%) scale(.6);
+    opacity: 0;
+    background: rgba(15,17,26,.88);
+    border: 3px solid var(--accent);
+    border-radius: 16px;
+    padding: 10px 34px;
+    font-size: clamp(26px, 5vw, 64px);
+    font-weight: 900;
+    color: var(--accent);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: transform .45s cubic-bezier(.2,1.6,.4,1), opacity .3s;
+    z-index: 5;
+    max-width: 94%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .answer-banner.show { transform: translateX(-50%) scale(1); opacity: 1; }
+
+  .num-buffer {
+    position: absolute; top: 18px; right: 22px;
+    background: rgba(0,0,0,.7); border: 2px solid var(--accent2);
+    color: var(--accent2); font-size: 34px; font-weight: 900;
+    border-radius: 12px; padding: 4px 18px; z-index: 6;
+  }
+
+  .bottombar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+  .bottombar .grow { flex: 1; }
+  .progress { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .progress b { color: var(--text); }
+  .seg {
+    display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  }
+  .seg button {
+    border: 0; background: var(--panel2); padding: 9px 14px; cursor: pointer; font-weight: 700; color: var(--muted);
+  }
+  .seg button.on { background: var(--accent2); color: #10202a; }
+  .num-jump { display: inline-flex; gap: 4px; }
+  .num-jump input {
+    width: 70px; text-align: center;
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 4px; font-weight: 700;
+  }
+  .btn.big-random {
+    background: var(--accent2); color: #10202a; border-color: var(--accent2);
+    font-size: 17px; padding: 10px 22px;
+  }
+  .btn.answer { background: var(--accent); color: #1b1b1b; border-color: var(--accent); }
+
+  .ctrl-group { display: contents; }
+  .mini-field {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 14px; font-weight: 600;
+  }
+  .mini-field select {
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 6px; font-weight: 700; color: var(--text);
+  }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .slider-row label { width: 80px; font-weight: 700; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .num-x {
+    width: 78px; text-align: right; margin-right: 4px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 6px; color: var(--accent); font-weight: 800; font-size: 18px;
+  }
+  .slider-val {
+    min-width: 76px; text-align: right;
+    color: var(--accent); font-weight: 800; font-size: 18px;
+  }
+  .board.zoom-mode .tiles { display: none; }
+  .board img.zoomable {
+    transition: transform .9s cubic-bezier(.3,.1,.2,1);
+    will-change: transform;
+  }
+  .board img.zoomable.no-anim { transition: none; }
+  .zoom-badge {
+    position: absolute; top: 12px; left: 12px; z-index: 4;
+    background: rgba(0,0,0,.65); border: 2px solid var(--accent2);
+    color: var(--accent2); font-weight: 900; font-size: clamp(16px, 2vw, 24px);
+    border-radius: 10px; padding: 4px 12px; pointer-events: none;
+  }
+  .board.zoom-mode { cursor: zoom-out; }
+
+  .toast {
+    position: fixed; left: 50%; top: 70px; transform: translateX(-50%);
+    background: #000c; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 18px; z-index: 50; font-size: 15px;
+    transition: opacity .3s; pointer-events: none;
+  }
+
+  .help-panel {
+    position: fixed; inset: 0; background: #000a; z-index: 40;
+    display: grid; place-items: center;
+  }
+  .help-panel .box {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 26px; max-width: 460px; width: 92%;
+  }
+  .help-panel h3 { margin: 0 0 12px; }
+  .help-panel table { width: 100%; border-collapse: collapse; }
+  .help-panel td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .help-panel td:first-child { width: 130px; }
+  kbd {
+    background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 3px;
+    border-radius: 6px; padding: 1px 7px; font-family: inherit; font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .modes { grid-template-columns: 1fr; }
+    .bottombar { justify-content: center; }
+    .bottombar .grow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= 설정 화면 ======================= -->
+<section id="setup">
+  <div class="setup-wrap">
+    <h1>🧩 그림 맞추기 <span>퀴즈</span></h1>
+    <p class="lead">타일을 하나씩 뒤집어 사진의 일부를 보고, 무엇인지 맞혀 보세요.</p>
+
+    <div class="card">
+      <h2><span class="num">1</span> 퀴즈 불러오기</h2>
+      <div class="row">
+        <input id="sheetUrl" class="field" type="text"
+               placeholder="구글 시트 주소를 붙여 넣으세요 (https://docs.google.com/spreadsheets/d/...)">
+        <button id="loadSheet" class="btn primary">불러오기</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="loadSample" class="btn small">샘플 퀴즈로 해 보기</button>
+        <label class="btn small" style="cursor:pointer">
+          CSV 파일 열기
+          <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
+        </label>
+      </div>
+      <div id="loadStatus" class="status"></div>
+      <div class="hint">
+        구글 시트에 아래처럼 <b>주제 · 정답 · 이미지 주소</b> 3개 열을 만들고,
+        <b>공유 → 일반 액세스 → "링크가 있는 모든 사용자" (뷰어)</b> 로 바꾼 뒤 주소를 붙여 넣으세요.
+        여러 시트(탭)가 있으면 원하는 탭을 연 상태의 주소(<code>#gid=...</code> 포함)를 복사하세요.
+      </div>
+      <table class="sheet-example">
+        <tr><td class="c"></td><th>A</th><th>B</th><th>C</th></tr>
+        <tr><td class="c">1</td><td><b>주제</b></td><td><b>정답</b></td><td><b>이미지 주소</b></td></tr>
+        <tr><td class="c">2</td><td>동물</td><td>고양이</td><td class="url">https://upload.wikimedia.org/…/Cat03.jpg</td></tr>
+        <tr><td class="c">3</td><td>세계의 건축물</td><td>에펠탑</td><td class="url">https://drive.google.com/file/d/…/view</td></tr>
+      </table>
+      <div class="hint">
+        이미지 주소는 인터넷에서 바로 열리는 그림 주소(.jpg, .png 등)나 <b>구글 드라이브 공유 링크</b>를 쓸 수 있습니다.
+        드라이브 사진도 "링크가 있는 모든 사용자"로 공유해야 보입니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span> 퀴즈 방식</h2>
+      <div class="modes">
+        <button class="mode gtype" data-game="tile">
+          <b>🧩 타일 뒤집기</b>
+          <span>번호 타일을 하나씩 뒤집어 사진의 일부를 보여 줍니다.</span>
+        </button>
+        <button class="mode gtype" data-game="zoom">
+          <b>🔍 확대 → 축소</b>
+          <span>사진 일부를 크게 확대해 보여 주고, 한 단계씩 축소하며 전체를 드러냅니다.</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="zoomSettings">
+    <div class="card">
+      <h2><span class="num">3</span> 배율과 단계</h2>
+      <div class="slider-row">
+        <label for="zoomStart">시작 배율</label>
+        <input id="zoomStart" type="range" min="0" max="1000" step="1" value="500">
+        <span class="slider-val"><input id="zoomStartNum" class="num-x" type="number" min="1.2" max="100" step="0.1" value="8">배</span>
+      </div>
+      <div class="presets" id="zoomPresets"></div>
+      <div class="slider-row">
+        <label for="zoomSteps">단계 수</label>
+        <input id="zoomSteps" type="range" min="2" max="15" step="1" value="6">
+        <span class="slider-val" id="zoomStepsVal">6단계</span>
+      </div>
+      <div class="hint" id="zoomPreview"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span> 확대 위치</h2>
+      <div class="modes">
+        <button class="mode zfocus" data-focus="random">
+          <b>🎯 랜덤 위치</b>
+          <span>문제마다 사진의 아무 곳이나 골라 확대합니다. 퀴즈 중에 위치를 다시 고를 수 있습니다.</span>
+        </button>
+        <button class="mode zfocus" data-focus="center">
+          <b>⊙ 가운데</b>
+          <span>항상 사진 가운데를 확대합니다.</span>
+        </button>
+      </div>
+    </div>
+    </div>
+
+    <div id="tileSettings">
+    <div class="card">
+      <h2><span class="num">3</span> 타일 개수</h2>
+      <div class="presets" id="presets"></div>
+      <div class="grid-input">
+        가로 <input id="cols" type="number" min="1" max="20" value="4">
+        ×
+        세로 <input id="rows" type="number" min="1" max="20" value="4">
+        = <span class="total" id="tileTotal">16</span>개
+        <span class="hint" style="margin:0">(가로·세로 각각 최대 20)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span> 공개 방식</h2>
+      <div class="modes">
+        <button class="mode" data-mode="select">
+          <b>🔢 번호 선택</b>
+          <span>학생이 고른 번호의 타일을 눌러 뒤집습니다. 키보드로 번호를 입력해도 됩니다.</span>
+        </button>
+        <button class="mode" data-mode="random">
+          <b>🎲 랜덤</b>
+          <span>버튼(또는 스페이스바)을 누르면 무작위 타일이 룰렛처럼 골라져 뒤집힙니다.</span>
+        </button>
+      </div>
+    </div>
+    </div>
+
+    <div class="card">
+      <div class="checks" style="margin-top:0">
+        <label><input type="checkbox" id="shuffle"> 문제 순서 섞기</label>
+        <label><input type="checkbox" id="sound" checked> 효과음</label>
+        <label><input type="checkbox" id="showTopic" checked> 주제(힌트) 보이기</label>
+      </div>
+    </div>
+
+    <div class="start-bar">
+      <span class="info" id="quizInfo">불러온 퀴즈가 없습니다.</span>
+      <button id="startBtn" class="btn primary" disabled>퀴즈 시작 ▶</button>
+    </div>
+    <footer class="credit">
+      <a href="../">← 수업 게임 앱</a> ·
+      제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.01)
+    </footer>
+  </div>
+</section>
+
+<!-- 저작권 안내 -->
+<style>
+.credit{text-align:center;color:var(--muted);font-size:14px;margin-top:28px;line-height:1.8}
+.credit a{color:var(--muted)}
+.cpy-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;pointer-events:auto}
+#cpyDlg{max-width:min(40em,92vw);max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#18233a;background:#fff;line-height:1.55;font-size:clamp(15px,1.05vw,21px);text-align:left;text-shadow:none}
+#cpyDlg::backdrop{background:rgba(15,20,35,.55)}
+#cpyDlg h3{margin:0 0 .4em;font-size:1.35em}
+#cpyDlg h4{margin:.8em 0 .1em;font-size:1em}
+#cpyDlg ul{margin:.2em 0 .5em;padding-left:1.4em}
+#cpyDlg p{margin:.4em 0}
+#cpyDlg .cpy-s{color:#5d6b82;font-size:.9em}
+#cpyDlg .cpy-ok{color:#237032}#cpyDlg .cpy-no{color:#c92a2a}
+#cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
+<p><b>「그림 맞추기 퀴즈」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
+<p class="cpy-s">화면 디자인, 문구, 퀴즈 진행 방식, 프로그램 코드는 제작자가 만들었습니다.</p>
+<p class="cpy-s">샘플 퀴즈의 사진(고양이, 에펠탑, 모나리자, 해바라기)은 Wikimedia Commons에서 불러오며, 각 사진의 사용 조건을 따릅니다. 선생님이 구글 시트에 넣은 사진은 그 사진의 사용 조건을 따릅니다.</p>
+<h4 class="cpy-ok">✅ 자유롭게 할 수 있어요</h4>
+<ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li><li>이 앱의 주소(링크)를 나누기</li><li>화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)</li></ul>
+<h4 class="cpy-no">⛔ 허락 없이 할 수 없어요</h4>
+<ul><li>앱 파일을 복제해 다른 사이트나 저장소에 올리기</li><li>내용이나 코드를 고쳐서 배포하기</li><li>판매·유료 강의·광고 등 상업적으로 이용하기</li><li>제작자 표기를 지우거나 바꾸기</li></ul>
+<p class="cpy-s">위에 없는 방법으로 쓰려면 제작자에게 먼저 허락을 받아 주세요.</p>
+<button class="cpy-cb" type="button">닫기</button></dialog>
+<script>
+document.addEventListener('click',function(e){if(!e.target.closest)return;var b=e.target.closest('.cpy-btn');if(b){e.preventDefault();e.stopPropagation();var d=document.getElementById('cpyDlg');if(d.showModal)d.showModal();else d.setAttribute('open','');}
+if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg');if(d2.close)d2.close();else d2.removeAttribute('open');}},true);
+</script>
+
+<!-- ======================= 게임 화면 ======================= -->
+<section id="game" class="hidden">
+  <div class="topbar">
+    <div class="q-count" id="qCount">1 / 1</div>
+    <div class="topic" id="topic"></div>
+    <div class="tools">
+      <button class="icon-btn" id="helpBtn" title="단축키 (H)">⌨️</button>
+      <button class="icon-btn" id="fsBtn" title="전체 화면 (F)">⛶</button>
+      <button class="icon-btn" id="setupBtn" title="설정으로">⚙️</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="board" id="board">
+      <img id="quizImg" alt="">
+      <div class="img-msg hidden" id="imgMsg"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="zoom-badge hidden" id="zoomBadge"></div>
+      <div class="answer-banner" id="answerBanner"></div>
+    </div>
+    <div class="num-buffer hidden" id="numBuffer"></div>
+  </div>
+
+  <div class="bottombar">
+    <button class="btn" id="prevBtn" title="이전 문제 (←)">◀ 이전</button>
+    <span class="ctrl-group" id="tileCtrls">
+      <div class="seg" id="modeSeg">
+        <button data-mode="select">🔢 번호</button>
+        <button data-mode="random">🎲 랜덤</button>
+      </div>
+      <div class="num-jump" id="numJump">
+        <input id="numInput" type="number" min="1" placeholder="번호">
+        <button class="btn" id="numGo">열기</button>
+      </div>
+      <button class="btn big-random hidden" id="randomBtn" title="스페이스바">🎲 랜덤 열기</button>
+    </span>
+    <span class="ctrl-group hidden" id="zoomCtrls">
+      <button class="btn big-random" id="zoomOutBtn" title="스페이스바">🔍 한 단계 축소</button>
+      <label class="mini-field">시작
+        <select id="gZoomStart"></select>
+      </label>
+      <label class="mini-field">단계
+        <select id="gZoomSteps"></select>
+      </label>
+      <button class="btn" id="refocusBtn" title="다른 곳 확대 (P)">🎯 위치 바꾸기</button>
+    </span>
+    <button class="btn" id="undoBtn" title="되돌리기 (Z)">↶ 되돌리기</button>
+    <span class="progress" id="progress"></span>
+    <span class="grow"></span>
+    <button class="btn" id="coverBtn" title="다시 덮기 (R)">다시 덮기</button>
+    <button class="btn answer" id="answerBtn" title="정답 (A)">정답 보기</button>
+    <button class="btn" id="nextBtn" title="다음 문제 (→)">다음 ▶</button>
+  </div>
+</section>
+
+<div class="help-panel hidden" id="helpPanel">
+  <div class="box">
+    <h3>⌨️ 단축키</h3>
+    <table>
+      <tr><td><kbd>숫자</kbd> + <kbd>Enter</kbd></td><td>해당 번호 타일 열기</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>랜덤 타일 열기 / 한 단계 축소</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>되돌리기 (타일 덮기 / 한 단계 확대)</td></tr>
+      <tr><td><kbd>A</kbd></td><td>정답 보기 (전체 공개)</td></tr>
+      <tr><td><kbd>R</kbd></td><td>다시 덮기 / 처음 배율로</td></tr>
+      <tr><td><kbd>P</kbd></td><td>확대 모드: 다른 곳 확대</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>이전 / 다음 문제</td></tr>
+      <tr><td><kbd>M</kbd></td><td>번호 ↔ 랜덤 모드 전환</td></tr>
+      <tr><td><kbd>F</kbd></td><td>전체 화면</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>창 닫기</td></tr>
+    </table>
+    <div style="text-align:right;margin-top:14px"><button class="btn" id="helpClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- 샘플 퀴즈 ----------
+  const SAMPLE = [
+    { topic: '동물', answer: '고양이', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1280px-Cat03.jpg' },
+    { topic: '세계의 건축물', answer: '에펠탑', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/960px-Tour_Eiffel_Wikimedia_Commons.jpg' },
+    { topic: '명화', answer: '모나리자', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/960px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg' },
+    { topic: '식물', answer: '해바라기', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/1280px-Sunflower_sky_backdrop.jpg' },
+  ];
+
+  const TILE_COLORS = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#8e5bd6', '#e76f9b', '#3aa655', '#d68c1e'];
+  const PRESETS = [[2,2],[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6],[8,6],[8,8],[10,8],[10,10],[12,10],[15,12],[20,15]];
+  const STORE_KEY = 'pictureQuiz.settings.v1';
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- 상태 ----------
+  const settings = Object.assign({
+    sheetUrl: '', cols: 4, rows: 4, mode: 'select', shuffle: false, sound: true, showTopic: true,
+    game: 'tile', zoomStart: 8, zoomSteps: 6, zoomFocus: 'random',
+  }, loadSettings());
+
+  let zoomStep = 0;           // 현재 확대 단계 (0 = 시작 배율)
+  let zoomFocusPt = [0.5, 0.5];
+
+  let quiz = [];          // 원본 목록
+  let order = [];         // 진행 순서
+  let qi = 0;             // 현재 문제 index (order 기준)
+  let opened = new Set(); // 열린 타일 번호
+  let history = [];       // 연 순서
+  let answered = false;
+  let busy = false;       // 룰렛 진행 중
+  let numBuf = '', numTimer = null;
+  let imgRatio = 4 / 3;
+
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
+  }
+  function saveSettings() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch {}
+  }
+
+  // ---------- 설정 화면 UI ----------
+  const presetsEl = $('presets');
+  PRESETS.forEach(([c, r]) => {
+    const b = document.createElement('button');
+    b.className = 'preset';
+    b.textContent = `${c}×${r} (${c * r})`;
+    b.dataset.c = c; b.dataset.r = r;
+    b.onclick = () => { settings.cols = c; settings.rows = r; syncGridUI(); saveSettings(); };
+    presetsEl.appendChild(b);
+  });
+
+  function clampInt(v, lo, hi, def) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return def;
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function syncGridUI() {
+    $('cols').value = settings.cols;
+    $('rows').value = settings.rows;
+    $('tileTotal').textContent = settings.cols * settings.rows;
+    presetsEl.querySelectorAll('.preset').forEach(b => {
+      b.classList.toggle('on', +b.dataset.c === settings.cols && +b.dataset.r === settings.rows);
+    });
+  }
+  ['cols', 'rows'].forEach(k => {
+    $(k).addEventListener('input', () => {
+      settings[k] = clampInt($(k).value, 1, 20, settings[k]);
+      $('tileTotal').textContent = settings.cols * settings.rows;
+      presetsEl.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('on', +b.dataset.c === settings.cols && +b.dataset.r === settings.rows);
+      });
+      saveSettings();
+    });
+    $(k).addEventListener('change', syncGridUI);
+  });
+
+  function syncModeUI() {
+    document.querySelectorAll('.mode[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === settings.mode));
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === settings.mode));
+    const isRandom = settings.mode === 'random';
+    $('randomBtn').classList.toggle('hidden', !isRandom);
+    $('numJump').classList.toggle('hidden', isRandom);
+    $('board').classList.toggle('random-mode', isRandom);
+  }
+  document.querySelectorAll('.mode[data-mode], #modeSeg button').forEach(b => {
+    b.addEventListener('click', () => { setMode(b.dataset.mode); });
+  });
+  function setMode(m) {
+    settings.mode = m; saveSettings(); syncModeUI();
+  }
+
+  // ---------- 퀴즈 방식 / 확대 설정 ----------
+  const ZOOM_MIN = 1.2, ZOOM_MAX = 100;
+  const ZOOM_START_OPTS = [1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100];
+  const fmtX = (x) => (Math.round(x * 10) / 10) + '배';
+  const clampZoom = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+  // 슬라이더는 로그 눈금: 낮은 배율은 촘촘하게, 높은 배율은 넓게 고를 수 있다
+  const sliderToZoom = (v) => {
+    const z = ZOOM_MIN * Math.pow(ZOOM_MAX / ZOOM_MIN, v / 1000);
+    const step = z < 3 ? 0.1 : z < 10 ? 0.5 : z < 30 ? 1 : 5;
+    return clampZoom(Math.round(Math.round(z / step) * step * 10) / 10);
+  };
+  const zoomToSlider = (z) => Math.round(1000 * Math.log(clampZoom(z) / ZOOM_MIN) / Math.log(ZOOM_MAX / ZOOM_MIN));
+  settings.zoomStart = clampZoom(+settings.zoomStart || 8);
+
+  function syncGameUI() {
+    const zoom = settings.game === 'zoom';
+    document.querySelectorAll('.gtype').forEach(b => b.classList.toggle('on', b.dataset.game === settings.game));
+    document.querySelectorAll('.zfocus').forEach(b => b.classList.toggle('on', b.dataset.focus === settings.zoomFocus));
+    $('zoomSettings').classList.toggle('hidden', !zoom);
+    $('tileSettings').classList.toggle('hidden', zoom);
+    $('zoomStart').value = zoomToSlider(settings.zoomStart);
+    if (document.activeElement !== $('zoomStartNum')) $('zoomStartNum').value = Math.round(settings.zoomStart * 10) / 10;
+    $('zoomSteps').value = settings.zoomSteps;
+    $('zoomStepsVal').textContent = settings.zoomSteps + '단계';
+    $('zoomPresets').querySelectorAll('.preset').forEach(b => b.classList.toggle('on', +b.dataset.z === settings.zoomStart));
+    $('zoomPreview').textContent = '배율 변화: ' + zoomLevels().map(fmtX).join(' → ');
+    // 게임 화면 컨트롤
+    $('tileCtrls').classList.toggle('hidden', zoom);
+    $('zoomCtrls').classList.toggle('hidden', !zoom);
+    $('board').classList.toggle('zoom-mode', zoom);
+    $('quizImg').classList.toggle('zoomable', zoom);
+    $('coverBtn').textContent = zoom ? '처음 배율로' : '다시 덮기';
+    $('coverBtn').title = zoom ? '처음 배율로 (R)' : '다시 덮기 (R)';
+    syncZoomSelects();
+  }
+  function syncZoomSelects() {
+    const s1 = $('gZoomStart'), s2 = $('gZoomSteps');
+    const starts = [...new Set([...ZOOM_START_OPTS, settings.zoomStart])].sort((a, b) => a - b);
+    s1.innerHTML = starts.map(z => `<option value="${z}">${fmtX(z)}</option>`).join('');
+    s1.value = settings.zoomStart;
+    let h = '';
+    for (let n = 2; n <= 15; n++) h += `<option value="${n}">${n}단계</option>`;
+    s2.innerHTML = h;
+    s2.value = settings.zoomSteps;
+  }
+
+  [2, 3, 5, 8, 12, 20, 30, 50, 75, 100].forEach(z => {
+    const b = document.createElement('button');
+    b.className = 'preset';
+    b.textContent = z + '배';
+    b.dataset.z = z;
+    b.onclick = () => { settings.zoomStart = z; saveSettings(); syncGameUI(); };
+    $('zoomPresets').appendChild(b);
+  });
+  document.querySelectorAll('.gtype').forEach(b => b.addEventListener('click', () => {
+    settings.game = b.dataset.game; saveSettings(); syncGameUI();
+  }));
+  document.querySelectorAll('.zfocus').forEach(b => b.addEventListener('click', () => {
+    settings.zoomFocus = b.dataset.focus; saveSettings(); syncGameUI();
+  }));
+  $('zoomStart').addEventListener('input', () => {
+    settings.zoomStart = sliderToZoom(+$('zoomStart').value); saveSettings(); syncGameUI();
+  });
+  $('zoomStartNum').addEventListener('input', () => {
+    const z = parseFloat($('zoomStartNum').value);
+    if (!isNaN(z) && z >= ZOOM_MIN && z <= ZOOM_MAX) { settings.zoomStart = z; saveSettings(); syncGameUI(); }
+  });
+  $('zoomStartNum').addEventListener('change', () => {
+    const z = parseFloat($('zoomStartNum').value);
+    settings.zoomStart = clampZoom(isNaN(z) ? 8 : z);
+    $('zoomStartNum').value = Math.round(settings.zoomStart * 10) / 10;
+    saveSettings(); syncGameUI();
+  });
+  $('zoomSteps').addEventListener('input', () => {
+    settings.zoomSteps = parseInt($('zoomSteps').value, 10); saveSettings(); syncGameUI();
+  });
+  $('gZoomStart').addEventListener('change', () => {
+    settings.zoomStart = parseFloat($('gZoomStart').value); saveSettings(); syncGameUI(); resetZoom(true);
+  });
+  $('gZoomSteps').addEventListener('change', () => {
+    settings.zoomSteps = parseInt($('gZoomSteps').value, 10); saveSettings(); syncGameUI(); resetZoom(true);
+  });
+
+  // 시작 배율에서 1배까지 단계별 배율 (일정한 비율로 줄어듦)
+  function zoomLevels() {
+    const n = Math.max(2, settings.zoomSteps), s = Math.max(1, settings.zoomStart);
+    const out = [];
+    for (let k = 0; k < n; k++) out.push(Math.pow(s, (n - 1 - k) / (n - 1)));
+    return out;
+  }
+
+  ['shuffle', 'sound', 'showTopic'].forEach(k => {
+    $(k).checked = !!settings[k];
+    $(k).addEventListener('change', () => { settings[k] = $(k).checked; saveSettings(); });
+  });
+
+  $('sheetUrl').value = settings.sheetUrl || '';
+  syncGridUI();
+  syncModeUI();
+  syncGameUI();
+
+  // ---------- 퀴즈 불러오기 ----------
+  function setStatus(msg, type) {
+    const el = $('loadStatus');
+    el.textContent = msg;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function setQuiz(list, sourceLabel) {
+    quiz = list;
+    $('startBtn').disabled = quiz.length === 0;
+    $('quizInfo').textContent = quiz.length
+      ? `${sourceLabel} · 문제 ${quiz.length}개 준비됨`
+      : '불러온 퀴즈가 없습니다.';
+  }
+
+  $('loadSample').onclick = () => {
+    setQuiz(SAMPLE.slice(), '샘플 퀴즈');
+    setStatus(`샘플 퀴즈 ${SAMPLE.length}문제를 불러왔습니다.`, 'ok');
+  };
+
+  $('loadSheet').onclick = () => loadFromSheet($('sheetUrl').value.trim());
+  $('sheetUrl').addEventListener('keydown', e => { if (e.key === 'Enter') $('loadSheet').click(); });
+
+  $('csvFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const list = rowsToQuiz(parseCSV(text.replace(/^﻿/, '')));
+      if (!list.length) throw new Error('이미지 주소가 있는 행을 찾지 못했습니다.');
+      setQuiz(list, f.name);
+      setStatus(`"${f.name}"에서 문제 ${list.length}개를 불러왔습니다.`, 'ok');
+    } catch (err) {
+      setStatus('CSV를 읽지 못했습니다: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  });
+
+  function buildCsvUrl(url) {
+    if (!url) throw new Error('구글 시트 주소를 입력해 주세요.');
+    // 웹에 게시된 주소 (/d/e/2PACX-.../pubhtml)
+    let m = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+    if (m) {
+      const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
+      return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${gid ? '&gid=' + gid : ''}`;
+    }
+    m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (m) {
+      const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1] || '0';
+      return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`;
+    }
+    if (/^[a-zA-Z0-9-_]{30,}$/.test(url)) {
+      return `https://docs.google.com/spreadsheets/d/${url}/gviz/tq?tqx=out:csv&headers=1&gid=0`;
+    }
+    if (/^https?:\/\//.test(url)) return url; // 기타 CSV 주소
+    throw new Error('구글 시트 주소 형식이 아닙니다.');
+  }
+
+  async function loadFromSheet(url) {
+    let csvUrl;
+    try { csvUrl = buildCsvUrl(url); } catch (e) { setStatus(e.message, 'err'); return; }
+    settings.sheetUrl = url; saveSettings();
+    setStatus('불러오는 중…');
+    $('loadSheet').disabled = true;
+    try {
+      const res = await fetch(csvUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (/^\s*<!DOCTYPE|<html/i.test(text)) {
+        throw new Error('시트가 공개되어 있지 않습니다. 공유 설정을 "링크가 있는 모든 사용자"로 바꿔 주세요.');
+      }
+      const list = rowsToQuiz(parseCSV(text.replace(/^﻿/, '')));
+      if (!list.length) throw new Error('이미지 주소가 들어 있는 행을 찾지 못했습니다. 열 구성을 확인해 주세요.');
+      setQuiz(list, '구글 시트');
+      setStatus(`구글 시트에서 문제 ${list.length}개를 불러왔습니다.`, 'ok');
+    } catch (err) {
+      const msg = err instanceof TypeError
+        ? '시트를 불러오지 못했습니다. 인터넷 연결과 공유 설정("링크가 있는 모든 사용자")을 확인해 주세요.'
+        : err.message;
+      setStatus(msg, 'err');
+    } finally {
+      $('loadSheet').disabled = false;
+    }
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else q = false;
+        } else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.map(r => r.map(v => v.trim())).filter(r => r.some(v => v !== ''));
+  }
+
+  function rowsToQuiz(rows) {
+    if (!rows.length) return [];
+    const head = rows[0].map(h => h.toLowerCase().replace(/\s/g, ''));
+    const find = (keys, skip = []) => head.findIndex((h, i) => !skip.includes(i) && keys.some(k => h.includes(k)));
+    let iImg = find(['이미지', '사진', '그림', 'image', 'img', 'url', '주소', '링크']);
+    let iAns = find(['정답', '답', 'answer'], [iImg]);
+    let iTop = find(['주제', '분류', '카테고리', 'topic', 'category', 'subject'], [iImg, iAns]);
+    let body = rows;
+    const hasHeader = iImg >= 0 || iAns >= 0 || iTop >= 0;
+    if (hasHeader) body = rows.slice(1);
+
+    // 헤더가 없거나 일부만 있을 때: 기본 순서 A=주제, B=정답, C=이미지
+    if (iImg < 0) {
+      // http 로 시작하는 값이 가장 많은 열을 이미지 열로
+      const n = Math.max(...body.map(r => r.length));
+      let best = -1, bestCnt = 0;
+      for (let c = 0; c < n; c++) {
+        const cnt = body.filter(r => /^https?:\/\//i.test(r[c] || '')).length;
+        if (cnt > bestCnt) { bestCnt = cnt; best = c; }
+      }
+      iImg = best >= 0 ? best : 2;
+    }
+    const used = new Set([iImg]);
+    const nextFree = (pref) => { let c = pref; while (used.has(c)) c++; used.add(c); return c; };
+    if (iTop >= 0) used.add(iTop);
+    if (iAns >= 0) used.add(iAns);
+    if (iTop < 0) iTop = nextFree(0);
+    if (iAns < 0) iAns = nextFree(0);
+
+    return body
+      .map(r => ({
+        topic: r[iTop] || '',
+        answer: r[iAns] || '',
+        image: normalizeImageUrl(r[iImg] || ''),
+      }))
+      .filter(q => q.image);
+  }
+
+  function normalizeImageUrl(u) {
+    u = u.trim();
+    if (!u) return '';
+    // =IMAGE("...") 수식으로 넣은 경우
+    const f = u.match(/image\(\s*"([^"]+)"/i);
+    if (f) u = f[1];
+    // 구글 드라이브 링크 → 직접 이미지 주소
+    let m = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9-_]+)/)
+         || u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:.*&)?id=([a-zA-Z0-9-_]+)/)
+         || u.match(/docs\.google\.com\/uc\?(?:.*&)?id=([a-zA-Z0-9-_]+)/);
+    if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w2000`;
+    if (!/^(https?:|data:)/i.test(u)) {
+      if (/^\/\//.test(u)) return 'https:' + u;
+      if (/^[\w.-]+\.[a-z]{2,}\//i.test(u)) return 'https://' + u;
+    }
+    return u;
+  }
+
+  // ---------- 게임 ----------
+  $('startBtn').onclick = startGame;
+  $('setupBtn').onclick = () => {
+    $('game').classList.add('hidden');
+    $('setup').classList.remove('hidden');
+  };
+
+  function startGame() {
+    if (!quiz.length) return;
+    order = quiz.map((_, i) => i);
+    if (settings.shuffle) shuffleArr(order);
+    qi = 0;
+    $('setup').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    syncModeUI();
+    syncGameUI();
+    showQuestion();
+  }
+
+  // ---------- 확대 → 축소 모드 ----------
+  const isZoom = () => settings.game === 'zoom';
+
+  function pickFocus() {
+    zoomFocusPt = settings.zoomFocus === 'center'
+      ? [0.5, 0.5]
+      : [0.12 + Math.random() * 0.76, 0.12 + Math.random() * 0.76];
+  }
+
+  // transform-origin 을 확대 지점에 두면 어떤 배율에서도 화면이 사진 밖으로 나가지 않는다
+  function applyZoom(animate) {
+    const img = $('quizImg');
+    const badge = $('zoomBadge');
+    if (!isZoom()) {
+      img.style.transform = '';
+      badge.classList.add('hidden');
+      return;
+    }
+    const lv = zoomLevels();
+    zoomStep = Math.max(0, Math.min(zoomStep, lv.length - 1));
+    const s = lv[zoomStep];
+    if (!animate) img.classList.add('no-anim');
+    img.style.transformOrigin = `${zoomFocusPt[0] * 100}% ${zoomFocusPt[1] * 100}%`;
+    img.style.transform = `scale(${s})`;
+    if (!animate) { void img.offsetWidth; img.classList.remove('no-anim'); }
+    badge.textContent = `🔍 ${fmtX(s)}`;
+    badge.classList.remove('hidden');
+    updateProgress();
+  }
+
+  function zoomOut() {
+    if (!isZoom() || answered) return;
+    if (zoomStep >= zoomLevels().length - 1) { toast('이미 전체 사진이에요.'); return; }
+    zoomStep++;
+    applyZoom(true);
+    sfx('flip');
+  }
+
+  function zoomBack() {
+    if (!isZoom() || answered || zoomStep === 0) return;
+    zoomStep--;
+    applyZoom(true);
+  }
+
+  function resetZoom(newFocus) {
+    if (!isZoom() || $('game').classList.contains('hidden')) return;
+    answered = false;
+    $('answerBanner').classList.remove('show');
+    zoomStep = 0;
+    if (newFocus) pickFocus();
+    applyZoom(!newFocus);
+  }
+
+  $('zoomOutBtn').onclick = zoomOut;
+  $('refocusBtn').onclick = () => resetZoom(true);
+  $('board').addEventListener('click', () => { if (isZoom()) zoomOut(); });
+
+  function shuffleArr(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const total = () => settings.cols * settings.rows;
+  const cur = () => quiz[order[qi]];
+
+  function buildTiles() {
+    const tilesEl = $('tiles');
+    tilesEl.innerHTML = '';
+    tilesEl.style.gridTemplateColumns = `repeat(${settings.cols}, 1fr)`;
+    tilesEl.style.gridTemplateRows = `repeat(${settings.rows}, 1fr)`;
+    for (let n = 1; n <= total(); n++) {
+      const r = Math.floor((n - 1) / settings.cols);
+      const c = (n - 1) % settings.cols;
+      const b = document.createElement('button');
+      b.className = 'tile';
+      b.dataset.n = n;
+      b.setAttribute('aria-label', `${n}번 타일`);
+      const color = TILE_COLORS[(r * 3 + c * 5 + (r % 2)) % TILE_COLORS.length];
+      b.innerHTML = `<span class="inner"><span class="face front" style="background:${color}">${n}</span></span>`;
+      b.addEventListener('click', () => onTileClick(n));
+      tilesEl.appendChild(b);
+    }
+  }
+
+  function tileEl(n) { return $('tiles').querySelector(`.tile[data-n="${n}"]`); }
+
+  function showQuestion() {
+    const q = cur();
+    opened = new Set(); history = []; answered = false; busy = false;
+    clearNumBuf();
+
+    // 1) 타일을 애니메이션 없이 먼저 덮는다
+    const tilesEl = $('tiles');
+    tilesEl.classList.add('no-anim');
+    buildTiles();
+    void tilesEl.offsetWidth;
+    tilesEl.classList.remove('no-anim');
+
+    $('answerBanner').classList.remove('show');
+    $('answerBanner').textContent = q.answer || '';
+
+    // 2) 그 다음에 이미지 교체
+    const img = $('quizImg');
+    const msg = $('imgMsg');
+    img.style.visibility = 'hidden';
+    msg.classList.add('hidden');
+    img.onload = () => {
+      imgRatio = img.naturalWidth / img.naturalHeight || 4 / 3;
+      fitBoard();
+      img.style.visibility = 'visible';
+    };
+    img.onerror = () => {
+      msg.innerHTML = `⚠️ 이미지를 불러올 수 없습니다.<br><small style="word-break:break-all">${escapeHtml(q.image)}</small>`;
+      msg.classList.remove('hidden');
+    };
+    // 확대 모드: 이미지가 보이기 전에 시작 배율로 맞춰 둔다
+    zoomStep = 0;
+    pickFocus();
+    applyZoom(false);
+    img.src = q.image;
+
+    $('qCount').textContent = `${qi + 1} / ${order.length}`;
+    $('topic').innerHTML = settings.showTopic && q.topic
+      ? `<small>주제</small>${escapeHtml(q.topic)}`
+      : `<small>문제</small>${qi + 1}번`;
+    $('prevBtn').disabled = qi === 0;
+    $('nextBtn').disabled = qi === order.length - 1;
+    $('numInput').max = total();
+    updateProgress();
+    fitBoard();
+
+    // 다음 이미지 미리 받기
+    if (qi + 1 < order.length) { const p = new Image(); p.src = quiz[order[qi + 1]].image; }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function fitBoard() {
+    const stage = $('stage');
+    const cs = getComputedStyle(stage);
+    const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (aw <= 0 || ah <= 0) return;
+    let w = aw, h = w / imgRatio;
+    if (h > ah) { h = ah; w = h * imgRatio; }
+    const board = $('board');
+    board.style.width = Math.floor(w) + 'px';
+    board.style.height = Math.floor(h) + 'px';
+    const tw = w / settings.cols, th = h / settings.rows;
+    const digits = String(total()).length;
+    const fs = Math.min(th * 0.55, tw * (digits === 1 ? 0.6 : 0.85 / digits));
+    board.style.setProperty('--tile-font', Math.max(9, fs) + 'px');
+  }
+  window.addEventListener('resize', fitBoard);
+  document.addEventListener('fullscreenchange', () => setTimeout(fitBoard, 50));
+
+  function updateProgress() {
+    if (isZoom()) {
+      const n = zoomLevels().length;
+      $('progress').innerHTML = `단계 <b>${zoomStep + 1}</b> / ${n}`;
+      $('undoBtn').disabled = zoomStep === 0 || answered;
+      $('zoomOutBtn').disabled = zoomStep >= n - 1 || answered;
+      return;
+    }
+    $('progress').innerHTML = `공개 <b>${opened.size}</b> / ${total()}`;
+    $('undoBtn').disabled = history.length === 0 || answered;
+    $('randomBtn').disabled = opened.size >= total() || busy;
+  }
+
+  function openTile(n, opts = {}) {
+    if (n < 1 || n > total() || opened.has(n)) return false;
+    opened.add(n);
+    if (!opts.noHistory) history.push(n);
+    const el = tileEl(n);
+    el.classList.add('open');
+    if (!opts.silent) sfx('flip');
+    updateProgress();
+    return true;
+  }
+
+  function closeTile(n) {
+    if (!opened.has(n)) return;
+    opened.delete(n);
+    tileEl(n).classList.remove('open');
+    updateProgress();
+  }
+
+  function onTileClick(n) {
+    if (busy) return;
+    if (settings.mode === 'random') { openRandom(); return; }
+    openTile(n);
+  }
+
+  function openByNumber(n) {
+    if (busy || answered) return;
+    if (isNaN(n) || n < 1 || n > total()) { toast(`1 ~ ${total()} 사이의 번호를 입력하세요.`); return; }
+    if (opened.has(n)) { toast(`${n}번은 이미 열려 있어요.`); return; }
+    openTile(n);
+  }
+
+  function openRandom() {
+    if (busy || answered) return;
+    const remain = [];
+    for (let n = 1; n <= total(); n++) if (!opened.has(n)) remain.push(n);
+    if (!remain.length) return;
+    const target = remain[Math.floor(Math.random() * remain.length)];
+    if (remain.length === 1) { openTile(target); return; }
+
+    // 룰렛 연출
+    busy = true; updateProgress();
+    const steps = Math.min(14, 6 + remain.length);
+    let i = 0, prev = null, delay = 45;
+    const tick = () => {
+      if (prev) prev.classList.remove('spot');
+      if (i >= steps) {
+        const el = tileEl(target);
+        el.classList.add('spot');
+        sfx('tick', 1.6);
+        setTimeout(() => {
+          el.classList.remove('spot');
+          busy = false;
+          openTile(target);
+        }, 380);
+        return;
+      }
+      let pick;
+      do { pick = remain[Math.floor(Math.random() * remain.length)]; }
+      while (remain.length > 2 && prev && +prev.dataset.n === pick);
+      prev = tileEl(pick);
+      prev.classList.add('spot');
+      sfx('tick');
+      i++;
+      delay *= 1.12;
+      setTimeout(tick, delay);
+    };
+    tick();
+  }
+
+  function undo() {
+    if (isZoom()) { zoomBack(); return; }
+    if (busy || answered || !history.length) return;
+    closeTile(history.pop());
+    updateProgress();
+  }
+
+  function revealAll() {
+    if (busy) return;
+    if (answered) { // 다시 누르면 정답 배너만 토글
+      $('answerBanner').classList.toggle('show');
+      return;
+    }
+    answered = true;
+    if (isZoom()) {
+      zoomStep = zoomLevels().length - 1;
+      applyZoom(true);
+      setTimeout(() => {
+        if (cur().answer) $('answerBanner').classList.add('show');
+        sfx('tada');
+      }, 950);
+      return;
+    }
+    const remain = [];
+    for (let n = 1; n <= total(); n++) if (!opened.has(n)) remain.push(n);
+    const gap = Math.max(2, Math.min(70, 1200 / Math.max(1, remain.length)));
+    remain.forEach((n, k) => setTimeout(() => openTile(n, { silent: true, noHistory: true }), k * gap));
+    setTimeout(() => {
+      if (cur().answer) $('answerBanner').classList.add('show');
+      sfx('tada');
+      updateProgress();
+    }, remain.length * gap + 350);
+    updateProgress();
+  }
+
+  function coverAll() {
+    if (busy) return;
+    if (isZoom()) { resetZoom(false); return; }
+    answered = false;
+    $('answerBanner').classList.remove('show');
+    [...opened].forEach(n => tileEl(n).classList.remove('open'));
+    opened.clear(); history = [];
+    updateProgress();
+  }
+
+  function go(d) {
+    const ni = qi + d;
+    if (ni < 0 || ni >= order.length) return;
+    qi = ni;
+    showQuestion();
+  }
+
+  $('prevBtn').onclick = () => go(-1);
+  $('nextBtn').onclick = () => go(1);
+  $('randomBtn').onclick = openRandom;
+  $('undoBtn').onclick = undo;
+  $('answerBtn').onclick = revealAll;
+  $('coverBtn').onclick = coverAll;
+  $('numGo').onclick = () => { openByNumber(parseInt($('numInput').value, 10)); $('numInput').value = ''; $('numInput').focus(); };
+  $('numInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); $('numGo').click(); }
+    e.stopPropagation();
+  });
+  $('fsBtn').onclick = toggleFullscreen;
+  $('helpBtn').onclick = () => $('helpPanel').classList.remove('hidden');
+  $('helpClose').onclick = () => $('helpPanel').classList.add('hidden');
+  $('helpPanel').addEventListener('click', e => { if (e.target === $('helpPanel')) $('helpPanel').classList.add('hidden'); });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.();
+  }
+
+  // ---------- 키보드 번호 입력 ----------
+  function clearNumBuf() {
+    numBuf = '';
+    clearTimeout(numTimer);
+    $('numBuffer').classList.add('hidden');
+  }
+  function pushDigit(d) {
+    numBuf += d;
+    const maxDigits = String(total()).length;
+    $('numBuffer').textContent = numBuf;
+    $('numBuffer').classList.remove('hidden');
+    clearTimeout(numTimer);
+    const n = parseInt(numBuf, 10);
+    // 더 입력할 여지가 없으면 바로 열기
+    if (numBuf.length >= maxDigits || n * 10 > total()) {
+      commitNumBuf();
+    } else {
+      numTimer = setTimeout(commitNumBuf, 1200);
+    }
+  }
+  function commitNumBuf() {
+    const n = parseInt(numBuf, 10);
+    clearNumBuf();
+    if (!isNaN(n)) openByNumber(n);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ($('game').classList.contains('hidden')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!$('helpPanel').classList.contains('hidden')) {
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'h') $('helpPanel').classList.add('hidden');
+      return;
+    }
+    const k = e.key;
+    if (/^[0-9]$/.test(k)) {
+      if (settings.mode === 'select' && !isZoom()) { e.preventDefault(); pushDigit(k); }
+      return;
+    }
+    if (k === 'Enter' && numBuf) { e.preventDefault(); commitNumBuf(); return; }
+    if (k === 'Backspace' && numBuf) {
+      numBuf = numBuf.slice(0, -1);
+      if (!numBuf) clearNumBuf(); else $('numBuffer').textContent = numBuf;
+      return;
+    }
+    switch (k.toLowerCase()) {
+      case ' ': e.preventDefault(); if (isZoom()) zoomOut(); else openRandom(); break;
+      case 'p': resetZoom(true); break;
+      case 'arrowright': case 'pagedown': e.preventDefault(); go(1); break;
+      case 'arrowleft': case 'pageup': e.preventDefault(); go(-1); break;
+      case 'a': revealAll(); break;
+      case 'r': coverAll(); break;
+      case 'z': undo(); break;
+      case 'm': if (isZoom()) break; setMode(settings.mode === 'random' ? 'select' : 'random'); toast(settings.mode === 'random' ? '🎲 랜덤 모드' : '🔢 번호 선택 모드'); break;
+      case 'f': toggleFullscreen(); break;
+      case 'h': case '?': $('helpPanel').classList.remove('hidden'); break;
+      case 'escape': clearNumBuf(); break;
+    }
+  });
+  // 버튼에 포커스가 남아 스페이스가 버튼을 누르지 않도록
+  document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+  document.querySelectorAll('#game button').forEach(b => b.addEventListener('mouseup', () => b.blur()));
+
+  // ---------- 알림 ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    t.style.opacity = 1;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.classList.add('hidden'), 300); }, 1600);
+  }
+
+  // ---------- 효과음 (WebAudio) ----------
+  let actx = null;
+  function sfx(type, pitch = 1) {
+    if (!settings.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime;
+      const tone = (freq, start, dur, vol = 0.12, wave = 'triangle') => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = wave; o.frequency.value = freq;
+        g.gain.setValueAtTime(0, t0 + start);
+        g.gain.linearRampToValueAtTime(vol, t0 + start + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+        o.connect(g).connect(actx.destination);
+        o.start(t0 + start); o.stop(t0 + start + dur + 0.02);
+      };
+      if (type === 'tick') tone(880 * pitch, 0, 0.06, 0.07, 'square');
+      if (type === 'flip') { tone(520, 0, 0.12); tone(780, 0.06, 0.14); }
+      if (type === 'tada') { tone(523, 0, 0.2); tone(659, 0.12, 0.2); tone(784, 0.24, 0.35); tone(1047, 0.36, 0.5); }
+    } catch {}
+  }
+
+  // ---------- 주소창 ?sheet= 로 바로 불러오기 ----------
+  const params = new URLSearchParams(location.search);
+  const qs = params.get('sheet');
+  if (qs) {
+    $('sheetUrl').value = qs;
+    loadFromSheet(qs);
+  }
+})();
+</script>
+</body>
+</html>
