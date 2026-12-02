@@ -5,7 +5,7 @@
 - 첫 페이지(앱 목록): `https://kuinhwoi.github.io/game-apps/` — 저장소 맨 위의 `index.html`. 교실 TV에서 보이게 큰 카드로 만들었고, 종류별로 묶여 있습니다. 디자인은 `kuinhwoi/science-apps` 첫 페이지와 같습니다.
 - 앱 주소: `https://kuinhwoi.github.io/game-apps/<폴더 이름>/`
 - 과학 수업용 앱은 `kuinhwoi/science-apps`, 학교 업무용 앱은 `kuinhwoi/office-apps`에 있습니다.
-- 예전 주소 `https://kuinhwoi.github.io/picture-quiz/`(저장소 `kuinhwoi/picture-quiz`)는 새 주소로 자동 이동만 합니다. 그림 맞추기 퀴즈는 이 저장소의 `picture-quiz/`에서 고칩니다.
+- 예전 주소 `https://kuinhwoi.github.io/picture-quiz/`(저장소 `kuinhwoi/picture-quiz`)는 선생님이 저장소를 지워서 더 이상 열리지 않습니다. 그림 맞추기 퀴즈는 이 저장소의 `picture-quiz/`에서 고칩니다.
 
 ## 선생님과 일하는 방식
 - 선생님은 코드를 직접 읽지 않으십니다. 코드는 Claude가 쓰고 고칩니다.
@@ -15,7 +15,7 @@
 ## 앱 목록
 | 폴더 | 앱 | 내용 |
 |---|---|---|
-| `picture-quiz/` | 그림 맞추기 퀴즈 | 사진이 무엇인지 맞히는 퀴즈. ① 타일 뒤집기(번호 선택·랜덤 룰렛, 가로·세로 각 1~20) ② 확대→축소(시작 배율 1.2~100배, 2~15단계, 랜덤·가운데 위치). 구글 시트(주제·정답·이미지 주소 열, 링크 공개 필요) 또는 CSV로 문제를 불러옴. `?sheet=시트주소`로 바로 불러오기. 설정은 localStorage `pictureQuiz.settings.v1`. 템플릿 시트: [그림 맞추기 퀴즈 템플릿](https://docs.google.com/spreadsheets/d/1yvDpgrcyRrf5w-6u1qwvop5yn5v9rRJ6zuNgpNW2LcE/edit). 폴더 안 `사용법.md`, `퀴즈_템플릿.csv` |
+| `picture-quiz/` | 그림 맞추기 퀴즈 | 사진이 무엇인지 맞히는 퀴즈. ① 타일 뒤집기(번호 선택·랜덤 룰렛, 가로·세로 각 1~20) ② 확대→축소(시작 배율 1.2~100배, 2~15단계, 랜덤·가운데 위치). 구글 시트(주제·정답·이미지 주소 열, 링크 공개 필요) 또는 CSV로 문제를 불러옴. **두 방식은 문제를 따로 불러옴**(시트 주소도 방식마다 따로 기억 `sheetUrls.tile/zoom`, 열 때 자동으로 다시 불러옴). 링크: `?tile=시트주소&zoom=시트주소&mode=zoom`, 예전 `?sheet=`는 타일용. 설정은 localStorage `pictureQuiz.settings.v1`. 템플릿 시트: [그림 맞추기 퀴즈 템플릿](https://docs.google.com/spreadsheets/d/1yvDpgrcyRrf5w-6u1qwvop5yn5v9rRJ6zuNgpNW2LcE/edit) — 「타일 퀴즈」 탭(gid=0), 「확대 퀴즈」 탭(gid=2), 「사용법」 탭. 폴더 안 `사용법.md`, `퀴즈_템플릿.csv` |
 
 새 앱을 만들면 이 표에 한 줄을 추가하고, **첫 페이지 `index.html`에도 카드를 추가**합니다(맞는 묶음에 넣고, 없으면 묶음을 새로 만듭니다).
 

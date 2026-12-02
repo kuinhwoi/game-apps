@@ -305,6 +305,13 @@
   }
   .btn.answer { background: var(--accent); color: #1b1b1b; border-color: var(--accent); }
 
+  .src-chip {
+    display: block; width: max-content; margin-top: 10px;
+    font-style: normal; font-size: 13px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+    background: #2c3147; color: var(--muted);
+  }
+  .src-chip.ready { background: rgba(82,214,138,.15); color: var(--good); }
   .ctrl-group { display: contents; }
   .mini-field {
     display: inline-flex; align-items: center; gap: 6px;
@@ -377,10 +384,27 @@
 <section id="setup">
   <div class="setup-wrap">
     <h1>🧩 그림 맞추기 <span>퀴즈</span></h1>
-    <p class="lead">타일을 하나씩 뒤집어 사진의 일부를 보고, 무엇인지 맞혀 보세요.</p>
+    <p class="lead">사진의 일부만 보고, 무엇인지 맞혀 보세요.</p>
 
     <div class="card">
-      <h2><span class="num">1</span> 퀴즈 불러오기</h2>
+      <h2><span class="num">1</span> 퀴즈 방식</h2>
+      <div class="modes">
+        <button class="mode gtype" data-game="tile">
+          <b>🧩 타일 뒤집기</b>
+          <span>번호 타일을 하나씩 뒤집어 사진의 일부를 보여 줍니다.</span>
+          <em class="src-chip" data-chip="tile"></em>
+        </button>
+        <button class="mode gtype" data-game="zoom">
+          <b>🔍 확대 → 축소</b>
+          <span>사진 일부를 크게 확대해 보여 주고, 한 단계씩 축소하며 전체를 드러냅니다.</span>
+          <em class="src-chip" data-chip="zoom"></em>
+        </button>
+      </div>
+      <div class="hint">두 방식은 문제를 <b>따로</b> 불러옵니다. 방식을 고른 다음, 아래에서 그 방식에 쓸 문제를 불러오세요.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span> <span id="loadTitle">문제 불러오기</span></h2>
       <div class="row">
         <input id="sheetUrl" class="field" type="text"
                placeholder="구글 시트 주소를 붙여 넣으세요 (https://docs.google.com/spreadsheets/d/...)">
@@ -408,20 +432,7 @@
       <div class="hint">
         이미지 주소는 인터넷에서 바로 열리는 그림 주소(.jpg, .png 등)나 <b>구글 드라이브 공유 링크</b>를 쓸 수 있습니다.
         드라이브 사진도 "링크가 있는 모든 사용자"로 공유해야 보입니다.
-      </div>
-    </div>
-
-    <div class="card">
-      <h2><span class="num">2</span> 퀴즈 방식</h2>
-      <div class="modes">
-        <button class="mode gtype" data-game="tile">
-          <b>🧩 타일 뒤집기</b>
-          <span>번호 타일을 하나씩 뒤집어 사진의 일부를 보여 줍니다.</span>
-        </button>
-        <button class="mode gtype" data-game="zoom">
-          <b>🔍 확대 → 축소</b>
-          <span>사진 일부를 크게 확대해 보여 주고, 한 단계씩 축소하며 전체를 드러냅니다.</span>
-        </button>
+        한 시트에 두 방식의 문제를 탭으로 나눠 두었다면, 쓰려는 탭을 연 상태의 주소를 각각 붙여 넣으세요.
       </div>
     </div>
 
@@ -500,7 +511,7 @@
     <footer class="credit">
       <a href="../">← 수업 게임 앱</a> ·
       제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
-      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.01)
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.02)
     </footer>
   </div>
 </section>
@@ -631,9 +642,23 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
   // ---------- 상태 ----------
   const settings = Object.assign({
-    sheetUrl: '', cols: 4, rows: 4, mode: 'select', shuffle: false, sound: true, showTopic: true,
+    sheetUrls: { tile: '', zoom: '' }, cols: 4, rows: 4, mode: 'select', shuffle: false, sound: true, showTopic: true,
     game: 'tile', zoomStart: 8, zoomSteps: 6, zoomFocus: 'random',
   }, loadSettings());
+  // 예전 버전(두 방식이 시트 주소 하나를 같이 씀) → 타일 뒤집기 주소로 옮긴다
+  settings.sheetUrls = Object.assign({ tile: '', zoom: '' }, settings.sheetUrls);
+  if (settings.sheetUrl) {
+    if (!settings.sheetUrls.tile) settings.sheetUrls.tile = settings.sheetUrl;
+    delete settings.sheetUrl;
+  }
+  if (settings.game !== 'zoom') settings.game = 'tile';
+
+  // 방식마다 따로 불러온 문제
+  const GAME_NAMES = { tile: '🧩 타일 뒤집기', zoom: '🔍 확대 → 축소' };
+  const sources = {
+    tile: { list: [], label: '', status: ['', ''], loading: false },
+    zoom: { list: [], label: '', status: ['', ''], loading: false },
+  };
 
   let zoomStep = 0;           // 현재 확대 단계 (0 = 시작 배율)
   let zoomFocusPt = [0.5, 0.5];
@@ -740,6 +765,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     $('coverBtn').textContent = zoom ? '처음 배율로' : '다시 덮기';
     $('coverBtn').title = zoom ? '처음 배율로 (R)' : '다시 덮기 (R)';
     syncZoomSelects();
+    renderSource();
   }
   function syncZoomSelects() {
     const s1 = $('gZoomStart'), s2 = $('gZoomSteps');
@@ -802,24 +828,40 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     $(k).addEventListener('change', () => { settings[k] = $(k).checked; saveSettings(); });
   });
 
-  $('sheetUrl').value = settings.sheetUrl || '';
   syncGridUI();
   syncModeUI();
   syncGameUI();
 
-  // ---------- 퀴즈 불러오기 ----------
-  function setStatus(msg, type) {
-    const el = $('loadStatus');
-    el.textContent = msg;
-    el.className = 'status' + (type ? ' ' + type : '');
+  // ---------- 퀴즈 불러오기 (방식마다 따로) ----------
+  function setStatus(msg, type, game = settings.game) {
+    sources[game].status = [msg, type || ''];
+    renderSource();
   }
 
-  function setQuiz(list, sourceLabel) {
-    quiz = list;
-    $('startBtn').disabled = quiz.length === 0;
-    $('quizInfo').textContent = quiz.length
-      ? `${sourceLabel} · 문제 ${quiz.length}개 준비됨`
-      : '불러온 퀴즈가 없습니다.';
+  function setQuiz(list, sourceLabel, game = settings.game) {
+    sources[game].list = list;
+    sources[game].label = sourceLabel;
+    renderSource();
+  }
+
+  // 지금 고른 방식의 시트 주소·상태·문제 수를 화면에 보여 준다
+  function renderSource() {
+    const g = settings.game, s = sources[g];
+    $('loadTitle').textContent = `${GAME_NAMES[g]} 문제 불러오기`;
+    if (document.activeElement !== $('sheetUrl')) $('sheetUrl').value = settings.sheetUrls[g] || '';
+    const st = $('loadStatus');
+    st.textContent = s.status[0];
+    st.className = 'status' + (s.status[1] ? ' ' + s.status[1] : '');
+    $('loadSheet').disabled = s.loading;
+    $('startBtn').disabled = s.list.length === 0;
+    $('quizInfo').textContent = s.list.length
+      ? `${GAME_NAMES[g]} · ${s.label} · 문제 ${s.list.length}개 준비됨`
+      : `${GAME_NAMES[g]} 문제를 아직 불러오지 않았습니다.`;
+    document.querySelectorAll('.src-chip').forEach(c => {
+      const n = sources[c.dataset.chip].list.length;
+      c.textContent = n ? `✓ 문제 ${n}개` : '문제 없음';
+      c.classList.toggle('ready', n > 0);
+    });
   }
 
   $('loadSample').onclick = () => {
@@ -829,18 +871,23 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
   $('loadSheet').onclick = () => loadFromSheet($('sheetUrl').value.trim());
   $('sheetUrl').addEventListener('keydown', e => { if (e.key === 'Enter') $('loadSheet').click(); });
+  // 입력하던 주소는 방식마다 따로 기억한다
+  $('sheetUrl').addEventListener('input', () => {
+    settings.sheetUrls[settings.game] = $('sheetUrl').value.trim(); saveSettings();
+  });
 
   $('csvFile').addEventListener('change', async (e) => {
     const f = e.target.files[0];
+    const game = settings.game;
     if (!f) return;
     try {
       const text = await f.text();
       const list = rowsToQuiz(parseCSV(text.replace(/^﻿/, '')));
       if (!list.length) throw new Error('이미지 주소가 있는 행을 찾지 못했습니다.');
-      setQuiz(list, f.name);
-      setStatus(`"${f.name}"에서 문제 ${list.length}개를 불러왔습니다.`, 'ok');
+      setQuiz(list, f.name, game);
+      setStatus(`"${f.name}"에서 문제 ${list.length}개를 불러왔습니다.`, 'ok', game);
     } catch (err) {
-      setStatus('CSV를 읽지 못했습니다: ' + err.message, 'err');
+      setStatus('CSV를 읽지 못했습니다: ' + err.message, 'err', game);
     }
     e.target.value = '';
   });
@@ -865,12 +912,12 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     throw new Error('구글 시트 주소 형식이 아닙니다.');
   }
 
-  async function loadFromSheet(url) {
+  async function loadFromSheet(url, game = settings.game) {
     let csvUrl;
-    try { csvUrl = buildCsvUrl(url); } catch (e) { setStatus(e.message, 'err'); return; }
-    settings.sheetUrl = url; saveSettings();
-    setStatus('불러오는 중…');
-    $('loadSheet').disabled = true;
+    try { csvUrl = buildCsvUrl(url); } catch (e) { setStatus(e.message, 'err', game); return; }
+    settings.sheetUrls[game] = url; saveSettings();
+    sources[game].loading = true;
+    setStatus('불러오는 중…', '', game);
     try {
       const res = await fetch(csvUrl, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -880,15 +927,15 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       }
       const list = rowsToQuiz(parseCSV(text.replace(/^﻿/, '')));
       if (!list.length) throw new Error('이미지 주소가 들어 있는 행을 찾지 못했습니다. 열 구성을 확인해 주세요.');
-      setQuiz(list, '구글 시트');
-      setStatus(`구글 시트에서 문제 ${list.length}개를 불러왔습니다.`, 'ok');
+      sources[game].loading = false;
+      setQuiz(list, '구글 시트', game);
+      setStatus(`구글 시트에서 문제 ${list.length}개를 불러왔습니다.`, 'ok', game);
     } catch (err) {
       const msg = err instanceof TypeError
         ? '시트를 불러오지 못했습니다. 인터넷 연결과 공유 설정("링크가 있는 모든 사용자")을 확인해 주세요.'
         : err.message;
-      setStatus(msg, 'err');
-    } finally {
-      $('loadSheet').disabled = false;
+      sources[game].loading = false;
+      setStatus(msg, 'err', game);
     }
   }
 
@@ -977,6 +1024,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   };
 
   function startGame() {
+    quiz = sources[settings.game].list;
     if (!quiz.length) return;
     order = quiz.map((_, i) => i);
     if (settings.shuffle) shuffleArr(order);
@@ -1399,13 +1447,22 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     } catch {}
   }
 
-  // ---------- 주소창 ?sheet= 로 바로 불러오기 ----------
+  // ---------- 시작할 때 문제 불러오기 ----------
+  // 주소 뒤에 ?tile=시트주소 / ?zoom=시트주소 / ?mode=zoom 을 붙일 수 있다.
+  // 예전 링크의 ?sheet= 는 ?mode= 로 고른 방식(없으면 타일 뒤집기)에 쓴다.
   const params = new URLSearchParams(location.search);
-  const qs = params.get('sheet');
-  if (qs) {
-    $('sheetUrl').value = qs;
-    loadFromSheet(qs);
-  }
+  const pm = params.get('mode');
+  if (pm === 'tile' || pm === 'zoom') { settings.game = pm; saveSettings(); syncGameUI(); }
+  const fromLink = {
+    tile: params.get('tile') || (params.get('sheet') && pm !== 'zoom' ? params.get('sheet') : ''),
+    zoom: params.get('zoom') || (params.get('sheet') && pm === 'zoom' ? params.get('sheet') : ''),
+  };
+  // 링크로 받은 주소가 있으면 그것을, 없으면 지난번에 쓴 주소를 바로 불러온다
+  ['tile', 'zoom'].forEach(g => {
+    const url = fromLink[g] || settings.sheetUrls[g];
+    if (url) loadFromSheet(url, g);
+  });
+  renderSource();
 })();
 </script>
 </body>
