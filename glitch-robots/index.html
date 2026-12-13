@@ -77,6 +77,10 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .cornerBtns{position:absolute;right:8px;top:6px;display:flex;gap:6px}
 .cornerBtns button,#tvCtl button{font-size:clamp(18px,1.4vw,28px);background:#000a;border:2px solid #fff4;border-radius:10px;padding:.2em .5em}
 #tvCtl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+#zoomTag{position:absolute;left:14px;bottom:10px;background:#000c;border:3px solid var(--ye);border-radius:12px;padding:.2em .7em;color:var(--ye);font-size:clamp(20px,1.6vw,32px)}
+#status.warn{animation:warnB .4s steps(2) infinite}
+@keyframes warnB{50%{border-color:var(--rd);box-shadow:0 0 22px #ff3344}}
+#status.fast{border-color:var(--or);box-shadow:0 0 14px #ff8a2a88}
 #banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000d;border:4px solid var(--ye);border-radius:16px;padding:.35em .9em;font-family:'Galmuri14',sans-serif;font-size:clamp(26px,3.4vw,68px);color:var(--ye);text-align:center;white-space:nowrap;max-width:96vw;overflow:hidden}
 #banner.red{border-color:var(--rd);color:#fff;background:#5a0010e0}
 #banner.cy{border-color:var(--cy);color:var(--cy)}
@@ -142,7 +146,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)
   </footer>
 </section>
 
@@ -155,13 +159,14 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div class="row"><span class="lbl">점검반 수</span><span class="seg"><button id="nsDn">－</button></span><span class="num" id="nsVal">4</span><span class="seg"><button id="nsUp">＋</button></span><button id="nsHelp" class="nsHelp" type="button">❓ 몇 명이 좋을까요?</button><span class="note">(학생이 적으면 자동으로 줄어요)</span></div>
     <div class="row"><span class="lbl">정상 로봇</span><span class="seg" id="segNpc"><button data-v="40">40대</button><button data-v="60">60대</button><button data-v="80">80대</button><button data-v="100">100대</button></span></div>
     <div class="row"><span class="lbl">한 판 시간</span><span class="seg" id="segMin"><button data-v="2">2분</button><button data-v="3">3분</button><button data-v="4">4분</button><button data-v="5">5분</button></span></div>
+    <div class="row"><span class="lbl">게이지 속도</span><span class="seg" id="segGauge"><button data-v="slow">느리게</button><button data-v="normal">보통</button><button data-v="fast">빠르게</button></span><span class="note">(보통: 처음 30초 → 끝 무렵 20초에 가득)</span></div>
   </div>
   <div class="homeBtns">
     <button id="btnCreate" class="big or">방 만들기 ▶</button>
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. 점검반이 안 볼 때 <b>[몰래 풀기]</b>를 꾹 눌러 게이지를 내리세요. 100%가 되면 8초 동안 폭주!</div>
+    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 점검반이 안 볼 때 <b>[몰래 풀기]</b>를 꾹 눌러 게이지를 내리세요. 100%가 되면 8초 동안 폭주!</div>
     <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
   </div>
@@ -184,7 +189,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -200,7 +205,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -222,7 +227,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="status" class="hidden">
     <div id="symName"></div>
     <div class="gbar"><i id="gFill"></i></div>
-    <div class="gline"><span id="gPct">0%</span><span id="gWarn" class="hidden">⚠ 위험!</span><span id="seen" class="hidden">👀 보이는 중</span></div>
+    <div class="gline"><span id="gPct">0%</span><span id="gWarn" class="hidden">⚠ 위험!</span><span id="seen" class="hidden">👀 보이는 중 ×2</span></div>
     <div class="gline" style="color:var(--muted)"><span>꾹: 몰래 풀기 (Q)</span></div>
   </div>
   <div id="sstatus" class="hidden">
@@ -238,6 +243,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="toast" class="hidden"></div>
   <div id="msg" class="hidden"></div>
   <div id="tvCtl" class="tap hidden"><button id="btnPause">⏸ 멈춤 (P)</button><button id="btnEnd">⏹ 끝내기</button></div>
+  <div id="zoomTag" class="hidden"></div>
 </div>
 <div id="pauseMsg" class="hidden">⏸ 잠깐 멈춤</div>
 
@@ -326,8 +332,12 @@ const CONFIG = {
   callCooldown: 20,      // 점검반 한 명이 점호를 다시 쓰기까지(초)
   callGap: 5,            // 점호가 끝나고 다음 점호까지 최소 간격(초)
   speed: 1.7,            // 로봇 걷는 속도(칸/초)
-  gaugeFillStart: 40,    // 처음에 게이지가 0→100% 차는 데 걸리는 시간(초)
-  gaugeFillEnd: 18,      // 끝날 무렵 게이지가 0→100% 차는 데 걸리는 시간(초)
+  gaugeFillStart: 30,    // 처음에 게이지가 0→100% 차는 데 걸리는 시간(초)
+  gaugeFillEnd: 20,      // 끝날 무렵 게이지가 0→100% 차는 데 걸리는 시간(초)
+  seenMult: 2,           // 점검반 손전등·천장 등에 보이는 동안 게이지가 차는 배수
+  gaugeSpeed: { slow: 0.7, normal: 1, fast: 1.4 }, // 방 설정 「게이지 속도」 배수
+  omenAt: 50,            // 게이지가 이만큼(%) 넘으면 머리 위로 불꽃이 가끔 튐(전조)
+  blackoutSec: 1.3,      // 정전될 때 불이 꺼지는 데 걸리는 시간(초)
   releaseRate: 30,       // 몰래 풀기 1초에 줄어드는 게이지(%)
   burstSec: 8,           // 폭주 시간(초)
   afterBurst: 15,        // 폭주가 끝난 뒤 게이지(%)
@@ -449,6 +459,9 @@ function free(x, y, r = RAD) {
 const WALK = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!isSolid(x, y)) WALK.push([x, y]);
 const LAMPS = [[5.5, 5.5], [17.5, 5.2], [30.2, 4.8], [5.5, 13.2], [17.5, 13.5], [30, 15.5], [9.5, 17.2], [26.5, 8], [17.5, 10.6]];
 const CENTER = [17.5, 10.6];
+// TV에서 크게 볼 구역 [x, y, 너비, 높이(칸), 이름]
+const ZONES = [[0, 0, 12, 10.5, '왼쪽 위'], [11, 0, 14, 10.5, '가운데 위'], [24, 0, 12, 11, '오른쪽 위'], [0, 9, 12, 11, '왼쪽 아래'], [11, 9.5, 14, 10.5, '가운데 아래'], [24, 10, 12, 10, '오른쪽 아래']];
+const zoneAt = (x, y) => { if (x < 0 || y < 0 || x > MW || y > MH) return null; const col = x < 11.5 ? 0 : x < 24.5 ? 1 : 2, row = y < [9.5, 10, 10.5][col] ? 0 : 1; return row * 3 + col; };
 function pickSpawn(r) {
   for (let k = 0; k < 50; k++) { const [x, y] = WALK[(r() * WALK.length) | 0]; if (Math.abs(x + .5 - CENTER[0]) < 3.5 && Math.abs(y + .5 - CENTER[1]) < 3) continue; return [x + .5 + (r() - .5) * .3, y + .5 + (r() - .5) * .3]; }
   return [2.5, 6.5];
@@ -634,10 +647,13 @@ const S = {
   isHost: false, code: null, pid: null, base: '',
   room: { meta: null, p: {}, roles: {}, out: {}, bat: {}, calls: [], fx: {}, num: {}, req: {} },
   npcs: [], seedBuilt: null, me: null, remote: {}, parts: [], seenOut: new Set(), seenFx: new Set(), seenCall: new Set(), annCall: new Set(), bursting: new Map(),
-  input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
+  input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], zoom: null, shakeUntil: 0, flashUntil: 0, mySeen: false, toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
 };
-const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4 }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
+const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}`;
+const buzz = p => { try { if (!S.isHost && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
 function gameT() { const m = S.room.meta; if (!m || !m.t0) return -99; const now = m.pz ? m.pz : Net.now(); return (now - m.t0 - (m.pacc || 0)) / 1000; }
 const myRole = () => S.room.roles ? S.room.roles[S.pid] : undefined;
@@ -670,7 +686,7 @@ function subscribeRoom(code) {
   }
   if (S.isHost) Net.on(S.base + 'req', v => { S.room.req = v || {}; });
 }
-function parseP(s) { if (typeof s !== 'string') return null; const a = s.split(','); return { x: +a[0], y: +a[1], a: a[2], d: +a[3], t: +a[4] }; }
+function parseP(s) { if (typeof s !== 'string') return null; const a = s.split(','); return { x: +a[0], y: +a[1], a: a[2], d: +a[3], t: +a[4], g: +a[5] || 0 }; }
 function onRoom(k) {
   const m = S.room.meta;
   if (k === 'meta') {
@@ -692,7 +708,7 @@ function onRoom(k) {
 }
 function newRound(m) {
   S.seedBuilt = m.seed; S.npcs = makeNPCs(m.seed, m.nn || 80);
-  S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false;
+  S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null;
   for (const pid in S.remote) S.remote[pid].buf = [];
   if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random() };
   if (S.isHost) Host.onRound(m);
@@ -701,7 +717,7 @@ function newRound(m) {
 function remoteAt(pid, rt) {
   const R = S.remote[pid]; if (!R || !R.buf.length) return null; const b = R.buf;
   if (rt <= b[0].t) return b[0];
-  for (let i = 0; i < b.length - 1; i++) if (rt >= b[i].t && rt <= b[i + 1].t) { const f = (rt - b[i].t) / Math.max(0.001, b[i + 1].t - b[i].t); return { x: lerp(b[i].x, b[i + 1].x, f), y: lerp(b[i].y, b[i + 1].y, f), a: b[i].a, d: b[i].d, t: rt }; }
+  for (let i = 0; i < b.length - 1; i++) if (rt >= b[i].t && rt <= b[i + 1].t) { const f = (rt - b[i].t) / Math.max(0.001, b[i + 1].t - b[i].t); return { x: lerp(b[i].x, b[i + 1].x, f), y: lerp(b[i].y, b[i + 1].y, f), a: b[i].a, d: b[i].d, t: rt, g: b[i].g }; }
   return b[b.length - 1];
 }
 
@@ -725,7 +741,7 @@ const Host = {
     const url = location.origin + location.pathname + '?room=' + code + (Net.mode === 'local' ? '&local=1' : '');
     $('#codeBig').textContent = code; $('#joinUrl').textContent = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { $('#qr').textContent = 'QR을 만들 수 없어요. 주소를 입력하세요.'; }
-    $('#modeLine').textContent = `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분`;
+    $('#modeLine').textContent = modeLineText();
     $('#hCode').textContent = '방 ' + code;
     setSound(true);
     show('lobby'); updateLobby(0);
@@ -740,7 +756,7 @@ const Host = {
     this.processed = new Set(); this.lastCallEnd = -99;
     const m = S.room.meta || {};
     Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null });
-    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot' });
+    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1 });
     Snd.init();
   },
   onRound(m) {
@@ -791,6 +807,8 @@ const Host = {
   tickBots(t, dt) {
     if (!this.bots.length) return;
     const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {};
+    const fr = counts().frac, sk = [];
+    for (const pid in R) { if (R[pid] !== 's' || (O[pid] && t < O[pid].t + CONFIG.flySec)) continue; const bb = this.bots.find(x => x.pid === pid); const p = bb && bb.w ? { x: bb.x, y: bb.y, d: bb.d } : remoteAt(pid, t - CONFIG.interpDelay); if (p) sk.push({ x: p.x, y: p.y, ang: (p.d || 0) * Math.PI / 180 }); }
     for (const b of this.bots) {
       if (!b.w) continue; const role = R[b.pid]; if (!role) continue; const o = O[b.pid];
       if (o && role !== 's') { b.a = 'X'; continue; }
@@ -801,6 +819,7 @@ const Host = {
         if (t >= m.hide) b.tau += dt; const st = walkerAt(b.w, b.tau); b.x = st.x; b.y = st.y; b.a = st.w ? 'w' : 'i'; b.d = Math.round(DIR_ANG[st.d] * 180 / Math.PI); continue;
       }
       const k = +role[1], call = activeCall(t);
+      const seen = t >= m.hide + CONFIG.blackoutSec && !call && (lampLit(b.x, b.y - 0.3, t) || coneSees(sk, b.x, b.y - 0.3, fr));
       if (call && b.callN !== call.n) { b.callN = call.n; b.react = call.t + 0.25 + Math.random() * 1.0; b.poseP = Math.random() < 0.88 ? call.p : (call.p + 1) % 3; }
       if (b.state === 'burst' && t >= b.until) { b.state = 'free'; b.gauge = CONFIG.afterBurst; }
       if (b.state !== 'burst') { if (call && t >= b.react) b.state = 'pose'; else if (b.state === 'pose') b.state = 'free'; }
@@ -808,7 +827,7 @@ const Host = {
       const st0 = walkerAt(b.w, b.tau);
       if (b.state === 'free' && b.gauge > 50 && !st0.w && Math.random() < dt * 0.5) b.state = 'rel';
       if (b.state === 'rel') b.gauge = Math.max(0, b.gauge - CONFIG.releaseRate * dt);
-      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt;
+      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1);
       if (b.gauge >= 100 && b.state !== 'burst') { b.state = 'burst'; b.until = t + CONFIG.burstSec; b.gauge = 100; }
       if (b.state === 'free') b.tau += dt;
       const st = walkerAt(b.w, b.tau); b.x = st.x; b.y = st.y; b.d = st.d;
@@ -816,7 +835,7 @@ const Host = {
     }
     if (performance.now() - (this.lastBotSend || 0) > 1000 / CONFIG.sendHz) {
       this.lastBotSend = performance.now(); const upd = {};
-      for (const b of this.bots) if (b.w && b.a !== 'X') upd[b.pid] = `${b.x.toFixed(2)},${b.y.toFixed(2)},${b.a},${b.d},${t.toFixed(2)}`;
+      for (const b of this.bots) if (b.w && b.a !== 'X') upd[b.pid] = `${b.x.toFixed(2)},${b.y.toFixed(2)},${b.a},${b.d},${t.toFixed(2)},${Math.min(9, ((b.gauge || 0) / 10) | 0)}`;
       Net.update(S.base + 'p', upd);
     }
   },
@@ -831,7 +850,7 @@ function updateLobby(n) {
   $('#joinList').innerHTML = nums.map(x => `<span>#${pad2(x)}</span>`).join('');
   $('#btnStart').disabled = n < 2;
 }
-const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return 100 / lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p); };
+const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return (m.gm || 1) * 100 / lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p); };
 
 /* ===================== 학생(휴대폰) ===================== */
 async function joinRoom(code) {
@@ -869,14 +888,14 @@ function playerTick(t, dt) {
   else if (S.input.release) { me.a = 'R' + k; me.gauge = Math.max(0, me.gauge - CONFIG.releaseRate * dt); }
   else if (moving) { step(); me.d = dirOf(vx, vy); me.a = 'w'; }
   else me.a = 'i';
-  if (t > m.hide && me.a[0] !== 'R') me.gauge += fillRate(t) * dt;
+  if (t > m.hide && me.a[0] !== 'R') me.gauge += fillRate(t) * dt * (S.mySeen ? CONFIG.seenMult : 1);
   if (me.gauge >= 100) { me.gauge = 100; me.burstUntil = t + CONFIG.burstSec; me.bursting = true; me.a = 'B' + k; S.input.release = false; $('#relBtn').classList.remove('on'); if (Snd.on) Snd.discoStart(); }
 }
 function sendMe(t) {
   const me = S.me; if (!me || !me.spawned || !S.pid) return;
   if (performance.now() - S.lastSend < 1000 / CONFIG.sendHz) return; S.lastSend = performance.now();
   const role = myRole(); const d = role === 's' ? Math.round(me.ang * 180 / Math.PI) : me.d;
-  Net.set(S.base + 'p/' + S.pid, `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.a},${d},${t.toFixed(2)}`);
+  Net.set(S.base + 'p/' + S.pid, `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.a},${d},${t.toFixed(2)},${role === 's' ? 0 : Math.min(9, (me.gauge / 10) | 0)}`);
 }
 function pressPose(p) {
   const t = gameT(), c = activeCall(t), me = S.me; if (!c || !me || me.resp[c.n] != null || me.burstUntil > t) return;
@@ -906,7 +925,7 @@ function doScan(sx, sy) {
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const art = document.createElement('canvas'), actx = art.getContext('2d');
 const lc = document.createElement('canvas'), lctx = lc.getContext('2d');
-let mapCanvas = null; const ANIM = { conv: [], mach: [] };
+let mapCanvas = null; const ANIM = { conv: [], mach: [], steam: [], beacon: [] };
 let view = { s: 1, vw: 0, vh: 0, camX: 0, camY: 0, ox: 0, oy: 0 };
 function bakeMap() {
   mapCanvas = sprCanvas(MW * TILE, MH * TILE); const g = mapCanvas.getContext('2d'); const r = mulberry32(777);
@@ -926,7 +945,7 @@ function bakeMap() {
     }
     if (c === 'c') { px(X + 1, Y + 1, 14, 14, '#5e4325'); px(X + 2, Y + 2, 12, 11, '#7a5a34'); px(X + 2, Y + 2, 12, 2, '#937046'); px(X + 2, Y + 7, 12, 1, '#5e4325'); px(X + 7, Y + 2, 1, 11, '#5e4325'); px(X + 1, Y + 13, 14, 2, '#3d2b17'); }
     if (c === 'o') { px(X + 3, Y + 1, 10, 14, '#3e434e'); px(X + 4, Y + 1, 8, 12, '#6a7180'); px(X + 4, Y + 1, 3, 12, '#7d8494'); for (let i = 0; i < 8; i += 4) { px(X + 4 + i, Y + 9, 2, 2, '#e0b020'); px(X + 6 + i, Y + 9, 2, 2, '#1a1a1a'); } px(X + 3, Y + 14, 10, 2, '#16181e'); }
-    if (c === 'k') { px(X, Y + 3, 16, 11, '#1f2633'); px(X + 1, Y + 4, 14, 6, '#2f3848'); px(X + 2, Y + 5, 5, 3, '#0e2a40'); px(X + 9, Y + 5, 5, 3, '#0e2a40'); px(X, Y + 13, 16, 2, '#111520'); ANIM.mach.push([X + 3, Y + 11], [X + 7, Y + 11], [X + 11, Y + 11]); }
+    if (c === 'k') { if (MAP[y][x - 1] !== 'k') ANIM.beacon.push([X + 16, Y + 2]); px(X, Y + 3, 16, 11, '#1f2633'); px(X + 1, Y + 4, 14, 6, '#2f3848'); px(X + 2, Y + 5, 5, 3, '#0e2a40'); px(X + 9, Y + 5, 5, 3, '#0e2a40'); px(X, Y + 13, 16, 2, '#111520'); ANIM.mach.push([X + 3, Y + 11], [X + 7, Y + 11], [X + 11, Y + 11]); }
   }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     if (MAP[y][x] !== 'M' || (x > 0 && MAP[y][x - 1] === 'M') || (y > 0 && MAP[y - 1][x] === 'M')) continue;
@@ -934,7 +953,7 @@ function bakeMap() {
     px(X, Y, 32, 32, '#262b36'); px(X + 1, Y + 1, 30, 30, '#1d232c'); px(X + 2, Y + 2, 28, 24, '#3d4a5a'); px(X + 2, Y + 2, 28, 5, '#52627a');
     px(X + 5, Y + 9, 12, 8, '#0d2a1f'); for (let i = 0; i < 3; i++) px(X + 6, Y + 10 + i * 2, 4 + i * 3, 1, '#3fd08a');
     px(X + 20, Y + 9, 7, 14, '#2c3644'); px(X + 21, Y + 10, 5, 5, '#5a6a80'); px(X + 2, Y + 26, 28, 4, '#151a21'); px(X + 8, Y + 26, 3, 5, '#6a5030'); px(X + 21, Y + 26, 3, 5, '#6a5030');
-    ANIM.mach.push([X + 6, Y + 20], [X + 10, Y + 20], [X + 14, Y + 20]);
+    ANIM.mach.push([X + 6, Y + 20], [X + 10, Y + 20], [X + 14, Y + 20]); ANIM.steam.push([X + 23, Y + 9]); ANIM.beacon.push([X + 4, Y + 3]);
   }
 }
 function resize() {
@@ -952,19 +971,30 @@ function setupView(mode, cx, cy, tiles) {
     s = Math.max(1, Math.round(Math.min(W, H) / (tiles * TILE))); vw = Math.ceil(W / s); vh = Math.ceil(H / s);
     view = { s, vw, vh, camX: Math.round(cx * TILE - vw / 2), camY: Math.round(cy * TILE - vh / 2), ox: 0, oy: 0 };
   }
-  if (art.width !== vw || art.height !== vh) { art.width = vw; art.height = vh; lc.width = vw; lc.height = vh; }
+  if (art.width !== vw || art.height !== vh) { art.width = vw; art.height = vh; lc.width = Math.ceil(vw / 2); lc.height = Math.ceil(vh / 2); }
 }
 function screenToWorld(sx, sy) { const dpr = cv.width / innerWidth; const ax = (sx * dpr - view.ox) / view.s, ay = (sy * dpr - view.oy) / view.s; return { x: (ax + view.camX) / TILE, y: (ay + view.camY) / TILE }; }
 function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
-function visionPolys(seekers, frac) {
+function visionPolys(seekers, frac, t = 0) {
   const range = lerp(CONFIG.coneRange[0], CONFIG.coneRange[1], frac), half = lerp(CONFIG.coneHalf[0], CONFIG.coneHalf[1], frac) * Math.PI / 180;
   const polys = [];
   for (const s of seekers) {
-    const cone = [[s.x, s.y]]; const N = 40; for (let k = 0; k <= N; k++) { const a = s.ang - half + 2 * half * k / N; const d = rayDist(s.x, s.y, a, range); cone.push([s.x + Math.cos(a) * d, s.y + Math.sin(a) * d]); }
+    const ang = s.ang + (s.a === 'w' ? Math.sin(t * 11 + s.ph * 20) * 0.035 : 0);
+    const cone = [[s.x, s.y]]; const N = 40; for (let k = 0; k <= N; k++) { const a = ang - half + 2 * half * k / N; const d = rayDist(s.x, s.y, a, range); cone.push([s.x + Math.cos(a) * d, s.y + Math.sin(a) * d]); }
     const near = []; for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; const d = rayDist(s.x, s.y, a, CONFIG.nearSight); near.push([s.x + Math.cos(a) * d, s.y + Math.sin(a) * d]); }
     polys.push(cone, near);
   }
   return polys;
+}
+function lampLit(x, y, t) { return LAMPS.some((L, i) => lampOn(i, t) && Math.hypot(L[0] - x, L[1] - y) < CONFIG.lampRadius); }
+function coneSees(list, x, y, frac) {
+  const range = lerp(CONFIG.coneRange[0], CONFIG.coneRange[1], frac), half = lerp(CONFIG.coneHalf[0], CONFIG.coneHalf[1], frac) * Math.PI / 180;
+  for (const s of list) {
+    const dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy); if (d > range) continue;
+    if (d > CONFIG.nearSight) { let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > half) continue; }
+    if (losClear(s.x, s.y, x, y)) return true;
+  }
+  return false;
 }
 function lampOn(i, t) { if (i % 3 !== 1) return true; const k = Math.floor(t * 6); return h3(i, k, 3) > 0.12; }
 
@@ -978,15 +1008,15 @@ function gatherActors(t) {
   for (const pid of pids) {
     const role = R[pid]; if (!role) continue;
     let st;
-    if (pid === S.pid) { const me = S.me; if (!me || !me.spawned) continue; st = { x: me.x, y: me.y, a: me.a, d: role === 's' ? me.ang * 180 / Math.PI : me.d }; }
-    else if (S.isHost && pid[0] === 'b') { const b = Host.bots.find(x => x.pid === pid); if (!b || !b.w) continue; st = { x: b.x, y: b.y, a: b.a, d: b.d }; }
+    if (pid === S.pid) { const me = S.me; if (!me || !me.spawned) continue; st = { x: me.x, y: me.y, a: me.a, d: role === 's' ? me.ang * 180 / Math.PI : me.d, g: (me.gauge / 10) | 0 }; }
+    else if (S.isHost && pid[0] === 'b') { const b = Host.bots.find(x => x.pid === pid); if (!b || !b.w) continue; st = { x: b.x, y: b.y, a: b.a, d: b.d, g: ((b.gauge || 0) / 10) | 0 }; }
     else { st = remoteAt(pid, rt); if (!st || st.a === 'L') continue; }
     const o = O[pid];
     const ph = S.remote[pid] ? S.remote[pid].ph : (pid === S.pid && S.me ? S.me.ph : 0);
     if (o && t < o.t + CONFIG.flySec) { list.push({ id: 'p:' + pid, pid, kind: 'fly', o, x: o.x, y: o.y, ph }); continue; }
     if (o && role !== 's') { list.push({ id: 'p:' + pid, pid, kind: 'wreck', x: o.lx, y: o.ly, ph }); continue; }
     if (role === 's') list.push({ id: 'p:' + pid, pid, kind: 's', x: st.x, y: st.y, ang: (st.d || 0) * Math.PI / 180, a: st.a, ph });
-    else list.push({ id: 'p:' + pid, pid, kind: 'r', x: st.x, y: st.y, d: st.d, a: st.a, ph, hider: true });
+    else list.push({ id: 'p:' + pid, pid, kind: 'r', x: st.x, y: st.y, d: st.d, a: st.a, ph, hider: true, g: st.g || 0 });
   }
   return list;
 }
@@ -1001,6 +1031,8 @@ function render(t) {
   const ended = m.st === 'end';
   const call = activeCall(t);
   const lightsOn = t < m.hide || !!call || ended;
+  const bo = t < m.hide ? 0 : clamp((t - m.hide) / CONFIG.blackoutSec, 0, 1);   // 정전 진행(0→1)
+  const tubeOff = call && t - call.t < 0.6 && h3(call.n, (t * 14) | 0, 4) < 0.5;  // 점호: 형광등 깜빡임
   // 보기 방식
   if (spectate) setupView('fit');
   else { const tiles = role === 's' ? lerp(CONFIG.phoneTiles[0], CONFIG.phoneTiles[1], c.frac) : CONFIG.phoneTiles[0]; setupView('follow', me.x, me.y - 0.4, tiles); }
@@ -1008,10 +1040,9 @@ function render(t) {
   const WX = x => Math.round(x * TILE - camX), WY = y => Math.round(y * TILE - camY);
   // 점검반 손전등
   const seekers = actors.filter(a => a.kind === 's');
-  const polys = (!lightsOn && t >= m.hide) ? visionPolys(seekers, c.frac) : [];
+  const polys = (!lightsOn && bo >= 0.85) ? visionPolys(seekers, c.frac, t) : [];
   const bursts = actors.filter(a => a.kind === 'r' && a.a && a.a[0] === 'B');
-  const lampPool = (x, y) => LAMPS.some((L, i) => lampOn(i, t) && Math.hypot(L[0] - x, L[1] - y) < CONFIG.lampRadius);
-  const seenBySeekers = (x, y) => lightsOn || polys.some(P => inPoly(x, y, P)) || lampPool(x, y);
+  const seenBySeekers = (x, y) => lightsOn || bo < 1 || polys.some(P => inPoly(x, y, P)) || lampLit(x, y, t);
   const seekerEyes = spectate || role === 's';
   // 바탕
   actx.fillStyle = '#05060a'; actx.fillRect(0, 0, vw, vh);
@@ -1019,6 +1050,8 @@ function render(t) {
   const ct = ((t * 10) | 0) % 4;
   for (const [X, Y] of ANIM.conv) { const x = X - camX, y = Y - camY; if (x < -16 || y < -16 || x > vw || y > vh) continue; for (let i = 0; i < 16; i += 4) { actx.fillStyle = '#3c414c'; actx.fillRect(x + ((i + ct) % 16), y + 5, 2, 6); } }
   ANIM.mach.forEach(([X, Y], i) => { const on = h3(i, (t * 2) | 0, 5) > 0.4; actx.fillStyle = on ? ['#ff4d5e', '#4ee08a', '#ffd84a'][i % 3] : '#2a2f3a'; actx.fillRect(X - camX, Y - camY, 2, 2); });
+  for (const ry of [3, 16]) for (let k = 0; k < 3; k++) { const x = 13 * TILE + ((t * 10 + k * 53 + ry * 7) % 160) - camX, y = ry * TILE + 4 - camY; actx.fillStyle = '#3d2b17'; actx.fillRect(x, y, 8, 7); actx.fillStyle = '#7a5a34'; actx.fillRect(x + 1, y, 6, 5); actx.fillStyle = '#937046'; actx.fillRect(x + 1, y, 6, 1); }
+  ANIM.steam.forEach(([X, Y], i) => { for (let k = 0; k < 3; k++) { const ph = (t * 0.55 + i * 0.37 + k / 3) % 1, sz = 2 + ((ph * 3) | 0); actx.fillStyle = `rgba(200,212,228,${(0.4 * (1 - ph)).toFixed(2)})`; actx.fillRect(Math.round(X - camX + Math.sin(ph * 6 + k) * 2), Math.round(Y - camY - ph * 16), sz, sz); } });
   // 로봇들 (아래쪽이 앞)
   actors.sort((a, b) => a.y - b.y);
   S.drawn = [];
@@ -1043,28 +1076,62 @@ function render(t) {
       const L = robotLook(a, t);
       actx.drawImage(L.img, sx - 7 + L.ox, sy - 21 + L.oy);
       if (L.bang) { actx.fillStyle = '#ff3344'; actx.fillRect(sx + 4, sy - 22, 1, 3); actx.fillRect(sx + 4, sy - 18, 1, 1); }
+      if (a.hider && a.g * 10 >= CONFIG.omenAt && !(a.a && a.a[0] === 'B') && !ended) {  // 전조: 머리 위 불꽃
+        const per = a.g >= 9 ? 0.7 : a.g >= 7 ? 1.2 : 2, q = (t + a.ph * 3) % per;
+        if (q < 0.2) { const x0 = sx + L.ox, y0 = sy + L.oy - 17, f = ((t * 20) | 0) % 2; actx.fillStyle = '#fff6a0'; actx.fillRect(x0 + 2, y0 - 1 - f, 1, 1); actx.fillRect(x0 - 3, y0 - 2 + f, 1, 1); actx.fillRect(x0, y0 - 4, 1, 1); actx.fillStyle = '#ffd84a'; actx.fillRect(x0 + 3, y0 - 3 + f, 1, 2); actx.fillRect(x0 - 2, y0 - 4 - f, 2, 1); }
+      }
       if (a.kind === 'r' && !(a.pid === S.pid)) S.drawn.push({ id: a.id, x: a.x, y: a.y });
     }
   }
-  // 빛과 어둠
+  // 빛과 어둠 (반 크기 그림자 판을 부드럽게 늘려 가장자리를 흐리게)
   let dark;
-  if (lightsOn) dark = ended ? 0.05 : 0.12; else if (seekerEyes) dark = 0.9; else dark = 0.58;
-  lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, vw, vh); lctx.fillStyle = `rgba(3,5,12,${dark})`; lctx.fillRect(0, 0, vw, vh);
-  lctx.globalCompositeOperation = 'destination-out';
+  if (lightsOn) dark = ended ? 0.05 : tubeOff ? 0.72 : 0.12;
+  else { const target = seekerEyes ? 0.9 : 0.58; dark = bo >= 1 ? target : lerp(0.12, target, Math.min(4, Math.floor(bo * 5)) / 4) * (h3(7, (t * 20) | 0, 1) > 0.8 ? 0.55 : 1); }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, lc.width, lc.height); lctx.fillStyle = `rgba(3,5,12,${dark})`; lctx.fillRect(0, 0, lc.width, lc.height);
+  lctx.setTransform(0.5, 0, 0, 0.5, 0, 0); lctx.globalCompositeOperation = 'destination-out';
   LAMPS.forEach((L, i) => { if (!lampOn(i, t)) return; const x = L[0] * TILE - camX, y = L[1] * TILE - camY, R = CONFIG.lampRadius * TILE; const g = lctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.7, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.fillRect(x - R, y - R, 2 * R, 2 * R); });
-  lctx.fillStyle = 'rgba(0,0,0,1)';
-  for (const P of polys) { lctx.beginPath(); P.forEach(([x, y], i) => { const X = x * TILE - camX, Y = y * TILE - camY; i ? lctx.lineTo(X, Y) : lctx.moveTo(X, Y); }); lctx.closePath(); lctx.fill(); }
+  const polyPath = (g, P) => { g.beginPath(); P.forEach(([x, y], i) => { const X = x * TILE - camX, Y = y * TILE - camY; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
+  lctx.lineJoin = 'round';
+  for (const P of polys) { polyPath(lctx, P); lctx.fillStyle = 'rgba(0,0,0,1)'; lctx.fill(); lctx.strokeStyle = 'rgba(0,0,0,.45)'; lctx.lineWidth = 5; lctx.stroke(); }
   for (const b of bursts) { const x = WX(b.x), y = WY(b.y) - 6, R = 30; const g = lctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.fillRect(x - R, y - R, 2 * R, 2 * R); }
   if (!spectate && role !== 's' && me) { const x = WX(me.x), y = WY(me.y) - 6, R = 22; const g = lctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.fillRect(x - R, y - R, 2 * R, 2 * R); }
-  actx.drawImage(lc, 0, 0);
-  // 더해지는 빛: 손전등, 디스코
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+  actx.imageSmoothingEnabled = true; actx.drawImage(lc, 0, 0, lc.width * 2, lc.height * 2); actx.imageSmoothingEnabled = false;
+  // 더해지는 빛: 천장 등 빛줄기, 손전등, 먼지, 경고등, 디스코
   actx.globalCompositeOperation = 'lighter';
-  actx.fillStyle = 'rgba(255,225,140,0.09)';
-  for (let i = 0; i < polys.length; i += 2) { const P = polys[i]; actx.beginPath(); P.forEach(([x, y], j) => { const X = x * TILE - camX, Y = y * TILE - camY; j ? actx.lineTo(X, Y) : actx.moveTo(X, Y); }); actx.closePath(); actx.fill(); }
+  LAMPS.forEach((L, i) => {
+    const x = Math.round(L[0] * TILE - camX), y = Math.round(L[1] * TILE - camY), R = CONFIG.lampRadius * TILE, on = lampOn(i, t);
+    if (on && !lightsOn) { const g = actx.createLinearGradient(0, y - 24, 0, y + R * 0.6); g.addColorStop(0, 'rgba(255,230,160,.16)'); g.addColorStop(1, 'rgba(255,230,160,0)'); actx.fillStyle = g; actx.beginPath(); actx.moveTo(x - 3, y - 24); actx.lineTo(x + 3, y - 24); actx.lineTo(x + R * 0.75, y + R * 0.55); actx.lineTo(x - R * 0.75, y + R * 0.55); actx.closePath(); actx.fill(); }
+    actx.fillStyle = on ? 'rgba(255,240,200,.95)' : 'rgba(90,90,90,.6)'; actx.fillRect(x - 3, y - 25, 6, 1);
+    if (!on && h3(i, (t * 24) | 0, 8) > 0.55) { actx.fillStyle = '#ffffff'; actx.fillRect(x - 4 + ((t * 40) | 0) % 8, y - 24 + ((t * 30) | 0) % 3, 1, 1); }
+  });
+  for (let j = 0; j < seekers.length && 2 * j < polys.length; j++) {
+    const sk = seekers[j], P = polys[2 * j], range = lerp(CONFIG.coneRange[0], CONFIG.coneRange[1], c.frac), half = lerp(CONFIG.coneHalf[0], CONFIG.coneHalf[1], c.frac) * Math.PI / 180;
+    const X0 = sk.x * TILE - camX, Y0 = sk.y * TILE - camY, g = actx.createRadialGradient(X0, Y0, 0, X0, Y0, range * TILE);
+    g.addColorStop(0, 'rgba(255,228,150,.22)'); g.addColorStop(0.6, 'rgba(255,228,150,.08)'); g.addColorStop(1, 'rgba(255,228,150,0)'); actx.fillStyle = g; polyPath(actx, P); actx.fill();
+    for (let k = 0; k < 14; k++) {
+      const u = h3(j, k, 1), v = h3(j, k, 2), d = 0.8 + ((u + t * 0.06 * (1 + v)) % 1) * range * 0.9, a = sk.ang + (v * 2 - 1) * half * 0.8 + Math.sin(t * 0.7 + k) * 0.06;
+      const x = sk.x + Math.cos(a) * d, y = sk.y + Math.sin(a) * d; if (!inPoly(x, y, P)) continue;
+      actx.fillStyle = `rgba(255,245,215,${(0.35 + 0.35 * Math.sin(t * 3 + k * 1.7)).toFixed(2)})`; actx.fillRect(Math.round(x * TILE - camX), Math.round(y * TILE - camY), 1, 1);
+    }
+  }
+  if (!lightsOn) ANIM.beacon.forEach(([X, Y], i) => { const a = t * 3 + i * 1.3, x = X - camX, y = Y - camY; actx.fillStyle = 'rgba(255,170,40,.16)'; actx.beginPath(); actx.moveTo(x, y); actx.lineTo(x + Math.cos(a - 0.3) * 18, y + Math.sin(a - 0.3) * 12); actx.lineTo(x + Math.cos(a + 0.3) * 18, y + Math.sin(a + 0.3) * 12); actx.closePath(); actx.fill(); actx.fillStyle = 'rgba(255,190,60,.9)'; actx.fillRect(x - 1, y - 1, 2, 2); });
   for (const b of bursts) {
-    const x = WX(b.x), y = WY(b.y) - 6;
+    const x = WX(b.x), y = WY(b.y) - 6, tx0 = Math.floor(b.x), ty0 = Math.floor(b.y), cols = ['rgba(255,60,200,.22)', 'rgba(60,220,255,.22)', 'rgba(255,230,60,.22)', 'rgba(120,255,120,.22)'];
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = tx0 + dx, Y = ty0 + dy; if (dx * dx + dy * dy > 5 || isSolid(X, Y)) continue; actx.fillStyle = cols[(X + Y + ((t * 6) | 0)) % 4]; actx.fillRect(X * TILE - camX + 1, Y * TILE - camY + 1, 14, 14); }
     for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * Math.PI / 2, col = ['rgba(255,60,200,.28)', 'rgba(60,220,255,.28)', 'rgba(255,230,60,.28)', 'rgba(120,255,120,.28)'][k]; actx.fillStyle = col; actx.beginPath(); actx.moveTo(x, y); actx.lineTo(x + Math.cos(a - 0.22) * 46, y + Math.sin(a - 0.22) * 46); actx.lineTo(x + Math.cos(a + 0.22) * 46, y + Math.sin(a + 0.22) * 46); actx.closePath(); actx.fill(); }
     if (((t * 8) | 0) % 2) { actx.fillStyle = 'rgba(255,255,255,.12)'; actx.fillRect(x - 14, y - 2, 28, 12); }
+  }
+  // 스캔 빔 (누가 어디를 찍었는지 모두의 화면에)
+  const beams = [];
+  for (const k in S.room.fx || {}) { const f = S.room.fx[k]; if (f.k === 'n' && t >= f.t && t - f.t < 0.4) { const sk = actors.find(a => a.pid === f.by), st = npcState(f.i, t); if (sk) beams.push([sk.x, sk.y - 0.5, st.x, st.y - 0.5, t - f.t, '255,77,94']); } }
+  for (const pid in S.room.out || {}) { const o = S.room.out[pid]; if (t >= o.t && t - o.t < 0.4) { const sk = actors.find(a => a.pid === o.by); if (sk) beams.push([sk.x, sk.y - 0.5, o.x, o.y - 0.5, t - o.t, '95,240,255']); } }
+  if (S.beam && t < S.beam.until) beams.push([S.beam.x0, S.beam.y0, S.beam.x1, S.beam.y1, 0.3 - (S.beam.until - t), '95,240,255']);
+  for (const [x0, y0, x1, y1, age, rgb] of beams) {
+    const al = clamp(1 - age / 0.4, 0, 1), X0 = WX(x0) + .5, Y0 = WY(y0) + .5, X1 = WX(x1) + .5, Y1 = WY(y1) + .5;
+    actx.strokeStyle = `rgba(${rgb},${(0.5 * al).toFixed(2)})`; actx.lineWidth = 3; actx.beginPath(); actx.moveTo(X0, Y0); actx.lineTo(X1, Y1); actx.stroke();
+    actx.strokeStyle = `rgba(255,255,255,${(0.9 * al).toFixed(2)})`; actx.lineWidth = 1; actx.beginPath(); actx.moveTo(X0, Y0); actx.lineTo(X1, Y1); actx.stroke();
+    actx.strokeStyle = `rgba(${rgb},${al.toFixed(2)})`; actx.lineWidth = 1; actx.beginPath(); actx.arc(X1, Y1, 3 + age * 40, 0, Math.PI * 2); actx.stroke();
   }
   actx.globalCompositeOperation = 'source-over';
   // 효과: 음표, 불꽃, 정상 표시, 스캔 빔, 내 표시
@@ -1074,8 +1141,12 @@ function render(t) {
     if (p.kind === 'note') { actx.fillRect(x, y, 2, 2); actx.fillRect(x + 1, y - 4, 1, 4); actx.fillRect(x + 2, y - 4, 2, 1); }
     else actx.fillRect(x, y, 2, 2);
   }
-  for (const k in S.room.fx || {}) { const f = S.room.fx[k]; if (f.k !== 'n' || t - f.t > 1.6 || t < f.t) continue; const st = npcState(f.i, t); const x = WX(st.x), y = WY(st.y) - 30; actx.fillStyle = '#0d3a22'; actx.fillRect(x - 6, y - 5, 13, 10); actx.fillStyle = '#4ee08a'; actx.fillRect(x - 5, y - 4, 11, 8); actx.fillStyle = '#0d3a22'; actx.fillRect(x - 3, y, 2, 2); actx.fillRect(x - 1, y + 1, 2, 2); actx.fillRect(x + 1, y - 1, 2, 2); actx.fillRect(x + 3, y - 3, 2, 2); }
-  if (S.beam && t < S.beam.until) { actx.strokeStyle = 'rgba(95,240,255,.9)'; actx.lineWidth = 1; actx.beginPath(); actx.moveTo(WX(S.beam.x0) + .5, WY(S.beam.y0) + .5); actx.lineTo(WX(S.beam.x1) + .5, WY(S.beam.y1) + .5); actx.stroke(); }
+  for (const k in S.room.fx || {}) {
+    const f = S.room.fx[k]; if (f.k !== 'n' || t - f.t > 1.6 || t < f.t) continue; const st = npcState(f.i, t); const x = WX(st.x), y = WY(st.y) - 30 - (t - f.t < 0.15 ? 2 : 0);
+    actx.fillStyle = '#3a0610'; actx.fillRect(x - 6, y - 6, 13, 13); actx.fillStyle = '#ff4d5e'; actx.fillRect(x - 5, y - 5, 11, 11); actx.fillStyle = '#ffffff';
+    for (let q = -3; q <= 3; q++) { actx.fillRect(x + q, y + q, 1, 1); actx.fillRect(x + q, y - q, 1, 1); actx.fillRect(x + q + 1, y + q, 1, 1); actx.fillRect(x + q + 1, y - q, 1, 1); }
+    if (t - f.t < 0.5) for (let q = 0; q < 10; q++) { actx.fillStyle = Math.random() < 0.5 ? '#ffffff' : '#9aa4b4'; actx.fillRect(WX(st.x) - 9 + ((Math.random() * 18) | 0), WY(st.y) - 22 + ((Math.random() * 24) | 0), 2, 1); }
+  }
   if (!spectate && me && role === 's' && t >= m.hide) {
     const rng = lerp(CONFIG.scanRange[0], CONFIG.scanRange[1], c.frac) * TILE; actx.fillStyle = 'rgba(95,240,255,.5)';
     for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2 + t * 0.3; actx.fillRect(Math.round(WX(me.x) + Math.cos(a) * rng), Math.round(WY(me.y) + Math.sin(a) * rng * 0.9), 2, 1); }
@@ -1085,7 +1156,19 @@ function render(t) {
   if (t < m.hide && seekerEyes && !S.isHost && role === 's') { actx.fillStyle = 'rgba(0,0,0,.97)'; actx.fillRect(0, 0, vw, vh); }
   // 화면에 옮기기
   ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.drawImage(art, 0, 0, vw, vh, view.ox, view.oy, vw * view.s, vh * view.s);
+  const nowp = performance.now(), shk = nowp < S.shakeUntil ? view.s * 2 : 0, shx = Math.round((Math.random() * 2 - 1) * shk), shy = Math.round((Math.random() * 2 - 1) * shk);
+  const Zn = S.isHost && S.zoom != null && !ended ? ZONES[S.zoom] : null;
+  if (Zn) {  // TV: 고른 구역을 크게
+    const W = cv.width, H = cv.height, top = Math.round(innerHeight * 0.08 * (W / innerWidth)), s2 = Math.max(1, Math.floor(Math.min(W / (Zn[2] * TILE), (H - top) / (Zn[3] * TILE))));
+    const sw = Math.min(vw, Math.ceil(W / s2)), sh = Math.min(vh, Math.ceil((H - top) / s2));
+    const sx0 = clamp(Math.round((Zn[0] + Zn[2] / 2) * TILE - sw / 2), 0, vw - sw), sy0 = clamp(Math.round((Zn[1] + Zn[3] / 2) * TILE - sh / 2), 0, vh - sh);
+    ctx.drawImage(art, sx0, sy0, sw, sh, Math.floor((W - sw * s2) / 2) + shx, top + Math.floor((H - top - sh * s2) / 2) + shy, sw * s2, sh * s2);
+  } else ctx.drawImage(art, 0, 0, vw, vh, view.ox + shx, view.oy + shy, vw * view.s, vh * view.s);
+  if (S.isHost && !Zn && !ended) {  // TV: 구역 번호
+    ctx.font = `bold ${Math.round(view.s * 9)}px Galmuri11, sans-serif`; ctx.textBaseline = 'top';
+    ZONES.forEach((z, i) => { const x = view.ox + (z[0] + 1.15) * TILE * view.s, y = view.oy + (z[1] + 1.1) * TILE * view.s; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - view.s * 2, y - view.s, view.s * 10, view.s * 11); ctx.fillStyle = 'rgba(255,216,74,.75)'; ctx.fillText(String(i + 1), x, y); });
+  }
+  if (nowp < S.flashUntil) { ctx.fillStyle = `rgba(255,255,255,${(0.5 * (S.flashUntil - nowp) / 160).toFixed(2)})`; ctx.fillRect(0, 0, cv.width, cv.height); }
   // TV: 폭주한 로봇을 크게 비추기
   if (S.isHost && bursts.length && !ended) {
     const b = bursts[0], bx = WX(b.x), by = WY(b.y), Z = view.s * 3, w = 64, h = 44;
@@ -1094,7 +1177,7 @@ function render(t) {
     ctx.drawImage(art, bx - w / 2, by - h + 10, w, h, dx, dy, dw, dh);
   }
   // 내 로봇이 점검반에게 보이는지
-  if (!spectate && me && role !== 's') { const vis = t >= m.hide && seenBySeekers(me.x, me.y - 0.3); $('#seen').classList.toggle('hidden', !vis); }
+  if (!spectate && me && role !== 's') { const vis = t >= m.hide && !call && seenBySeekers(me.x, me.y - 0.3); S.mySeen = vis; $('#seen').classList.toggle('hidden', !vis); } else S.mySeen = false;
 }
 function stepParts(dt) { for (const p of S.parts) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'spark') p.vy += 6 * dt; p.life -= dt; } S.parts = S.parts.filter(p => p.life > 0); if (S.parts.length > 400) S.parts.splice(0, S.parts.length - 400); }
 
@@ -1107,11 +1190,12 @@ function events(t) {
       S.annCall.add(c.n); banner(`📢 점호! 모두 「${TH.poses[c.p]}」!`, CONFIG.callDur, 'cy'); Snd.whistle(); feed('📢 점호!');
       const role = myRole(), me = S.me;
       if (!S.isHost && role && role[0] === 'h' && me && !(S.room.out || {})[S.pid] && me.burstUntil <= t) showPoseButtons(c);
+      if (!S.isHost && role && !(S.room.out || {})[S.pid]) buzz(120);
     }
   }
   for (const pid in S.room.out || {}) {
     const o = S.room.out[pid];
-    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
+    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (t - o.t < 2) { for (let i = 0; i < 14; i++) S.parts.push({ x: o.x, y: o.y - 0.6, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, life: 0.5 + Math.random() * .4, col: ['#ffffff', '#5ff0ff', '#ffd84a'][i % 3], kind: 'spark' }); if (S.isHost || pid === S.pid || o.by === S.pid) { S.flashUntil = performance.now() + 160; S.shakeUntil = performance.now() + 380; } } if (pid === S.pid) buzz([220, 80, 260]); else if (o.by === S.pid) buzz(60); if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
     if (!o._landed && t >= o.t + CONFIG.flySec) { o._landed = true; for (let i = 0; i < 18; i++) S.parts.push({ x: o.lx, y: o.ly - 0.3, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4, life: 0.6 + Math.random() * .5, col: ['#ffd84a', '#ffffff', '#ff8a2a', '#7fd0ef'][i % 4], kind: 'spark' }); }
   }
   for (const k in S.room.fx || {}) {
@@ -1130,7 +1214,7 @@ function events(t) {
   }
   if (S.isHost && Snd.on && m.st === 'play') { if (anyBurst) Snd.discoStart(); else Snd.discoStop(); }
   if (!S.isHost && S.me && !(S.me.burstUntil > t)) Snd.discoStop();
-  if (t >= m.hide && !S.lightsOffDone && m.st === 'play') { S.lightsOffDone = true; if (t < m.hide + 2) { Snd.off(); banner('🔦 정전! 점검반 출동!', 2, 'red'); } }
+  if (t >= m.hide && !S.lightsOffDone && m.st === 'play') { S.lightsOffDone = true; if (t < m.hide + 2) { Snd.off(); Snd.tone(1900, 0.03, 'square', 0.16, 0, CONFIG.blackoutSec * 0.85); Snd.tone(950, 0.04, 'square', 0.12, 0, CONFIG.blackoutSec * 0.85 + 0.04); banner('🔦 정전! 점검반 출동!', 2, 'red'); } }
 }
 function showPoseButtons(c) {
   const box = $('#poseBox'); box.innerHTML = '';
@@ -1160,12 +1244,14 @@ function hud(t) {
   $('#status').classList.toggle('hidden', !isH); $('#relBtn').classList.toggle('hidden', !isH);
   $('#sstatus').classList.toggle('hidden', !isS); $('#callBtn').classList.toggle('hidden', !isS);
   $('#tvCtl').classList.toggle('hidden', !S.isHost); $('#feed').classList.toggle('hidden', !S.isHost);
+  if (S.isHost) { const zt = $('#zoomTag'); zt.classList.toggle('hidden', m.st !== 'play'); zt.textContent = S.zoom != null ? `🔍 ${S.zoom + 1}번 구역(${ZONES[S.zoom][4]}) · 누르거나 0: 전체 보기` : '🔍 구역을 누르면 크게 보기 (숫자 1~6)'; }
   const joyOK = (isH || isS) && !$('#joy').classList.contains('hidden');
   $('#joyHint').classList.toggle('hidden', !(isH || isS) || joyOK || t > m.hide + 20);
   if (isH && me) {
     const k = +role[1]; $('#symName').textContent = '증상: ' + TH.symptoms[k];
-    const g = Math.round(me.gauge); $('#gFill').style.width = g + '%'; $('#gPct').textContent = me.burstUntil > t ? '💥 폭주 중!' : g + '%';
-    $('#gWarn').classList.toggle('hidden', !(g >= 90 && me.burstUntil <= t));
+    const g = Math.round(me.gauge), warn = g >= 90 && me.burstUntil <= t; $('#gFill').style.width = g + '%'; $('#gPct').textContent = me.burstUntil > t ? '💥 폭주 중!' : g + '%';
+    $('#gWarn').classList.toggle('hidden', !warn); $('#status').classList.toggle('warn', warn); $('#status').classList.toggle('fast', !!S.mySeen && !warn);
+    if (warn && !me.vib90) { me.vib90 = true; buzz([90, 60, 90]); } else if (g < 80) me.vib90 = false;
     $('#relBtn').disabled = me.burstUntil > t;
     const c2 = activeCall(t); if (c2 && me.resp[c2.n] == null && t > c2.t + CONFIG.callWindow && !me.missShown[c2.n]) { me.missShown[c2.n] = true; $('#poseBox').classList.add('hidden'); toast('⏰ 늦었어요! 들킬 수 있어요', 1.5); }
     if (!c2) $('#poseBox').classList.add('hidden');
@@ -1188,7 +1274,7 @@ function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
   if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
-  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = '정상 로봇처럼 걷고 멈추세요. 게이지가 차면 아무도 안 볼 때 [몰래 풀기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
+  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 풀기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
 }
 function showResult() {
@@ -1270,7 +1356,8 @@ function drawHome(t) {
 const joy = { id: null, x0: 0, y0: 0 };
 cv.addEventListener('pointerdown', e => {
   Snd.init();
-  const role = myRole(); if (S.isHost || !role) return;
+  if (S.isHost) { if (S.screen === 'game') { if (S.zoom != null) S.zoom = null; else { const w = screenToWorld(e.clientX, e.clientY); S.zoom = zoneAt(w.x, w.y); } } return; }
+  const role = myRole(); if (!role) return;
   const leftZone = e.clientX < innerWidth * 0.45;
   if (leftZone && joy.id == null) { joy.id = e.pointerId; joy.x0 = e.clientX; joy.y0 = e.clientY; joy.t0 = performance.now(); joy.moved = 0; const j = $('#joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.classList.remove('hidden'); $('#joyKnob').style.transform = 'translate(-50%,-50%)'; cv.setPointerCapture(e.pointerId); return; }
   if (role === 's') doScan(e.clientX, e.clientY);
@@ -1291,11 +1378,13 @@ addEventListener('keydown', e => {
   S.input.keys.add(e.code);
   if (e.code === 'KeyQ' && myRole() && myRole()[0] === 'h') { S.input.release = true; rel.classList.add('on'); }
   if (e.code === 'KeyE') doCall();
-  if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) pressPose(+e.code.slice(5) - 1);
+  if (!S.isHost && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) pressPose(+e.code.slice(5) - 1);
   if (S.isHost) {
     const m = S.room.meta;
     if (e.code === 'Space') { e.preventDefault(); if (m && m.st === 'lobby' && S.screen === 'lobby' && !$('#btnStart').disabled) Host.start(); else if (m && m.st === 'end') Host.again(); }
     if (e.code === 'KeyP') Host.pause();
+    if (/^(Digit|Numpad)[1-6]$/.test(e.code)) { const z = +e.code.slice(-1) - 1; S.zoom = S.zoom === z ? null : z; }
+    if (e.code === 'Digit0' || e.code === 'Numpad0' || e.code === 'Escape') S.zoom = null;
     if (e.code === 'KeyF') toggleFs();
     if (e.code === 'KeyM') setSound(!Snd.on);
   }
@@ -1315,7 +1404,7 @@ $('#btnToSetup').onclick = () => { Host.again(); openSetup(); };
 /* ===================== 처음 화면·설정 버튼 ===================== */
 function openSetup() {
   show('setup');
-  const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number]];
+  const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v]];
   for (const [sel, key, conv] of segs) for (const b of document.querySelectorAll(sel + ' button')) { b.classList.toggle('on', String(settings[key]) === b.dataset.v); b.onclick = () => { settings[key] = conv(b.dataset.v); saveSettings(); openSetup(); }; }
   $('#nsVal').textContent = settings.seekers;
   $('#modeHelp').textContent = settings.mode === 'infect' ? '감염 모드: 잡힌 고장 로봇이 그 자리에서 점검반이 돼요. 점검반이 점점 늘어나요!' : '기본 모드: 잡힌 고장 로봇은 고철이 되어 구경해요.';
@@ -1328,7 +1417,7 @@ $('#btnTv').onclick = () => openSetup();
 $('#btnBack').onclick = () => show('home');
 $('#btnLobbyBack').onclick = () => openSetup();
 $('#btnCreate').onclick = async () => {
-  if (S.code && S.isHost) { $('#modeLine').textContent = `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분`; show('lobby'); return; }
+  if (S.code && S.isHost) { $('#modeLine').textContent = modeLineText(); show('lobby'); return; }
   $('#btnCreate').disabled = true; try { await Host.create(); } catch (e) { $('#setupNet').textContent = '방을 만들지 못했어요: ' + e.message; } $('#btnCreate').disabled = false;
 };
 $('#btnStart').onclick = () => Host.start();
