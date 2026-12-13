@@ -152,7 +152,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)
   </footer>
 </section>
 
@@ -172,7 +172,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 점검반이 안 볼 때 <b>[몰래 풀기]</b>를 꾹 눌러 게이지를 내리세요. 100%가 되면 8초 동안 폭주!</div>
+    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러 게이지를 내리세요. 100%가 되면 8초 동안 폭주!</div>
     <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
   </div>
@@ -195,7 +195,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -205,13 +205,13 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <canvas id="waitArt" class="pix" width="16" height="22"></canvas>
   <p class="sub">선생님이 시작하면 역할이 정해져요.<br>내 화면은 친구에게 보이지 않게 가려 주세요!</p>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>이 되면: 정상 로봇처럼 걷고 멈추세요. 게이지가 차면 아무도 안 볼 때 <b>[몰래 풀기]</b>!</div>
+    <div>🤖 <b>고장 로봇</b>이 되면: 정상 로봇처럼 걷고 멈추세요. 게이지가 차면 아무도 안 볼 때 <b>[몰래 고치기]</b>!</div>
     <div>📢 <b>점호</b>가 울리면: 화면에 뜬 자세 버튼을 재빨리 누르세요.</div>
     <div>🔦 <b>점검반</b>이 되면: 이상하게 움직이는 로봇을 눌러 스캔하세요.</div>
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -234,7 +234,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div id="symName"></div>
     <div class="gbar"><i id="gFill"></i></div>
     <div class="gline"><span id="gPct">0%</span><span id="gWarn" class="hidden">⚠ 위험!</span><span id="seen" class="hidden">👀 보이는 중 ×2</span></div>
-    <div class="gline" style="color:var(--muted)"><span>꾹: 몰래 풀기 (Q)</span></div>
+    <div class="gline" style="color:var(--muted)"><span>꾹: 몰래 고치기 (Q)</span></div>
   </div>
   <div id="sstatus" class="hidden">
     <div>🔋 <span id="bat"></span></div>
@@ -242,7 +242,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <div id="joyHint" class="hidden">여기를<br>끌어서<br>이동</div>
   <div id="joy" class="hidden"><div id="joyKnob"></div></div>
-  <button id="relBtn" class="tap hidden">몰래<br>풀기</button>
+  <button id="relBtn" class="tap hidden">몰래<br>고치기</button>
   <button id="callBtn" class="tap hidden">📢<br>점호</button>
   <div id="poseBox" class="tap hidden"></div>
   <div id="banner" class="hidden"></div>
@@ -345,7 +345,7 @@ const CONFIG = {
   gaugeSpeed: { slow: 0.7, normal: 1, fast: 1.4 }, // 방 설정 「게이지 속도」 배수
   omenAt: 50,            // 게이지가 이만큼(%) 넘으면 머리 위로 불꽃이 가끔 튐(전조)
   blackoutSec: 1.3,      // 정전될 때 불이 꺼지는 데 걸리는 시간(초)
-  releaseRate: 30,       // 몰래 풀기 1초에 줄어드는 게이지(%)
+  releaseRate: 30,       // 몰래 고치기 1초에 줄어드는 게이지(%)
   burstSec: 8,           // 폭주 시간(초)
   afterBurst: 15,        // 폭주가 끝난 뒤 게이지(%)
   battery: 5,            // 점검반 배터리 칸 수 (헛스캔하면 1칸 줄어듦)
@@ -1285,7 +1285,7 @@ function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
   if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
-  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 풀기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
+  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
 }
 function showResult() {
