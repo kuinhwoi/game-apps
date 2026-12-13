@@ -140,6 +140,9 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #resBody .panel{width:auto}
 #resBody h3{margin:0 0 .4em;color:var(--cy);font-size:1.1em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.awp{grid-column:1/-1}.awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.aw{background:#ffffff10;border:2px solid var(--ye);border-radius:14px;padding:.4em .5em;text-align:center}
+.awi{font-size:1.5em;line-height:1.1}.awn{color:var(--ye);font-weight:700}.awr{font-family:'Galmuri14',sans-serif;font-size:1.7em;color:#fff;line-height:1.15}.aww{color:var(--muted);font-size:.72em;word-break:keep-all}
 .chips span{background:var(--panel2);border-radius:8px;padding:2px 10px}
 .qres{grid-column:1/-1}.qres .qr{display:flex;gap:14px;align-items:baseline;margin:.25em 0;word-break:keep-all}.qres .qp{min-width:3.2em;font-weight:700;text-align:right}.qres .qn{color:var(--muted);font-size:.85em}
 #resBtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
@@ -165,7 +168,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.0 (2026.12.14)
   </footer>
 </section>
 
@@ -211,7 +214,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.0 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -227,7 +230,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.0 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -786,6 +789,7 @@ function subscribeRoom(code) {
   }
   if (S.isHost) Net.on(S.base + 'req', v => { S.room.req = v || {}; });
   if (S.isHost) Net.on(S.base + 'qa', v => { S.room.qa = v || {}; });
+  if (S.isHost) Net.on(S.base + 'aw', v => { S.room.aw = v || {}; if (S.screen === 'result') { clearTimeout(S.awTm); S.awTm = setTimeout(showResult, 300); } });  // 늦게 온 기록도 상에 반영
   Net.on(S.base + 'qz', v => { S.room.qz = Object.values(v || {}).map(q => Object.values(q)); });
 }
 function parseP(s) { if (typeof s !== 'string') return null; const a = s.split(','); return { x: +a[0], y: +a[1], a: a[2], d: +a[3], t: +a[4], g: +a[5] || 0 }; }
@@ -813,7 +817,7 @@ function newRound(m) {
   S.seedBuilt = m.seed; S.npcs = makeNPCs(m.seed, m.nn || 80);
   S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null; S.finalAnn = false;
   for (const pid in S.remote) S.remote[pid].buf = [];
-  if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random() };
+  if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random(), seenT: 0, thr: 0, thrX: 0 };
   if (S.isHost) Host.onRound(m);
   $('#feed').innerHTML = '';
 }
@@ -859,12 +863,12 @@ const Host = {
     this.processed = new Set(); this.lastCallEnd = -99; this.lastCallStart = -99;
     const m = S.room.meta || {};
     const qzOn = settings.quiz === 'on' && this.quizList.length > 0;
-    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null, qa: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null });
+    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null, qa: null, aw: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null });
     Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
     Snd.init();
   },
   onRound(m) {
-    for (const b of this.bots) { const r = mulberry32((m.seed ^ hashStr(b.pid)) >>> 0); const [x, y] = pickSpawn(r); Object.assign(b, { w: makeWalker(r, x, y, CONFIG.speed * (0.92 + r() * 0.16)), tau: 0, gauge: 10 + r() * 30, state: 'free', until: 0, callN: -1, react: 0, poseP: 0, conv: false, spawnedS: false, x, y, a: 'i', d: 0 }); }
+    for (const b of this.bots) { const r = mulberry32((m.seed ^ hashStr(b.pid)) >>> 0); const [x, y] = pickSpawn(r); Object.assign(b, { w: makeWalker(r, x, y, CONFIG.speed * (0.92 + r() * 0.16)), tau: 0, gauge: 10 + r() * 30, state: 'free', until: 0, callN: -1, react: 0, poseP: 0, conv: false, spawnedS: false, x, y, a: 'i', d: 0, seenT: 0, thr: 0, thrX: 0, qOk: 0, nextQ: null }); }
   },
   tick(t, dt) {
     const m = S.room.meta; if (!m) return;
@@ -934,9 +938,10 @@ const Host = {
         if (b.nextQ == null) { b.nextQ = m.hide + 8 + Math.random() * 25; b.lastGood = m.hide; }
         if (t >= b.nextQ) { b.state = 'fix'; b.until = t + 4 + Math.random() * 8; }
       }
-      if (b.state === 'fix' && t >= b.until) { b.state = 'free'; const ok = Math.random() < 0.75, nq = (S.room.qz || []).length; if (ok) { b.gauge = Math.max(0, b.gauge - CONFIG.quiz.good); b.slowUntil = t + CONFIG.quiz.slowSec; b.lastGood = t; } else b.gauge += CONFIG.quiz.bad; if (nq) Net.set(S.base + 'qa/' + randId(), { q: (Math.random() * nq) | 0, ok: ok ? 1 : 0 }); b.nextQ = t + 15 + Math.random() * 25; }
+      if (b.state === 'fix' && t >= b.until) { b.state = 'free'; const ok = Math.random() < 0.75, nq = (S.room.qz || []).length; if (ok) { b.gauge = Math.max(0, b.gauge - CONFIG.quiz.good); b.slowUntil = t + CONFIG.quiz.slowSec; b.lastGood = t; } else b.gauge += CONFIG.quiz.bad; if (nq) Net.set(S.base + 'qa/' + randId(), { q: (Math.random() * nq) | 0, ok: ok ? 1 : 0, by: b.pid }); b.nextQ = t + 15 + Math.random() * 25; }
       if (b.state === 'rel') b.gauge = Math.max(0, b.gauge - (m.qz ? CONFIG.releaseQuiz : CONFIG.releaseRate) * dt);
       else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1) * (m.qz && b.state !== 'fix' ? quizMult(t, b.slowUntil || 0, b.lastGood ?? m.hide) : 1);
+      if (t > m.hide) { if (seen) b.seenT += dt; if (m.hide + m.dur - t <= CONFIG.finalSec) { if (b.gauge >= 90 && b.gauge < 100 && b.state !== 'burst') b.thr += dt; if (b.gauge >= 100 && b.state !== 'burst') b.thrX = 1; } }
       if (b.gauge >= 100 && b.state !== 'burst') { b.state = 'burst'; b.until = t + CONFIG.burstSec; b.gauge = 100; }
       if (b.state === 'free') b.tau += dt;
       const st = walkerAt(b.w, b.tau); b.x = st.x; b.y = st.y; b.d = st.d;
@@ -950,7 +955,7 @@ const Host = {
   },
   pause() { const m = S.room.meta; if (!m || m.st !== 'play') return; if (m.pz) Net.update(S.base + 'meta', { pz: 0, pacc: (m.pacc || 0) + (Net.now() - m.pz) }); else Net.update(S.base + 'meta', { pz: Net.now() }); },
   end() { const m = S.room.meta; if (!m || m.st !== 'play') return; const c = counts(); Net.update(S.base + 'meta', { st: 'end', win: c.alive > 0 ? 'h' : 's', te: Math.max(0, gameT()), pz: 0 }); },
-  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0 }); show('lobby'); },
+  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null, aw: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0 }); show('lobby'); },
 };
 function updateLobby(n) {
   if (!S.isHost) return;
@@ -1001,6 +1006,12 @@ function playerTick(t, dt) {
   else me.a = 'i';
   if (m.qz && t > m.hide && !me.boxes && S.room.qz.length) quizInit(me, m);
   if (t > m.hide && me.a[0] !== 'R') me.gauge += fillRate(t) * dt * (S.mySeen ? CONFIG.seenMult : 1) * (m.qz && !me.quiz ? quizMult(t, me.slowUntil, me.lastGood) : 1);  // 문제 푸는 동안은 ×1.5 쉬기
+  if (t > m.hide) {  // 🏅 상을 위한 기록: 손전등에 비친 시간, 마지막 30초에 90% 넘고 버틴 시간
+    if (S.mySeen) me.seenT += dt;
+    if (m.hide + m.dur - t <= CONFIG.finalSec && me.gauge >= 90 && me.gauge < 100) me.thr += dt;
+    if (performance.now() - (S.lastAw || 0) > 2000) { S.lastAw = performance.now(); Net.set(S.base + 'aw/' + S.pid, { s: +me.seenT.toFixed(1), th: +me.thr.toFixed(1), x: me.thrX }); }
+  }
+  if (me.gauge >= 100 && m.hide + m.dur - t <= CONFIG.finalSec) me.thrX = 1;
   if (me.gauge >= 100) { quizClose(); me.gauge = 100; me.burstUntil = t + CONFIG.burstSec; me.bursting = true; me.a = 'B' + k; S.input.release = false; $('#relBtn').classList.remove('on'); if (Snd.on) Snd.discoStart(); }
 }
 function sendMe(t) {
@@ -1045,7 +1056,7 @@ function quizAnswer(i) {
   const q = S.room.qz[me.quiz.qi];
   if (o.ok) { me.gauge = Math.max(0, me.gauge - CONFIG.quiz.good); me.slowUntil = t + CONFIG.quiz.slowSec; me.lastGood = t; toast(`✅ 정답! 게이지 −${CONFIG.quiz.good}%`, 1.8); Snd.beep(880); Snd.beep(1320); buzz(40); }
   else { me.gauge = Math.min(99, me.gauge + CONFIG.quiz.bad); toast(`❌ 정답은 「${q[1]}」`, 2.4); Snd.buzz(); }
-  Net.set(S.base + 'qa/' + randId(), { q: me.quiz.qi, ok: o.ok ? 1 : 0 });
+  Net.set(S.base + 'qa/' + randId(), { q: me.quiz.qi, ok: o.ok ? 1 : 0, by: S.pid });
   me.boxes[me.quiz.bi] = quizNewBox(me); quizClose();
 }
 function pressPose(p) {
@@ -1468,6 +1479,26 @@ function quizResultHtml() {
   const tot = Object.values(st).reduce((a, v) => a + v.ok, 0);
   return `<div class="panel qres"><h3>🔧 퀴즈 정답률 (부품 교체 ${tot}번) — 어려웠던 문제부터</h3>` + (rows.length ? rows.map(r => `<div class="qr"><span class="qp" style="color:${r.p < 50 ? 'var(--rd)' : r.p < 80 ? 'var(--ye)' : 'var(--gr)'}">${r.p}%</span><span>${esc(r.q)} <b>→ ${esc(r.a)}</b> <span class="qn">(${r.n}명)</span></span></div>`).join('') : '<div class="note" style="text-align:left">이번 판에는 푼 문제가 없어요.</div>') + '</div>';
 }
+function awardsHtml() {  // 🏅 오늘의 로봇 상: 상마다 한 대, 한 로봇은 상 하나만
+  const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {}, N = S.room.num || {}, P = S.room.p || {};
+  const AW = Object.assign({}, S.room.aw || {}); for (const b of Host.bots) if (b.w) AW[b.pid] = { s: b.seenT, th: b.thr, x: b.thrX };
+  const hiders = Object.keys(R).filter(p => R[p][0] === 'h' || O[p]), alive = hiders.filter(p => !O[p] && P[p]);
+  const qOk = {}, qBad = {}; for (const a of Object.values(S.room.qa || {})) if (a.by) (a.ok ? qOk : qBad)[a.by] = ((a.ok ? qOk : qBad)[a.by] || 0) + 1;
+  const got = {}, miss = {}; for (const p in O) if (O[p].by) got[O[p].by] = (got[O[p].by] || 0) + 1;
+  for (const f of Object.values(S.room.fx || {})) if (f.k === 'n' && f.by) miss[f.by] = (miss[f.by] || 0) + 1;
+  const list = [
+    m.qz && ['🔧', '수리왕', hiders.filter(p => (qOk[p] || 0) >= 2).sort((a, b) => qOk[b] - qOk[a] || (qBad[a] || 0) - (qBad[b] || 0)), p => `퀴즈 ${qOk[p]}개 정답`],
+    ['🫥', '완벽한 위장', alive.filter(p => AW[p]).sort((a, b) => AW[a].s - AW[b].s), p => AW[p].s < 1 ? '손전등에 한 번도 안 비쳤어요' : `손전등에 ${Math.round(AW[p].s)}초만 비쳤어요`],
+    ['🔥', '스릴을 즐겨', alive.filter(p => AW[p] && !AW[p].x && AW[p].th >= 1).sort((a, b) => AW[b].th - AW[a].th), p => `게이지 90%를 넘고도 ${Math.round(AW[p].th)}초 버텼어요`],
+    ['🔦', '명탐정', Object.keys(got).sort((a, b) => got[b] - got[a] || (miss[a] || 0) - (miss[b] || 0)), p => `고장 로봇 ${got[p]}대를 찾았어요`],
+    ['🎯', '백발백중', Object.keys(got).filter(p => got[p] >= 3).sort((a, b) => (miss[a] || 0) - (miss[b] || 0) || got[b] - got[a]), p => `${got[p]}대 찾고 헛스캔 ${miss[p] || 0}번`],
+  ].filter(Boolean);
+  const order = ['스릴을 즐겨', '백발백중', '수리왕', '명탐정', '완벽한 위장'];  // 드문 상부터 주인을 정함 (한 로봇은 상 하나만)
+  const used = new Set(), win = {};
+  for (const nm of order) { const a = list.find(x => x[1] === nm); if (!a) continue; const p = a[2].find(x => !used.has(x) && N[x]); if (p) { used.add(p); win[nm] = p; } }
+  const cards = list.filter(a => win[a[1]]).map(([ic, name, , why]) => { const p = win[name]; return `<div class="aw"><div class="awi">${ic}</div><div class="awn">${name}</div><div class="awr">#${pad2(N[p])}</div><div class="aww">${why(p)}</div></div>`; });
+  return cards.length ? `<div class="panel awp"><h3>🏅 오늘의 로봇 상</h3><div class="awg">${cards.join('')}</div></div>` : '';
+}
 function showResult() {
   const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {}, N = S.room.num || {};
   const hiders = Object.keys(R).filter(p => R[p][0] === 'h' || O[p]);
@@ -1485,7 +1516,7 @@ function showResult() {
   }
   $('#resSub').textContent = sub;
   const chip = p => `<span>#${pad2(N[p] || 0)}</span>`;
-  $('#resBody').innerHTML = `<div class="panel"><h3>🤖 끝까지 숨은 로봇 (${alive.length})</h3><div class="chips">${alive.map(chip).join('') || '없음'}</div></div>`
+  $('#resBody').innerHTML = (S.isHost ? awardsHtml() : '') + `<div class="panel"><h3>🤖 끝까지 숨은 로봇 (${alive.length})</h3><div class="chips">${alive.map(chip).join('') || '없음'}</div></div>`
     + `<div class="panel"><h3>🎯 잡힌 순서 (${caught.length})</h3><div class="chips">${caught.map(p => `<span>#${pad2(N[p] || 0)} · ${fmtTime(O[p].t - m.hide)}</span>`).join('') || '없음'}</div></div>`
     + `<div class="panel"><h3>❌ 헛스캔</h3><div style="font-size:1.4em;color:var(--ye)">${misses}번</div><div class="note" style="text-align:left">점호 ${S.room.calls.length}번</div></div>`
     + (S.isHost && m.qz ? quizResultHtml() : '');
@@ -1518,7 +1549,7 @@ function frame() {
     if (!S.isHost) { playerTick(t, dt); sendMe(t); }
     events(t); stepParts(wdt); render(t); hud(t);
   } else if (m.st === 'end') {
-    if (!resultShown) { resultShown = true; Snd.discoStop(); if (!S.isHost && S.me) sendMe(m.te || t); showResult(); }
+    if (!resultShown) { resultShown = true; Snd.discoStop(); if (!S.isHost && S.me) { sendMe(m.te || t); if (S.me.seenT != null && myRole() && myRole()[0] === 'h') Net.set(S.base + 'aw/' + S.pid, { s: +S.me.seenT.toFixed(1), th: +S.me.thr.toFixed(1), x: S.me.thrX }); } showResult(); }
     stepParts(wdt); render(m.te != null ? m.te : t);
   }
 }
