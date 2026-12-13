@@ -33,6 +33,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #homeArt,.pix{image-rendering:pixelated;image-rendering:crisp-edges}
 #homeArt{width:min(92vw,960px);height:auto}
 #joinBox{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#qzUrl{font-size:inherit;flex:1;min-width:min(100%,16em);padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
+#qzStat.err{color:var(--rd)}#qzStat.ok{color:var(--gr)}
 #codeIn{font-size:clamp(30px,3vw,56px);width:7em;text-align:center;padding:.3em;border-radius:12px;border:3px solid var(--cy);background:#0f1320;letter-spacing:.2em}
 .note{color:var(--muted);text-align:center;margin:0;word-break:keep-all;line-height:1.5;max-width:60em}
 .warnNote{color:var(--ye)}
@@ -77,6 +79,16 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .cornerBtns{position:absolute;right:8px;top:6px;display:flex;gap:6px}
 .cornerBtns button,#tvCtl button{font-size:clamp(18px,1.4vw,28px);background:#000a;border:2px solid #fff4;border-radius:10px;padding:.2em .5em}
 #tvCtl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+#boxBtn{position:absolute;right:clamp(14px,3vw,40px);bottom:calc(clamp(14px,4vh,40px) + clamp(120px,18vmin,190px) + 16px);background:var(--ye);color:#1a1400;border:5px solid #fff9;border-radius:16px;font-size:clamp(22px,3.6vmin,34px);font-weight:700;padding:.35em .7em;box-shadow:0 6px 0 #0008;animation:boxP .7s ease-in-out infinite alternate}
+@keyframes boxP{to{transform:scale(1.07)}}
+#quizBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,760px);background:#0c1322f4;border:5px solid var(--ye);border-radius:20px;padding:14px 16px 12px;text-align:center;box-shadow:0 10px 40px #000c}
+#quizBox .qhead{color:var(--ye);font-size:clamp(18px,2.6vmin,26px);margin-bottom:6px}
+#quizQ{font-size:clamp(24px,4.4vmin,42px);font-weight:700;word-break:keep-all;line-height:1.35;margin-bottom:12px}
+#quizOpts{display:flex;flex-direction:column;gap:10px}
+#quizOpts button{font-size:clamp(22px,4vmin,36px);padding:.45em .6em;border-radius:14px;border:4px solid #fff5;background:#22304a;color:#fff;font-weight:700;text-align:left;word-break:keep-all}
+#quizX{margin-top:10px;font-size:clamp(18px,2.6vmin,24px);background:none;border:2px solid #fff4;border-radius:10px;padding:.2em .8em;color:var(--muted)}
+#qLine{font-size:clamp(18px,1.4vw,28px);margin-top:2px}
+#qLine.slow{color:var(--gr)}#qLine.hungry{color:var(--rd);animation:blink .6s steps(2) infinite}#qLine.find{color:var(--ye)}
 #edge{position:fixed;inset:0;pointer-events:none;border-radius:0;opacity:0}
 #edge.catch{box-shadow:inset 0 0 0 14px #ff3344,inset 0 0 70px 20px #ff3344cc;animation:edgeF .3s steps(2) 3}
 #edge.call{box-shadow:inset 0 0 0 14px #5ff0ff,inset 0 0 70px 20px #5ff0ffcc;animation:edgeF .3s steps(2) 3}
@@ -121,7 +133,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 @media (max-width:900px){#topbar{justify-content:flex-start;padding-right:110px;gap:12px;flex-wrap:wrap}#hCode{display:none}#hTime{font-size:30px;min-width:0}#hLeft{font-size:20px}}
 #pauseMsg{position:fixed;inset:0;display:grid;place-items:center;background:#000a;font-family:'Galmuri14',sans-serif;font-size:clamp(40px,7vw,120px);color:var(--ye);pointer-events:none}
 /* 결과 */
-#result{background:rgba(6,8,14,.86);justify-content:center}
+#result{background:rgba(6,8,14,.86);justify-content:safe center}
 #resTitle{font-family:'Galmuri14',sans-serif;font-size:clamp(44px,6vw,120px);text-align:center;margin:0}
 #resSub{font-size:clamp(24px,2.4vw,46px);text-align:center;color:var(--ye);word-break:keep-all}
 #resBody{width:min(100%,1300px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
@@ -129,6 +141,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #resBody h3{margin:0 0 .4em;color:var(--cy);font-size:1.1em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{background:var(--panel2);border-radius:8px;padding:2px 10px}
+.qres{grid-column:1/-1}.qres .qr{display:flex;gap:14px;align-items:baseline;margin:.25em 0;word-break:keep-all}.qres .qp{min-width:3.2em;font-weight:700;text-align:right}.qres .qn{color:var(--muted);font-size:.85em}
 #resBtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
@@ -152,7 +165,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)
   </footer>
 </section>
 
@@ -166,14 +179,17 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div class="row"><span class="lbl">정상 로봇</span><span class="seg" id="segNpc"><button data-v="40">40대</button><button data-v="60">60대</button><button data-v="80">80대</button><button data-v="100">100대</button></span></div>
     <div class="row"><span class="lbl">한 판 시간</span><span class="seg" id="segMin"><button data-v="2">2분</button><button data-v="3">3분</button><button data-v="4">4분</button><button data-v="5">5분</button></span></div>
     <div class="row"><span class="lbl">게이지 속도</span><span class="seg" id="segGauge"><button data-v="slow">느리게</button><button data-v="normal">보통</button><button data-v="fast">빠르게</button></span><span class="note">(보통: 처음 30초 → 끝 무렵 20초에 가득)</span></div>
+    <div class="row"><span class="lbl">🔧 퀴즈 상자</span><span class="seg" id="segQuiz"><button data-v="on">켜기</button><button data-v="off">끄기</button></span><span class="note">(고장 로봇이 부품 상자를 찾아 문제를 풀어요)</span></div>
+    <div class="row" id="qzRow"><span class="lbl">문제 시트</span><input id="qzUrl" placeholder="구글 시트 주소 (비우면 예시 문제)" autocomplete="off"><span class="seg"><button id="qzLoad" type="button">불러오기</button></span></div>
+    <div class="row note" id="qzStat" style="text-align:left"></div>
   </div>
   <div class="homeBtns">
     <button id="btnCreate" class="big or">방 만들기 ▶</button>
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러 게이지를 내리세요. 100%가 되면 8초 동안 폭주!</div>
-    <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요.</div>
+    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주!</div>
+    <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요. 점호는 점검반 모두 합쳐 20초에 한 번만 할 수 있어요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
   </div>
   <p class="note" id="setupNet"></p>
@@ -195,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -205,13 +221,13 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <canvas id="waitArt" class="pix" width="16" height="22"></canvas>
   <p class="sub">선생님이 시작하면 역할이 정해져요.<br>내 화면은 친구에게 보이지 않게 가려 주세요!</p>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>이 되면: 정상 로봇처럼 걷고 멈추세요. 게이지가 차면 아무도 안 볼 때 <b>[몰래 고치기]</b>!</div>
+    <div>🤖 <b>고장 로봇</b>이 되면: 정상 로봇처럼 걸으면서 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 풀어요. 맞히면 게이지가 내려가요!</div>
     <div>📢 <b>점호</b>가 울리면: 화면에 뜬 자세 버튼을 재빨리 누르세요.</div>
     <div>🔦 <b>점검반</b>이 되면: 이상하게 움직이는 로봇을 눌러 스캔하세요.</div>
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -235,6 +251,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div class="gbar"><i id="gFill"></i></div>
     <div class="gline"><span id="gPct">0%</span><span id="gWarn" class="hidden">⚠ 위험!</span><span id="seen" class="hidden">👀 보이는 중 ×2</span></div>
     <div class="gline" style="color:var(--muted)"><span>꾹: 몰래 고치기 (Q)</span></div>
+    <div id="qLine" class="hidden"></div>
   </div>
   <div id="sstatus" class="hidden">
     <div>🔋 <span id="bat"></span></div>
@@ -244,6 +261,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="joy" class="hidden"><div id="joyKnob"></div></div>
   <button id="relBtn" class="tap hidden">몰래<br>고치기</button>
   <button id="callBtn" class="tap hidden">📢<br>점호</button>
+  <button id="boxBtn" class="tap hidden">🔧 상자 열기</button>
+  <div id="quizBox" class="tap hidden"><div class="qhead">🔧 부품 상자 — 정답을 고르세요</div><div id="quizQ"></div><div id="quizOpts"></div><button id="quizX" type="button">닫기 ✕</button></div>
   <div id="poseBox" class="tap hidden"></div>
   <div id="banner" class="hidden"></div>
   <div id="toast" class="hidden"></div>
@@ -336,8 +355,8 @@ const CONFIG = {
   hideSec: 6,            // 시작 직후 점검반이 눈 감는 시간(초)
   callDur: 3,            // 점호 자세를 유지하는 시간(초)
   callWindow: 1.5,       // 점호 버튼을 누를 수 있는 시간(초)
-  callCooldown: 20,      // 점검반 한 명이 점호를 다시 쓰기까지(초)
-  callGap: 5,            // 점호가 끝나고 다음 점호까지 최소 간격(초)
+  callCooldown: 20,      // 점호 한 번 뒤 다음 점호까지(초) — 점검반 전체가 함께 씀
+  callGap: 5,            // (예전 규칙) 이제는 callCooldown을 점검반 전체가 함께 씀
   speed: 1.7,            // 로봇 걷는 속도(칸/초)
   gaugeFillStart: 30,    // 처음에 게이지가 0→100% 차는 데 걸리는 시간(초)
   gaugeFillEnd: 20,      // 끝날 무렵 게이지가 0→100% 차는 데 걸리는 시간(초)
@@ -345,7 +364,18 @@ const CONFIG = {
   gaugeSpeed: { slow: 0.7, normal: 1, fast: 1.4 }, // 방 설정 「게이지 속도」 배수
   omenAt: 50,            // 게이지가 이만큼(%) 넘으면 머리 위로 불꽃이 가끔 튐(전조)
   blackoutSec: 1.3,      // 정전될 때 불이 꺼지는 데 걸리는 시간(초)
-  releaseRate: 30,       // 몰래 고치기 1초에 줄어드는 게이지(%)
+  releaseRate: 30,       // 몰래 고치기 1초에 줄어드는 게이지(%) — 퀴즈 상자를 켜면 releaseQuiz 사용
+  releaseQuiz: 20,       // 퀴즈 상자를 켰을 때 몰래 고치기 1초에 줄어드는 게이지(%)
+  quiz: {                // 🔧 부품 상자(퀴즈)
+    perPlayer: 3,        // 고장 로봇 한 명에게 보이는 상자 수
+    near: 1.4,           // 이만큼(칸) 가까이 가면 상자를 열 수 있음
+    good: 30,            // 맞히면 게이지가 이만큼(%) 내려감
+    bad: 10,             // 틀리면 게이지가 이만큼(%) 올라감
+    slowSec: 20,         // 맞힌 뒤 이 시간(초) 동안 게이지가 천천히 참
+    slowMult: 0.5,       //   그때 차는 배수
+    hungrySec: 30,       // 마지막으로 맞힌 뒤 이 시간(초)이 지나면
+    hungryMult: 1.5,     //   게이지가 이 배수로 빨리 참
+  },
   burstSec: 8,           // 폭주 시간(초)
   afterBurst: 15,        // 폭주가 끝난 뒤 게이지(%)
   battery: 5,            // 점검반 배터리 칸 수 (헛스캔하면 1칸 줄어듦)
@@ -384,6 +414,53 @@ const randId = () => Math.random().toString(36).slice(2, 10);
 const Q = new URLSearchParams(location.search);
 const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const pad2 = n => String(n).padStart(2, '0');
+// 시트가 없을 때 쓰는 예시 과학 문제 [문제, 정답, 오답, 오답]
+const SAMPLE_Q = [
+  ['운동하는 물체가 운동 상태를 계속 유지하려는 성질은?', '관성', '탄성', '마찰력'],
+  ['1기압에서 물이 끓는 온도는?', '100 ℃', '0 ℃', '50 ℃'],
+  ['식물이 빛을 이용해 양분을 만드는 과정은?', '광합성', '호흡', '증산 작용'],
+  ['전류의 단위는?', 'A (암페어)', 'V (볼트)', 'Ω (옴)'],
+  ['원자에서 (−)전하를 띠는 입자는?', '전자', '양성자', '중성자'],
+  ['소리가 전달되지 않는 곳은?', '진공', '물속', '공기 중'],
+  ['혈액에서 산소를 운반하는 것은?', '적혈구', '백혈구', '혈소판'],
+  ['얼음이 녹아 물이 되는 상태 변화는?', '융해', '응고', '기화'],
+  ['빛이 거울에 부딪혀 되돌아 나오는 현상은?', '반사', '굴절', '분산'],
+  ['높은 곳에 있는 물체가 가진 에너지는?', '위치 에너지', '운동 에너지', '화학 에너지'],
+  ['지구가 자전하는 방향은?', '서쪽 → 동쪽', '동쪽 → 서쪽', '북쪽 → 남쪽'],
+  ['산성 용액에 푸른색 리트머스 종이를 넣으면?', '붉은색으로 변함', '그대로 푸른색', '노란색으로 변함'],
+];
+function sheetCsvUrl(url) {
+  url = (url || '').trim(); if (!url) throw new Error('구글 시트 주소를 넣어 주세요.');
+  let m = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+  if (m) { const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1]; return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${gid ? '&gid=' + gid : ''}`; }
+  m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (m) { const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1] || '0'; return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`; }
+  if (/^https?:\/\//.test(url)) return url;
+  throw new Error('구글 시트 주소 형식이 아니에요.');
+}
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.map(r => r.map(v => v.trim())).filter(r => r.some(v => v));
+}
+function rowsToQuiz(rows) {
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.replace(/\s/g, ''));
+  let iQ = head.findIndex(h => /문제|질문|발문/.test(h)), iA = head.findIndex(h => /정답/.test(h));
+  const iW = head.map((h, i) => /오답|보기/.test(h) ? i : -1).filter(i => i >= 0 && i !== iQ && i !== iA);
+  let body = rows;
+  if (iQ >= 0 || iA >= 0) body = rows.slice(1);
+  if (iQ < 0) iQ = 0; if (iA < 0) iA = 1;
+  const wrongCols = iW.length ? iW : [2, 3, 4];
+  return body.map(r => [r[iQ] || '', r[iA] || '', ...wrongCols.map(i => r[i] || '').filter(Boolean).slice(0, 3)]).filter(q => q[0] && q[1] && q.length >= 3);
+}
 
 /* ===================== 연결 (Firebase 또는 이 컴퓨터 안 시험) ===================== */
 const LS = 'grdb:';
@@ -567,6 +644,12 @@ function robotSprite(d, leg, arms, sq, v, hy, bulb) {
   r(5, hy0 - 1, 2, 1, P.O); r(5, hy0 - 3, 2, 2, bulb ? '#ff3344' : P.A);
   SPR.set(key, c); return c;
 }
+function crateSprite() {
+  let c = SPR.get('crate'); if (c) return c; c = sprCanvas(12, 12); const g = c.getContext('2d'); const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  r(0, 2, 12, 10, '#3a2508'); r(1, 3, 10, 8, '#d1902a'); r(1, 3, 10, 2, '#f2c25a'); r(1, 7, 10, 1, '#8a5a18'); r(0, 0, 12, 3, '#3a2508'); r(1, 1, 10, 1, '#ffe28a');
+  r(5, 4, 2, 6, '#1d3c55'); r(3, 6, 6, 2, '#1d3c55'); r(5, 5, 2, 4, '#5ff0ff'); r(4, 6, 4, 2, '#5ff0ff');
+  SPR.set('crate', c); return c;
+}
 function workerSprite(d, leg) {
   const key = 'w' + d + leg; let c = SPR.get(key); if (c) return c;
   c = sprCanvas(14, 22); const g = c.getContext('2d');
@@ -652,14 +735,14 @@ function setSound(on) { Snd.on = on; if (on) Snd.init(); else Snd.discoStop(); c
 /* ===================== 상태 ===================== */
 const S = {
   isHost: false, code: null, pid: null, base: '',
-  room: { meta: null, p: {}, roles: {}, out: {}, bat: {}, calls: [], fx: {}, num: {}, req: {} },
+  room: { meta: null, p: {}, roles: {}, out: {}, bat: {}, calls: [], fx: {}, num: {}, req: {}, qa: {}, qz: [] },
   npcs: [], seedBuilt: null, me: null, remote: {}, parts: [], seenOut: new Set(), seenFx: new Set(), seenCall: new Set(), annCall: new Set(), bursting: new Map(),
   input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], zoom: null, shakeUntil: 0, flashUntil: 0, mySeen: false, toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
 };
-const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
-const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}`;
+const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'} · ${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}`;
 const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
 function edgeFlash(kind) { if (S.isHost || canVib) return; const el = $('#edge'); el.className = ''; void el.offsetWidth; el.className = kind; clearTimeout(edgeFlash.tm); edgeFlash.tm = setTimeout(() => { if (el.className === kind) el.className = ''; }, 1000); }
 const buzz = p => { try { if (!S.isHost && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
@@ -694,6 +777,8 @@ function subscribeRoom(code) {
     Net.on(S.base + k, v => { S.room[k] = k === 'calls' ? normCalls(v) : k === 'meta' ? v : (v || {}); onRoom(k); });
   }
   if (S.isHost) Net.on(S.base + 'req', v => { S.room.req = v || {}; });
+  if (S.isHost) Net.on(S.base + 'qa', v => { S.room.qa = v || {}; });
+  Net.on(S.base + 'qz', v => { S.room.qz = Object.values(v || {}).map(q => Object.values(q)); });
 }
 function parseP(s) { if (typeof s !== 'string') return null; const a = s.split(','); return { x: +a[0], y: +a[1], a: a[2], d: +a[3], t: +a[4], g: +a[5] || 0 }; }
 function onRoom(k) {
@@ -716,6 +801,7 @@ function onRoom(k) {
   if (k === 'num' && !S.isHost && S.pid) { const n = S.room.num[S.pid]; $('#myNum').textContent = n ? '#' + pad2(n) : '#--'; }
 }
 function newRound(m) {
+  quizClose();
   S.seedBuilt = m.seed; S.npcs = makeNPCs(m.seed, m.nn || 80);
   S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null;
   for (const pid in S.remote) S.remote[pid].buf = [];
@@ -732,7 +818,7 @@ function remoteAt(pid, rt) {
 
 /* ===================== 방장(TV) ===================== */
 const Host = {
-  bots: [], processed: new Set(), lastCallEnd: -99,
+  bots: [], processed: new Set(), lastCallEnd: -99, lastCallStart: -99, quizList: SAMPLE_Q, quizFromSheet: false,
   async create() {
     const code = String(1000 + Math.floor(Math.random() * 9000));
     if (Net.mode === 'local') { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith(LS)) localStorage.removeItem(k); } }
@@ -762,10 +848,11 @@ const Host = {
     const ns = clamp(settings.seekers, 1, Math.max(1, Math.floor(all.length / 2)));
     const roles = {}, bat = {}; let nh = 0;
     order.forEach((pid, i) => { if (i < ns) { roles[pid] = 's'; bat[pid] = CONFIG.battery; } else { roles[pid] = 'h' + ((Math.random() * TH.symptoms.length) | 0); nh++; } });
-    this.processed = new Set(); this.lastCallEnd = -99;
+    this.processed = new Set(); this.lastCallEnd = -99; this.lastCallStart = -99;
     const m = S.room.meta || {};
-    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null });
-    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1 });
+    const qzOn = settings.quiz === 'on' && this.quizList.length > 0;
+    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null, qa: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null });
+    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
     Snd.init();
   },
   onRound(m) {
@@ -791,9 +878,9 @@ const Host = {
     const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {}, B = S.room.bat || {};
     if (!r || R[r.by] !== 's' || t < m.hide) return;
     if (r.k === 'c') {
-      if (t < this.lastCallEnd + CONFIG.callGap) { Net.set(S.base + 'fx/' + randId(), { k: 'cr', by: r.by, t }); return; }
+      if (t < this.lastCallStart + CONFIG.callCooldown) { Net.set(S.base + 'fx/' + randId(), { k: 'cr', by: r.by, t }); return; }
       const n = S.room.calls.length, ct = +(t + 0.6).toFixed(2), p = (Math.random() * 3) | 0;
-      Net.set(S.base + 'calls/' + n, { n, t: ct, p }); S.room.calls = normCalls([...S.room.calls, { n, t: ct, p }]); this.lastCallEnd = ct + CONFIG.callDur;
+      Net.set(S.base + 'calls/' + n, { n, t: ct, p }); S.room.calls = normCalls([...S.room.calls, { n, t: ct, p }]); this.lastCallEnd = ct + CONFIG.callDur; this.lastCallStart = ct;
     } else if (r.k === 's') {
       if ((B[r.by] || 0) <= 0) return;
       if (typeof r.tg === 'string' && r.tg.startsWith('p:')) {
@@ -835,8 +922,12 @@ const Host = {
       if (b.state === 'rel' && b.gauge <= 8) b.state = 'free';
       const st0 = walkerAt(b.w, b.tau);
       if (b.state === 'free' && b.gauge > 50 && !st0.w && Math.random() < dt * 0.5) b.state = 'rel';
-      if (b.state === 'rel') b.gauge = Math.max(0, b.gauge - CONFIG.releaseRate * dt);
-      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1);
+      if (m.qz && t > m.hide && b.state === 'free') {  // 가상 학생도 가끔 부품 상자 문제를 풂
+        if (b.nextQ == null) { b.nextQ = m.hide + 8 + Math.random() * 25; b.lastGood = m.hide; }
+        if (t >= b.nextQ) { const ok = Math.random() < 0.75, nq = (S.room.qz || []).length; if (ok) { b.gauge = Math.max(0, b.gauge - CONFIG.quiz.good); b.slowUntil = t + CONFIG.quiz.slowSec; b.lastGood = t; } else b.gauge += CONFIG.quiz.bad; if (nq) Net.set(S.base + 'qa/' + randId(), { q: (Math.random() * nq) | 0, ok: ok ? 1 : 0 }); b.nextQ = t + 15 + Math.random() * 25; }
+      }
+      if (b.state === 'rel') b.gauge = Math.max(0, b.gauge - (m.qz ? CONFIG.releaseQuiz : CONFIG.releaseRate) * dt);
+      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1) * (m.qz ? quizMult(t, b.slowUntil || 0, b.lastGood ?? m.hide) : 1);
       if (b.gauge >= 100 && b.state !== 'burst') { b.state = 'burst'; b.until = t + CONFIG.burstSec; b.gauge = 100; }
       if (b.state === 'free') b.tau += dt;
       const st = walkerAt(b.w, b.tau); b.x = st.x; b.y = st.y; b.d = st.d;
@@ -850,7 +941,7 @@ const Host = {
   },
   pause() { const m = S.room.meta; if (!m || m.st !== 'play') return; if (m.pz) Net.update(S.base + 'meta', { pz: 0, pacc: (m.pacc || 0) + (Net.now() - m.pz) }); else Net.update(S.base + 'meta', { pz: Net.now() }); },
   end() { const m = S.room.meta; if (!m || m.st !== 'play') return; const c = counts(); Net.update(S.base + 'meta', { st: 'end', win: c.alive > 0 ? 'h' : 's', te: Math.max(0, gameT()), pz: 0 }); },
-  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0 }); show('lobby'); },
+  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0 }); show('lobby'); },
 };
 function updateLobby(n) {
   if (!S.isHost) return;
@@ -859,6 +950,7 @@ function updateLobby(n) {
   $('#joinList').innerHTML = nums.map(x => `<span>#${pad2(x)}</span>`).join('');
   $('#btnStart').disabled = n < 2;
 }
+const quizMult = (t, slowUntil, lastGood) => t < slowUntil ? CONFIG.quiz.slowMult : t - Math.max(S.room.meta.hide, lastGood) > CONFIG.quiz.hungrySec ? CONFIG.quiz.hungryMult : 1;
 const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return (m.gm || 1) * 100 / lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p); };
 
 /* ===================== 학생(휴대폰) ===================== */
@@ -894,11 +986,13 @@ function playerTick(t, dt) {
   if (me.burstUntil > t) { me.a = 'B' + k; return; }
   if (me.bursting) { me.bursting = false; me.gauge = CONFIG.afterBurst; }
   if (me.poseUntil > t) me.a = 'P' + me.pose;
-  else if (S.input.release) { me.a = 'R' + k; me.gauge = Math.max(0, me.gauge - CONFIG.releaseRate * dt); }
+  else if (me.quiz) me.a = 'i';
+  else if (S.input.release) { me.a = 'R' + k; me.gauge = Math.max(0, me.gauge - (m.qz ? CONFIG.releaseQuiz : CONFIG.releaseRate) * dt); }
   else if (moving) { step(); me.d = dirOf(vx, vy); me.a = 'w'; }
   else me.a = 'i';
-  if (t > m.hide && me.a[0] !== 'R') me.gauge += fillRate(t) * dt * (S.mySeen ? CONFIG.seenMult : 1);
-  if (me.gauge >= 100) { me.gauge = 100; me.burstUntil = t + CONFIG.burstSec; me.bursting = true; me.a = 'B' + k; S.input.release = false; $('#relBtn').classList.remove('on'); if (Snd.on) Snd.discoStart(); }
+  if (m.qz && t > m.hide && !me.boxes && S.room.qz.length) quizInit(me, m);
+  if (t > m.hide && me.a[0] !== 'R') me.gauge += fillRate(t) * dt * (S.mySeen ? CONFIG.seenMult : 1) * (m.qz && !me.quiz ? quizMult(t, me.slowUntil, me.lastGood) : 1);  // 문제 푸는 동안은 ×1.5 쉬기
+  if (me.gauge >= 100) { quizClose(); me.gauge = 100; me.burstUntil = t + CONFIG.burstSec; me.bursting = true; me.a = 'B' + k; S.input.release = false; $('#relBtn').classList.remove('on'); if (Snd.on) Snd.discoStart(); }
 }
 function sendMe(t) {
   const me = S.me; if (!me || !me.spawned || !S.pid) return;
@@ -906,15 +1000,55 @@ function sendMe(t) {
   const role = myRole(); const d = role === 's' ? Math.round(me.ang * 180 / Math.PI) : me.d;
   Net.set(S.base + 'p/' + S.pid, `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.a},${d},${t.toFixed(2)},${role === 's' ? 0 : Math.min(9, (me.gauge / 10) | 0)}`);
 }
+/* ---- 🔧 부품 상자(퀴즈) ---- */
+function quizInit(me, m) {
+  me.boxes = []; me.bseq = 0; me.lastGood = m.hide; me.slowUntil = 0; me.qPos = 0;
+  const n = S.room.qz.length, r = mulberry32((m.seed ^ hashStr(S.pid) ^ 0x5bd1) >>> 0);
+  me.qOrder = [...Array(n).keys()].sort(() => r() - 0.5);
+  for (let i = 0; i < CONFIG.quiz.perPlayer; i++) me.boxes.push(quizNewBox(me));
+}
+function quizNewBox(me) {
+  const r = mulberry32((S.room.meta.seed ^ hashStr(S.pid) ^ (++me.bseq * 7919)) >>> 0);
+  let best = null, bd = -1;
+  for (let k = 0; k < 30; k++) {
+    const [x, y] = WALK[(r() * WALK.length) | 0], px = x + .5, py = y + .5;
+    if (MAP[y][x] !== '.') continue;
+    let d = Math.hypot(px - me.x, py - me.y); for (const b of me.boxes) d = Math.min(d, Math.hypot(px - b.x, py - b.y) * 1.3);
+    if (d > bd) { bd = d; best = { x: px, y: py }; } if (d > 7) break;
+  }
+  return best || { x: 2.5, y: 6.5 };
+}
+function quizNear(me) { if (!me.boxes) return -1; let bi = -1, bd = CONFIG.quiz.near; me.boxes.forEach((b, i) => { const d = Math.hypot(b.x - me.x, b.y - me.y); if (d < bd) { bd = d; bi = i; } }); return bi; }
+function quizOpen() {
+  const me = S.me, t = gameT(), m = S.room.meta; if (!me || !m || !m.qz || me.quiz || me.burstUntil > t || activeCall(t)) return;
+  const role = myRole(); if (!role || role[0] !== 'h' || (S.room.out || {})[S.pid]) return;
+  const bi = quizNear(me); if (bi < 0 || !S.room.qz.length) return;
+  const qi = me.qOrder[me.qPos++ % me.qOrder.length], q = S.room.qz[qi]; if (!q) return;
+  const opts = q.slice(1).map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - 0.5);
+  me.quiz = { bi, qi, opts }; S.input.release = false; $('#relBtn').classList.remove('on');
+  $('#quizQ').textContent = q[0]; const box = $('#quizOpts'); box.innerHTML = '';
+  opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${o.txt}`; b.addEventListener('pointerdown', e => { e.preventDefault(); quizAnswer(i); }); box.append(b); });
+  Snd.beep(660);
+}
+function quizClose() { if (S.me) S.me.quiz = null; $('#quizBox').classList.add('hidden'); }
+function quizAnswer(i) {
+  const me = S.me, t = gameT(); if (!me || !me.quiz || activeCall(t)) return; const o = me.quiz.opts[i]; if (!o) return;
+  const q = S.room.qz[me.quiz.qi];
+  if (o.ok) { me.gauge = Math.max(0, me.gauge - CONFIG.quiz.good); me.slowUntil = t + CONFIG.quiz.slowSec; me.lastGood = t; toast(`✅ 정답! 게이지 −${CONFIG.quiz.good}%`, 1.8); Snd.beep(880); Snd.beep(1320); buzz(40); }
+  else { me.gauge = Math.min(99, me.gauge + CONFIG.quiz.bad); toast(`❌ 정답은 「${q[1]}」`, 2.4); Snd.buzz(); }
+  Net.set(S.base + 'qa/' + randId(), { q: me.quiz.qi, ok: o.ok ? 1 : 0 });
+  me.boxes[me.quiz.bi] = quizNewBox(me); quizClose();
+}
 function pressPose(p) {
   const t = gameT(), c = activeCall(t), me = S.me; if (!c || !me || me.resp[c.n] != null || me.burstUntil > t) return;
   me.resp[c.n] = p; me.pose = p; me.poseUntil = c.t + CONFIG.callDur; S.input.release = false; $('#relBtn').classList.remove('on');
   toast(p === c.p ? '👍 좋아요!' : '앗, 다른 자세예요!', 1.2); $('#poseBox').classList.add('hidden');
 }
+function teamCallReady() { const c = S.room.calls[S.room.calls.length - 1]; return c ? c.t + CONFIG.callCooldown : -99; }
 function doCall() {
   const t = gameT(), me = S.me; if (!me || myRole() !== 's' || t < S.room.meta.hide) return;
-  if (t < me.callCd) { toast(`점호는 ${Math.ceil(me.callCd - t)}초 뒤에 쓸 수 있어요`); return; }
-  me.callCd = t + CONFIG.callCooldown; Net.set(S.base + 'req/' + randId(), { k: 'c', by: S.pid, t: +t.toFixed(2) });
+  const ready = Math.max(me.callCd, teamCallReady()); if (t < ready) { toast(`점호는 ${Math.ceil(ready - t)}초 뒤에 쓸 수 있어요`); return; }
+  me.callCd = t + 2; Net.set(S.base + 'req/' + randId(), { k: 'c', by: S.pid, t: +t.toFixed(2) });
 }
 function doScan(sx, sy) {
   const t = gameT(), me = S.me, m = S.room.meta; if (!me || myRole() !== 's' || t < m.hide || me.a === 'X') return;
@@ -1160,6 +1294,21 @@ function render(t) {
     const rng = lerp(CONFIG.scanRange[0], CONFIG.scanRange[1], c.frac) * TILE; actx.fillStyle = 'rgba(95,240,255,.5)';
     for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2 + t * 0.3; actx.fillRect(Math.round(WX(me.x) + Math.cos(a) * rng), Math.round(WY(me.y) + Math.sin(a) * rng * 0.9), 2, 1); }
   }
+  if (!spectate && me && role !== 's' && m.qz && me.boxes && t >= m.hide && !ended) {  // 🔧 내 화면에만 보이는 부품 상자
+    const near = quizNear(me), img = crateSprite();
+    me.boxes.forEach((b, i) => {
+      const x = WX(b.x), y = WY(b.y), bob = ((t * 2 + i) | 0) % 2;
+      if (x > -8 && y > -8 && x < vw + 8 && y < vh + 8) {
+        actx.globalCompositeOperation = 'lighter'; const g = actx.createRadialGradient(x, y - 5, 0, x, y - 5, 18); g.addColorStop(0, `rgba(255,216,74,${i === near ? .55 : .32})`); g.addColorStop(1, 'rgba(255,216,74,0)'); actx.fillStyle = g; actx.fillRect(x - 18, y - 23, 36, 36); actx.globalCompositeOperation = 'source-over';
+        actx.drawImage(img, x - 6, y - 12 - bob);
+        if (i === near) { actx.strokeStyle = 'rgba(255,216,74,.9)'; actx.lineWidth = 1; actx.beginPath(); actx.arc(x + .5, y - 5.5, 10 + (((t * 6) | 0) % 2), 0, Math.PI * 2); actx.stroke(); }
+      } else {  // 화면 밖이면 가장자리에 화살표
+        const cx = vw / 2, cy = vh / 2, a = Math.atan2(y - cy, x - cx), ex = clamp(x, 10, vw - 10), ey = clamp(y, 10, vh - 10);
+        actx.save(); actx.translate(Math.round(ex), Math.round(ey)); actx.rotate(a); actx.fillStyle = '#ffd84a'; actx.globalAlpha = 0.6 + 0.4 * (((t * 3) | 0) % 2);
+        actx.beginPath(); actx.moveTo(6, 0); actx.lineTo(-4, -5); actx.lineTo(-4, 5); actx.closePath(); actx.fill(); actx.restore(); actx.globalAlpha = 1;
+      }
+    });
+  }
   if (!spectate && me && role !== 's') { const x = WX(me.x), y = WY(me.y) - 27 + (((t * 3) | 0) % 2); actx.fillStyle = '#ffd84a'; actx.fillRect(x - 2, y, 5, 1); actx.fillRect(x - 1, y + 1, 3, 1); actx.fillRect(x, y + 2, 1, 1); }
   if (ended) { for (const a of actors) if (a.hider) { const x = WX(a.x), y = WY(a.y) - 28 + (((t * 3) | 0) % 2); actx.fillStyle = '#ffd84a'; actx.fillRect(x - 3, y, 7, 2); actx.fillRect(x - 2, y + 2, 5, 1); actx.fillRect(x - 1, y + 3, 3, 1); } }
   if (t < m.hide && seekerEyes && !S.isHost && role === 's') { actx.fillStyle = 'rgba(0,0,0,.97)'; actx.fillRect(0, 0, vw, vh); }
@@ -1204,7 +1353,7 @@ function events(t) {
   }
   for (const pid in S.room.out || {}) {
     const o = S.room.out[pid];
-    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (t - o.t < 2) { for (let i = 0; i < 14; i++) S.parts.push({ x: o.x, y: o.y - 0.6, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, life: 0.5 + Math.random() * .4, col: ['#ffffff', '#5ff0ff', '#ffd84a'][i % 3], kind: 'spark' }); if (S.isHost || pid === S.pid || o.by === S.pid) { S.flashUntil = performance.now() + 160; S.shakeUntil = performance.now() + 380; } } if (pid === S.pid) { buzz([220, 80, 260]); edgeFlash('catch'); } else if (o.by === S.pid) buzz(60); if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
+    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (t - o.t < 2) { for (let i = 0; i < 14; i++) S.parts.push({ x: o.x, y: o.y - 0.6, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, life: 0.5 + Math.random() * .4, col: ['#ffffff', '#5ff0ff', '#ffd84a'][i % 3], kind: 'spark' }); if (S.isHost || pid === S.pid || o.by === S.pid) { S.flashUntil = performance.now() + 160; S.shakeUntil = performance.now() + 380; } } if (pid === S.pid) { buzz([220, 80, 260]); edgeFlash('catch'); } else if (o.by === S.pid) buzz(60); if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { quizClose(); banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
     if (!o._landed && t >= o.t + CONFIG.flySec) { o._landed = true; for (let i = 0; i < 18; i++) S.parts.push({ x: o.lx, y: o.ly - 0.3, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4, life: 0.6 + Math.random() * .5, col: ['#ffd84a', '#ffffff', '#ff8a2a', '#7fd0ef'][i % 4], kind: 'spark' }); }
   }
   for (const k in S.room.fx || {}) {
@@ -1243,7 +1392,8 @@ function hud(t) {
   const m = S.room.meta, c = counts(), role = S.isHost ? 'tv' : myRole(), me = S.me;
   const remain = t < 0 ? m.dur : m.hide + m.dur - Math.max(t, m.hide);
   const te = $('#hTime'); te.textContent = t < m.hide && t >= 0 ? '준비 ' + Math.ceil(m.hide - t) : fmtTime(remain); te.classList.toggle('low', remain <= 30 && t >= m.hide);
-  $('#hLeft').textContent = innerWidth < 900 ? `🤖 ${c.alive}/${c.nh} · 🔦 ${c.seekers}` : `🤖 남은 ${TH.hider} ${c.alive}/${c.nh} · 🔦 ${c.seekers}`;
+  const qaOk = S.isHost && m.qz ? Object.values(S.room.qa || {}).filter(a => a.ok).length : -1;
+  $('#hLeft').textContent = (qaOk >= 0 ? `🔧 ${qaOk} · ` : '') + (innerWidth < 900 ? `🤖 ${c.alive}/${c.nh} · 🔦 ${c.seekers}` : `🤖 남은 ${TH.hider} ${c.alive}/${c.nh} · 🔦 ${c.seekers}`);
   const now = performance.now();
   if (now > S.toastUntil) $('#toast').classList.add('hidden');
   if (now > S.bannerUntil) $('#banner').classList.add('hidden'); else $('#banner').classList.remove('hidden');
@@ -1253,6 +1403,7 @@ function hud(t) {
   $('#status').classList.toggle('hidden', !isH); $('#relBtn').classList.toggle('hidden', !isH);
   $('#sstatus').classList.toggle('hidden', !isS); $('#callBtn').classList.toggle('hidden', !isS);
   if (!isH && $('#edge').className === 'warn') $('#edge').className = '';
+  if (!isH) { $('#boxBtn').classList.add('hidden'); $('#quizBox').classList.add('hidden'); }
   $('#tvCtl').classList.toggle('hidden', !S.isHost); $('#feed').classList.toggle('hidden', !S.isHost);
   if (S.isHost) { const zt = $('#zoomTag'); zt.classList.toggle('hidden', m.st !== 'play'); zt.textContent = S.zoom != null ? `🔍 ${S.zoom + 1}번 구역(${ZONES[S.zoom][4]}) · 누르거나 0: 전체 보기` : '🔍 구역을 누르면 크게 보기 (숫자 1~6)'; }
   const joyOK = (isH || isS) && !$('#joy').classList.contains('hidden');
@@ -1264,13 +1415,20 @@ function hud(t) {
     if (warn && !me.vib90) { me.vib90 = true; buzz([90, 60, 90]); } else if (g < 80) me.vib90 = false;
     if (!canVib) { const el = $('#edge'); if (warn && !el.className) el.className = 'warn'; else if (!warn && el.className === 'warn') el.className = ''; }
     $('#relBtn').disabled = me.burstUntil > t;
+    const qOn = !!m.qz && t >= m.hide && me.boxes, call2 = activeCall(t);
+    $('#qLine').classList.toggle('hidden', !qOn);
+    if (qOn) { const ql = $('#qLine'); if (t < me.slowUntil) { ql.className = 'slow'; ql.textContent = `🔧 수리 완료! 천천히 차요 ${Math.ceil(me.slowUntil - t)}초`; } else if (t - Math.max(m.hide, me.lastGood) > CONFIG.quiz.hungrySec) { ql.className = 'hungry'; ql.textContent = `🔧 부품이 필요해요! ×${CONFIG.quiz.hungryMult}`; } else { ql.className = 'find'; ql.textContent = `🔧 부품 상자를 찾아요 (${Math.ceil(CONFIG.quiz.hungrySec - (t - Math.max(m.hide, me.lastGood)))}초)`; } }
+    const canOpen = qOn && !me.quiz && !call2 && me.burstUntil <= t && quizNear(me) >= 0;
+    $('#boxBtn').classList.toggle('hidden', !canOpen);
+    $('#quizBox').classList.toggle('hidden', !me.quiz || !!call2);
+    $('#relBtn').classList.toggle('hidden', !!me.quiz && !call2);
     const c2 = activeCall(t); if (c2 && me.resp[c2.n] == null && t > c2.t + CONFIG.callWindow && !me.missShown[c2.n]) { me.missShown[c2.n] = true; $('#poseBox').classList.add('hidden'); toast('⏰ 늦었어요! 들킬 수 있어요', 1.5); }
     if (!c2) $('#poseBox').classList.add('hidden');
   }
   if (isS && me) {
     const b = (S.room.bat || {})[S.pid] || 0, max = me.converted ? CONFIG.infectBattery : CONFIG.battery;
     $('#bat').textContent = '■'.repeat(b) + '□'.repeat(Math.max(0, max - b));
-    const cd = me.callCd - t; const cb = $('#callBtn'); cb.disabled = cd > 0 || t < m.hide; cb.innerHTML = cd > 0 ? `📢<br>${Math.ceil(cd)}초` : '📢<br>점호';
+    const cd = Math.max(me.callCd, teamCallReady()) - t; const cb = $('#callBtn'); cb.disabled = cd > 0 || t < m.hide; cb.innerHTML = cd > 0 ? `📢<br>${Math.ceil(cd)}초` : '📢<br>점호';
   }
   // 가운데 안내
   let msg = '';
@@ -1285,8 +1443,15 @@ function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
   if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
-  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
+  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
+}
+function quizResultHtml() {
+  const st = {}; for (const a of Object.values(S.room.qa || {})) { const s2 = st[a.q] || (st[a.q] = { n: 0, ok: 0 }); s2.n++; s2.ok += a.ok ? 1 : 0; }
+  const rows = Object.entries(st).map(([q, v]) => ({ q: (S.room.qz[q] || [])[0] || '', a: (S.room.qz[q] || [])[1] || '', n: v.n, p: Math.round(v.ok / v.n * 100) })).filter(r => r.q).sort((x, y) => x.p - y.p).slice(0, 5);
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tot = Object.values(st).reduce((a, v) => a + v.ok, 0);
+  return `<div class="panel qres"><h3>🔧 퀴즈 정답률 (부품 교체 ${tot}번) — 어려웠던 문제부터</h3>` + (rows.length ? rows.map(r => `<div class="qr"><span class="qp" style="color:${r.p < 50 ? 'var(--rd)' : r.p < 80 ? 'var(--ye)' : 'var(--gr)'}">${r.p}%</span><span>${esc(r.q)} <b>→ ${esc(r.a)}</b> <span class="qn">(${r.n}명)</span></span></div>`).join('') : '<div class="note" style="text-align:left">이번 판에는 푼 문제가 없어요.</div>') + '</div>';
 }
 function showResult() {
   const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {}, N = S.room.num || {};
@@ -1307,7 +1472,8 @@ function showResult() {
   const chip = p => `<span>#${pad2(N[p] || 0)}</span>`;
   $('#resBody').innerHTML = `<div class="panel"><h3>🤖 끝까지 숨은 로봇 (${alive.length})</h3><div class="chips">${alive.map(chip).join('') || '없음'}</div></div>`
     + `<div class="panel"><h3>🎯 잡힌 순서 (${caught.length})</h3><div class="chips">${caught.map(p => `<span>#${pad2(N[p] || 0)} · ${fmtTime(O[p].t - m.hide)}</span>`).join('') || '없음'}</div></div>`
-    + `<div class="panel"><h3>❌ 헛스캔</h3><div style="font-size:1.4em;color:var(--ye)">${misses}번</div><div class="note" style="text-align:left">점호 ${S.room.calls.length}번</div></div>`;
+    + `<div class="panel"><h3>❌ 헛스캔</h3><div style="font-size:1.4em;color:var(--ye)">${misses}번</div><div class="note" style="text-align:left">점호 ${S.room.calls.length}번</div></div>`
+    + (S.isHost && m.qz ? quizResultHtml() : '');
   $('#resBtns').classList.toggle('hidden', !S.isHost);
   $('#resNote').textContent = S.isHost ? '노란 표시가 붙은 로봇이 고장 로봇이었어요. 스페이스바: 다시 하기' : 'TV에서 다음 판을 시작하면 자동으로 이어져요.';
   show('result');
@@ -1384,12 +1550,15 @@ rel.addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); S.inp
 const relOff = () => { S.input.release = false; rel.classList.remove('on'); };
 rel.addEventListener('pointerup', relOff); rel.addEventListener('pointercancel', relOff); rel.addEventListener('lostpointercapture', relOff);
 $('#callBtn').addEventListener('pointerdown', e => { e.preventDefault(); doCall(); });
+$('#boxBtn').addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); quizOpen(); });
+$('#quizX').addEventListener('pointerdown', e => { e.preventDefault(); quizClose(); });
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('#codeGo').click(); return; }
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') (e.target.id === 'qzUrl' ? $('#qzLoad') : $('#codeGo')).click(); return; }
   S.input.keys.add(e.code);
   if (e.code === 'KeyQ' && myRole() && myRole()[0] === 'h') { S.input.release = true; rel.classList.add('on'); }
   if (e.code === 'KeyE') doCall();
-  if (!S.isHost && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) pressPose(+e.code.slice(5) - 1);
+  if (!S.isHost && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) { const n = +e.code.slice(5) - 1; if (activeCall(gameT())) { if (n < 3) pressPose(n); } else if (S.me && S.me.quiz) quizAnswer(n); }
+  if (!S.isHost && e.code === 'KeyF') quizOpen();
   if (S.isHost) {
     const m = S.room.meta;
     if (e.code === 'Space') { e.preventDefault(); if (m && m.st === 'lobby' && S.screen === 'lobby' && !$('#btnStart').disabled) Host.start(); else if (m && m.st === 'end') Host.again(); }
@@ -1415,16 +1584,35 @@ $('#btnToSetup').onclick = () => { Host.again(); openSetup(); };
 /* ===================== 처음 화면·설정 버튼 ===================== */
 function openSetup() {
   show('setup');
-  const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v]];
+  const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v], ['#segQuiz', 'quiz', v => v]];
   for (const [sel, key, conv] of segs) for (const b of document.querySelectorAll(sel + ' button')) { b.classList.toggle('on', String(settings[key]) === b.dataset.v); b.onclick = () => { settings[key] = conv(b.dataset.v); saveSettings(); openSetup(); }; }
   $('#nsVal').textContent = settings.seekers;
   $('#modeHelp').textContent = settings.mode === 'infect' ? '감염 모드: 잡힌 고장 로봇이 그 자리에서 점검반이 돼요. 점검반이 점점 늘어나요!' : '기본 모드: 잡힌 고장 로봇은 고철이 되어 구경해요.';
   $('#setupNet').textContent = netText();
+  $('#qzRow').classList.toggle('hidden', settings.quiz !== 'on'); $('#qzStat').classList.toggle('hidden', settings.quiz !== 'on');
+  if (document.activeElement !== $('#qzUrl')) $('#qzUrl').value = settings.quizUrl || '';
+  if (settings.quiz === 'on' && settings.quizUrl && !loadQuiz.tried) loadQuiz(settings.quizUrl); else if (!loadQuiz.busy && !loadQuiz.msg) qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요. 내 문제를 쓰려면 구글 시트(열: 문제, 정답, 오답1, 오답2)를 "링크가 있는 모든 사용자"로 공유하고 주소를 넣으세요.`, '');
   $('#btnCreate').textContent = S.code && S.isHost ? '저장하고 대기실로 ▶' : '방 만들기 ▶';
 }
 $('#nsDn').onclick = () => { settings.seekers = Math.max(1, settings.seekers - 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#nsUp').onclick = () => { settings.seekers = Math.min(8, settings.seekers + 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#btnTv').onclick = () => openSetup();
+function qzStatus(txt, cls) { const el = $('#qzStat'); el.textContent = txt; el.className = 'row note ' + cls; loadQuiz.msg = cls ? txt : ''; }
+async function loadQuiz(url) {
+  loadQuiz.tried = true; url = (url || '').trim(); settings.quizUrl = url; saveSettings();
+  if (!url) { Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; loadQuiz.msg = ''; qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요.`, 'ok'); return; }
+  let csv; try { csv = sheetCsvUrl(url); } catch (e) { qzStatus(e.message, 'err'); return; }
+  loadQuiz.busy = true; qzStatus('불러오는 중…', '');
+  try {
+    const res = await fetch(csv, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text(); if (/^\s*<!DOCTYPE|<html/i.test(text)) throw new Error('시트가 공개되어 있지 않아요. 공유를 "링크가 있는 모든 사용자"로 바꿔 주세요.');
+    const list = rowsToQuiz(parseCSV(text.replace(/^\uFEFF/, '')));
+    if (!list.length) throw new Error('문제를 찾지 못했어요. 첫 줄에 문제, 정답, 오답1, 오답2 열이 있는지 확인해 주세요.');
+    Host.quizList = list; Host.quizFromSheet = true; qzStatus(`✅ 구글 시트에서 문제 ${list.length}개를 불러왔어요.`, 'ok');
+  } catch (e) { Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; qzStatus((e instanceof TypeError ? '시트를 불러오지 못했어요. 인터넷 연결과 공유 설정을 확인해 주세요.' : e.message) + ' (지금은 예시 문제를 써요)', 'err'); }
+  loadQuiz.busy = false;
+}
+$('#qzLoad').onclick = () => loadQuiz($('#qzUrl').value);
 $('#btnBack').onclick = () => show('home');
 $('#btnLobbyBack').onclick = () => openSetup();
 $('#btnCreate').onclick = async () => {
