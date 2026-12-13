@@ -165,7 +165,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)
   </footer>
 </section>
 
@@ -211,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -227,7 +227,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -308,14 +308,15 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #cpyDlg .cpy-ok{color:#237032}#cpyDlg .cpy-no{color:#c92a2a}
 #cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
 </style>
-<dialog id="nsDlg"><h3>🔦 참여 인원별 권장 점검반 수</h3>
-<table><tr><th>참여 학생</th><th>점검반</th></tr>
-<tr><td>2~5명</td><td><b>1명</b></td></tr>
-<tr><td>6~10명</td><td><b>1~2명</b></td></tr>
-<tr><td>11~20명</td><td><b>2~3명</b></td></tr>
-<tr><td>21~30명</td><td><b>3~4명</b></td></tr>
-<tr><td>31~35명</td><td><b>4~5명</b></td></tr></table>
+<dialog id="nsDlg"><h3>🔦 참여 인원별 권장 점검반·정상 로봇 수</h3>
+<table><tr><th>참여 학생</th><th>점검반</th><th>정상 로봇</th></tr>
+<tr><td>2~5명</td><td><b>1명</b></td><td><b>40대</b></td></tr>
+<tr><td>6~10명</td><td><b>1~2명</b></td><td><b>40~60대</b></td></tr>
+<tr><td>11~20명</td><td><b>2~3명</b></td><td><b>60대</b></td></tr>
+<tr><td>21~30명</td><td><b>3~4명</b></td><td><b>80대</b></td></tr>
+<tr><td>31~35명</td><td><b>4~5명</b></td><td><b>80~100대</b></td></tr></table>
 <p>• 점검반이 너무 많으면 고장 로봇이 금방 다 잡혀요. 처음엔 적게 시작해 보세요.</p>
+<p>• 정상 로봇이 많을수록 고장 로봇이 숨기 쉬워져요. 금방 잡히면 늘리고, 너무 안 잡히면 줄이세요. 휴대폰이 느린 학생이 많으면 한 단계 적게 해 보세요.</p>
 <p>• 감염 모드는 잡힌 로봇이 점검반이 되니까, 권장 수보다 1명 적게 해도 좋아요.</p>
 <p>• 점검반은 들어온 학생의 절반까지만 정해져요. 그보다 많이 고르면 자동으로 줄어요.</p>
 <button class="nsClose" type="button">닫기</button></dialog>
@@ -1597,7 +1598,7 @@ function openSetup() {
 $('#nsDn').onclick = () => { settings.seekers = Math.max(1, settings.seekers - 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#nsUp').onclick = () => { settings.seekers = Math.min(8, settings.seekers + 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#btnTv').onclick = () => openSetup();
-function qzStatus(txt, cls) { const el = $('#qzStat'); el.textContent = txt; el.className = 'row note ' + cls; loadQuiz.msg = cls ? txt : ''; }
+function qzStatus(txt, cls) { const el = $('#qzStat'); el.textContent = txt; el.classList.remove('ok', 'err'); if (cls) el.classList.add(cls); loadQuiz.msg = cls ? txt : ''; }
 async function loadQuiz(url) {
   loadQuiz.tried = true; url = (url || '').trim(); settings.quizUrl = url; saveSettings();
   if (!url) { Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; loadQuiz.msg = ''; qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요.`, 'ok'); return; }
