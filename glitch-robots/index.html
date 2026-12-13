@@ -142,7 +142,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.13)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)
   </footer>
 </section>
 
@@ -152,7 +152,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div class="panel">
     <div class="row"><span class="lbl">모드</span><span class="seg" id="segMode"><button data-v="basic">기본</button><button data-v="infect">감염</button></span></div>
     <div class="row note" id="modeHelp" style="text-align:left"></div>
-    <div class="row"><span class="lbl">점검반 수</span><span class="seg"><button id="nsDn">－</button></span><span class="num" id="nsVal">4</span><span class="seg"><button id="nsUp">＋</button></span><span class="note">(학생 수의 절반을 넘지 않게 줄어요)</span></div>
+    <div class="row"><span class="lbl">점검반 수</span><span class="seg"><button id="nsDn">－</button></span><span class="num" id="nsVal">4</span><span class="seg"><button id="nsUp">＋</button></span><button id="nsHelp" class="nsHelp" type="button">❓ 몇 명이 좋을까요?</button><span class="note">(학생이 적으면 자동으로 줄어요)</span></div>
     <div class="row"><span class="lbl">정상 로봇</span><span class="seg" id="segNpc"><button data-v="40">40대</button><button data-v="60">60대</button><button data-v="80">80대</button><button data-v="100">100대</button></span></div>
     <div class="row"><span class="lbl">한 판 시간</span><span class="seg" id="segMin"><button data-v="2">2분</button><button data-v="3">3분</button><button data-v="4">4분</button><button data-v="5">5분</button></span></div>
   </div>
@@ -184,7 +184,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -200,7 +200,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -258,6 +258,16 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .cpy-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;pointer-events:auto}
 #cpyDlg{max-width:min(40em,92vw);max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#18233a;background:#fff;line-height:1.55;font-size:clamp(15px,1.05vw,21px);text-align:left;text-shadow:none;-webkit-user-select:text;user-select:text}
 #cpyDlg::backdrop{background:rgba(15,20,35,.55)}
+.nsHelp{font:inherit;font-size:.85em;color:#18233a;background:#ffd84a;border:0;border-radius:999px;padding:.3em .9em;cursor:pointer;font-weight:700}
+#nsDlg{max-width:min(34em,92vw);border:0;border-radius:16px;padding:22px 26px;box-shadow:0 20px 50px rgba(0,0,0,.35);color:#18233a;background:#fff;font-size:clamp(17px,1.25vw,24px);line-height:1.5;text-align:left}
+#nsDlg::backdrop{background:rgba(15,20,35,.55)}
+#nsDlg h3{margin:0 0 .5em;font-size:1.3em}
+#nsDlg table{border-collapse:collapse;width:100%;margin:.3em 0 .6em}
+#nsDlg th,#nsDlg td{border-bottom:2px solid #e3e8f0;padding:.35em .6em;text-align:center}
+#nsDlg th{background:#f1f4f9}
+#nsDlg td b{color:#c2410c;font-size:1.15em}
+#nsDlg p{margin:.35em 0;color:#5d6b82;font-size:.88em}
+#nsDlg .nsClose{display:block;margin:.8em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.3em;font:inherit;font-weight:700;cursor:pointer}
 #cpyDlg h3{margin:0 0 .4em;font-size:1.35em}
 #cpyDlg h4{margin:.8em 0 .1em;font-size:1em}
 #cpyDlg ul{margin:.2em 0 .5em;padding-left:1.4em}
@@ -266,6 +276,17 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #cpyDlg .cpy-ok{color:#237032}#cpyDlg .cpy-no{color:#c92a2a}
 #cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
 </style>
+<dialog id="nsDlg"><h3>🔦 참여 인원별 권장 점검반 수</h3>
+<table><tr><th>참여 학생</th><th>점검반</th></tr>
+<tr><td>2~5명</td><td><b>1명</b></td></tr>
+<tr><td>6~10명</td><td><b>1~2명</b></td></tr>
+<tr><td>11~20명</td><td><b>2~3명</b></td></tr>
+<tr><td>21~30명</td><td><b>3~4명</b></td></tr>
+<tr><td>31~35명</td><td><b>4~5명</b></td></tr></table>
+<p>• 점검반이 너무 많으면 고장 로봇이 금방 다 잡혀요. 처음엔 적게 시작해 보세요.</p>
+<p>• 감염 모드는 잡힌 로봇이 점검반이 되니까, 권장 수보다 1명 적게 해도 좋아요.</p>
+<p>• 점검반은 들어온 학생의 절반까지만 정해져요. 그보다 많이 고르면 자동으로 줄어요.</p>
+<button class="nsClose" type="button">닫기</button></dialog>
 <dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
 <p><b>「삐빅! 고장 로봇을 찾아라」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
 <p class="cpy-s">화면 디자인, 로봇·공장 픽셀 그림, 효과음, 문구, 게임 규칙과 진행 방식, 프로그램 코드는 제작자가 만들었습니다.</p>
@@ -278,6 +299,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 <button class="cpy-cb" type="button">닫기</button></dialog>
 <script>
 document.addEventListener('click',function(e){if(!e.target.closest)return;var b=e.target.closest('.cpy-btn');if(b){e.preventDefault();e.stopPropagation();var d=document.getElementById('cpyDlg');if(d.showModal)d.showModal();else d.setAttribute('open','');}
+if(e.target.closest('#nsHelp')){var n=document.getElementById('nsDlg');if(n.showModal)n.showModal();else n.setAttribute('open','');}
+if(e.target.closest('#nsDlg .nsClose')||e.target.id==='nsDlg'){var n2=document.getElementById('nsDlg');if(n2.close)n2.close();else n2.removeAttribute('open');}
 if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg');if(d2.close)d2.close();else d2.removeAttribute('open');}},true);
 </script>
 
