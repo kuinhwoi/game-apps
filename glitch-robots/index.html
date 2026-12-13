@@ -59,7 +59,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #joinCount{font-size:clamp(28px,2.6vw,52px);color:var(--ye)}
 #joinList{display:flex;flex-wrap:wrap;gap:6px;max-width:min(90vw,820px);justify-content:center}
 #joinList span{background:var(--panel2);border-radius:8px;padding:2px 10px;font-size:clamp(18px,1.3vw,26px)}
-#modeLine{color:var(--muted)}
+#modeLine{color:var(--muted);white-space:pre-line;text-align:center}
 /* 학생 대기 */
 #myNum{font-family:'Galmuri14',sans-serif;font-size:clamp(60px,12vw,150px);color:var(--cy);line-height:1}
 #revealArt,#waitArt{width:clamp(120px,22vmin,260px);height:auto}
@@ -165,7 +165,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)
   </footer>
 </section>
 
@@ -211,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -227,7 +227,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -743,7 +743,7 @@ const S = {
 const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
-const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'} · ${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}`;
+const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}`;
 const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
 function edgeFlash(kind) { if (S.isHost || canVib) return; const el = $('#edge'); el.className = ''; void el.offsetWidth; el.className = kind; clearTimeout(edgeFlash.tm); edgeFlash.tm = setTimeout(() => { if (el.className === kind) el.className = ''; }, 1000); }
 const buzz = p => { try { if (!S.isHost && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
