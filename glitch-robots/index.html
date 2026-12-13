@@ -77,6 +77,12 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .cornerBtns{position:absolute;right:8px;top:6px;display:flex;gap:6px}
 .cornerBtns button,#tvCtl button{font-size:clamp(18px,1.4vw,28px);background:#000a;border:2px solid #fff4;border-radius:10px;padding:.2em .5em}
 #tvCtl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+#edge{position:fixed;inset:0;pointer-events:none;border-radius:0;opacity:0}
+#edge.catch{box-shadow:inset 0 0 0 14px #ff3344,inset 0 0 70px 20px #ff3344cc;animation:edgeF .3s steps(2) 3}
+#edge.call{box-shadow:inset 0 0 0 14px #5ff0ff,inset 0 0 70px 20px #5ff0ffcc;animation:edgeF .3s steps(2) 3}
+#edge.warn{box-shadow:inset 0 0 0 10px #ff3344,inset 0 0 50px 12px #ff334499;animation:edgeW .8s ease-in-out infinite}
+@keyframes edgeF{0%{opacity:1}100%{opacity:0}}
+@keyframes edgeW{0%,100%{opacity:.15}50%{opacity:1}}
 #zoomTag{position:absolute;left:14px;bottom:10px;background:#000c;border:3px solid var(--ye);border-radius:12px;padding:.2em .7em;color:var(--ye);font-size:clamp(20px,1.6vw,32px)}
 #status.warn{animation:warnB .4s steps(2) infinite}
 @keyframes warnB{50%{border-color:var(--rd);box-shadow:0 0 22px #ff3344}}
@@ -146,7 +152,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)
   </footer>
 </section>
 
@@ -189,7 +195,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -205,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.13)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.13)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -244,6 +250,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="msg" class="hidden"></div>
   <div id="tvCtl" class="tap hidden"><button id="btnPause">⏸ 멈춤 (P)</button><button id="btnEnd">⏹ 끝내기</button></div>
   <div id="zoomTag" class="hidden"></div>
+  <div id="edge"></div>
 </div>
 <div id="pauseMsg" class="hidden">⏸ 잠깐 멈춤</div>
 
@@ -653,6 +660,8 @@ const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
 const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}`;
+const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
+function edgeFlash(kind) { if (S.isHost || canVib) return; const el = $('#edge'); el.className = ''; void el.offsetWidth; el.className = kind; clearTimeout(edgeFlash.tm); edgeFlash.tm = setTimeout(() => { if (el.className === kind) el.className = ''; }, 1000); }
 const buzz = p => { try { if (!S.isHost && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
 
 function gameT() { const m = S.room.meta; if (!m || !m.t0) return -99; const now = m.pz ? m.pz : Net.now(); return (now - m.t0 - (m.pacc || 0)) / 1000; }
@@ -667,7 +676,7 @@ function counts() {
 
 /* ===================== 화면 전환 ===================== */
 function show(id) {
-  S.screen = id;
+  S.screen = id; $('#edge').className = '';
   for (const s of ['home', 'setup', 'lobby', 'wait', 'reveal', 'result']) $('#' + s).classList.toggle('hidden', s !== id && !(id === 'result' && false));
   const game = id === 'game' || id === 'result';
   $('#cv').classList.toggle('hidden', !game); $('#hud').classList.toggle('hidden', id !== 'game');
@@ -1190,12 +1199,12 @@ function events(t) {
       S.annCall.add(c.n); banner(`📢 점호! 모두 「${TH.poses[c.p]}」!`, CONFIG.callDur, 'cy'); Snd.whistle(); feed('📢 점호!');
       const role = myRole(), me = S.me;
       if (!S.isHost && role && role[0] === 'h' && me && !(S.room.out || {})[S.pid] && me.burstUntil <= t) showPoseButtons(c);
-      if (!S.isHost && role && !(S.room.out || {})[S.pid]) buzz(120);
+      if (!S.isHost && role && !(S.room.out || {})[S.pid]) { buzz(120); edgeFlash('call'); }
     }
   }
   for (const pid in S.room.out || {}) {
     const o = S.room.out[pid];
-    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (t - o.t < 2) { for (let i = 0; i < 14; i++) S.parts.push({ x: o.x, y: o.y - 0.6, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, life: 0.5 + Math.random() * .4, col: ['#ffffff', '#5ff0ff', '#ffd84a'][i % 3], kind: 'spark' }); if (S.isHost || pid === S.pid || o.by === S.pid) { S.flashUntil = performance.now() + 160; S.shakeUntil = performance.now() + 380; } } if (pid === S.pid) buzz([220, 80, 260]); else if (o.by === S.pid) buzz(60); if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
+    if (!S.seenOut.has(pid)) { S.seenOut.add(pid); o._landed = false; if (t - o.t < 2) { for (let i = 0; i < 14; i++) S.parts.push({ x: o.x, y: o.y - 0.6, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, life: 0.5 + Math.random() * .4, col: ['#ffffff', '#5ff0ff', '#ffd84a'][i % 3], kind: 'spark' }); if (S.isHost || pid === S.pid || o.by === S.pid) { S.flashUntil = performance.now() + 160; S.shakeUntil = performance.now() + 380; } } if (pid === S.pid) { buzz([220, 80, 260]); edgeFlash('catch'); } else if (o.by === S.pid) buzz(60); if (S.isHost || pid === S.pid || o.by === S.pid) Snd.boing(); const n = (S.room.num || {})[pid]; feed(`🎯 고장 로봇 ${n ? '#' + pad2(n) : ''} 발견!`); if (S.isHost) banner(`🎯 잡았다! 고장 로봇 ${n ? '#' + pad2(n) : ''}`, 2, 'red'); if (pid === S.pid) { banner(m.mode === 'infect' ? '💥 잡혔어요! 점검반으로 변신!' : '💥 잡혔어요!', 2.5, 'red'); $('#poseBox').classList.add('hidden'); Snd.discoStop(); } if (o.by === S.pid) toast('🎯 고장 로봇을 잡았어요!', 2); }
     if (!o._landed && t >= o.t + CONFIG.flySec) { o._landed = true; for (let i = 0; i < 18; i++) S.parts.push({ x: o.lx, y: o.ly - 0.3, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4, life: 0.6 + Math.random() * .5, col: ['#ffd84a', '#ffffff', '#ff8a2a', '#7fd0ef'][i % 4], kind: 'spark' }); }
   }
   for (const k in S.room.fx || {}) {
@@ -1243,6 +1252,7 @@ function hud(t) {
   const isH = role && role[0] === 'h' && !out, isS = role === 's' && !(out && t < out.t + CONFIG.flySec);
   $('#status').classList.toggle('hidden', !isH); $('#relBtn').classList.toggle('hidden', !isH);
   $('#sstatus').classList.toggle('hidden', !isS); $('#callBtn').classList.toggle('hidden', !isS);
+  if (!isH && $('#edge').className === 'warn') $('#edge').className = '';
   $('#tvCtl').classList.toggle('hidden', !S.isHost); $('#feed').classList.toggle('hidden', !S.isHost);
   if (S.isHost) { const zt = $('#zoomTag'); zt.classList.toggle('hidden', m.st !== 'play'); zt.textContent = S.zoom != null ? `🔍 ${S.zoom + 1}번 구역(${ZONES[S.zoom][4]}) · 누르거나 0: 전체 보기` : '🔍 구역을 누르면 크게 보기 (숫자 1~6)'; }
   const joyOK = (isH || isS) && !$('#joy').classList.contains('hidden');
@@ -1252,6 +1262,7 @@ function hud(t) {
     const g = Math.round(me.gauge), warn = g >= 90 && me.burstUntil <= t; $('#gFill').style.width = g + '%'; $('#gPct').textContent = me.burstUntil > t ? '💥 폭주 중!' : g + '%';
     $('#gWarn').classList.toggle('hidden', !warn); $('#status').classList.toggle('warn', warn); $('#status').classList.toggle('fast', !!S.mySeen && !warn);
     if (warn && !me.vib90) { me.vib90 = true; buzz([90, 60, 90]); } else if (g < 80) me.vib90 = false;
+    if (!canVib) { const el = $('#edge'); if (warn && !el.className) el.className = 'warn'; else if (!warn && el.className === 'warn') el.className = ''; }
     $('#relBtn').disabled = me.burstUntil > t;
     const c2 = activeCall(t); if (c2 && me.resp[c2.n] == null && t > c2.t + CONFIG.callWindow && !me.missShown[c2.n]) { me.missShown[c2.n] = true; $('#poseBox').classList.add('hidden'); toast('⏰ 늦었어요! 들킬 수 있어요', 1.5); }
     if (!c2) $('#poseBox').classList.add('hidden');
