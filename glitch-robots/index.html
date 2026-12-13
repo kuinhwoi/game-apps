@@ -165,7 +165,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)
   </footer>
 </section>
 
@@ -188,7 +188,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주!</div>
+    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 푸는 동안은 쪼그려 앉아 렌치를 돌려서 눈에 띄니 빨리 풀어요! (정상 로봇도 가끔 같은 동작을 해요.) 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주!</div>
     <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요. 점호는 점검반 모두 합쳐 20초에 한 번만 할 수 있어요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
   </div>
@@ -211,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -227,7 +227,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -376,6 +376,9 @@ const CONFIG = {
     slowMult: 0.5,       //   그때 차는 배수
     hungrySec: 30,       // 마지막으로 맞힌 뒤 이 시간(초)이 지나면
     hungryMult: 1.5,     //   게이지가 이 배수로 빨리 참
+    npcFix: 0.05,        // 정상 로봇이 멈춰 설 때 「부품 교체 동작」을 할 확률 (0.05면 늘 7~8%쯤이 그 동작 중)
+    npcFixMin: 4,        //   그 동작을 하는 시간(초) 최소
+    npcFixMax: 11,       //   최대
   },
   burstSec: 8,           // 폭주 시간(초)
   afterBurst: 15,        // 폭주가 끝난 뒤 게이지(%)
@@ -569,9 +572,10 @@ function walkerNext(w) {
       if (d >= 0.8) { w.segs.push({ k: 1, t0, t1: t0 + d / w.v, x0: x, y0: y, x1: x + dx * d, y1: y + dy * d, d: dirOf(dx, dy) }); return; }
     }
   }
-  const dur = 0.6 + r() * 3.2, looks = [], nl = r() < 0.6 ? 1 + ((r() * 2) | 0) : 0;
+  const fx = r() < CONFIG.quiz.npcFix ? 1 : 0, Q = CONFIG.quiz;
+  const dur = fx ? Q.npcFixMin + r() * (Q.npcFixMax - Q.npcFixMin) : 0.6 + r() * 3.2, looks = [], nl = !fx && r() < 0.6 ? 1 + ((r() * 2) | 0) : 0;
   for (let j = 0; j < nl; j++) looks.push({ t: t0 + dur * (j + 1) / (nl + 1), d: (r() * 4) | 0 });
-  w.segs.push({ k: 0, t0, t1: t0 + dur, x, y, d: lastD, looks });
+  w.segs.push({ k: 0, t0, t1: t0 + dur, x, y, d: fx ? 0 : lastD, looks, fx });
 }
 function walkerAt(w, tau) {
   while (w.segs[w.segs.length - 1].t1 <= tau) walkerNext(w);
@@ -579,7 +583,7 @@ function walkerAt(w, tau) {
   const s = w.segs[c];
   if (s.k === 1) { const f = (tau - s.t0) / (s.t1 - s.t0); return { x: lerp(s.x0, s.x1, f), y: lerp(s.y0, s.y1, f), d: s.d, w: 1 }; }
   let d = s.d; for (const l of s.looks) if (tau >= l.t) d = l.d;
-  return { x: s.x, y: s.y, d, w: 0 };
+  return { x: s.x, y: s.y, d, w: 0, fx: s.fx };
 }
 function makeNPCs(seed, n) {
   const arr = [];
@@ -596,7 +600,7 @@ function npcState(i, t) {
     if (t >= a && t < b) pose = c.p;
   }
   const st = walkerAt(S.npcs[i], Math.max(0, tau));
-  return { x: st.x, y: st.y, d: st.d, a: pose >= 0 ? 'P' + pose : (st.w ? 'w' : 'i'), tw: tau, ph: S.npcs[i].ph };
+  return { x: st.x, y: st.y, d: st.d, a: pose >= 0 ? 'P' + pose : st.w ? 'w' : st.fx && S.room.meta.qz ? 'F' : 'i', tw: tau, ph: S.npcs[i].ph };
 }
 
 /* ===================== 픽셀 그림 (직접 그린 로봇·점검반) ===================== */
@@ -675,6 +679,7 @@ function workerSprite(d, leg) {
 function robotLook(st, t) {
   let d = st.d | 0, leg = st.a === 'w' ? 1 + (((t + st.ph * 10) * 7) | 0) % 2 : 0, arms = 'dn', sq = 0, v = 0, hy = 0, bulb = 0, ox = 0, oy = 0, bang = 0;
   const a = st.a || 'i', k = +a[1], tt = t + st.ph * 5;
+  if (a === 'F') { d = 0; sq = 1; arms = ((tt * 5) | 0) % 2 ? 'ru' : 'dn'; return { img: robotSprite(d, leg, arms, sq, v, hy, bulb), ox, oy, bang, fix: 1 }; }
   if (a[0] === 'P') { d = 0; leg = 0; if (k === 0) arms = 'up'; else if (k === 1) sq = 1; else { oy = -3 - ((((t * 4) | 0) % 2)); leg = 3; arms = 'up'; } }
   else if (a[0] === 'R' || a[0] === 'B') {
     switch (k) {
@@ -925,14 +930,15 @@ const Host = {
       if (b.state === 'free' && b.gauge > 50 && !st0.w && Math.random() < dt * 0.5) b.state = 'rel';
       if (m.qz && t > m.hide && b.state === 'free') {  // 가상 학생도 가끔 부품 상자 문제를 풂
         if (b.nextQ == null) { b.nextQ = m.hide + 8 + Math.random() * 25; b.lastGood = m.hide; }
-        if (t >= b.nextQ) { const ok = Math.random() < 0.75, nq = (S.room.qz || []).length; if (ok) { b.gauge = Math.max(0, b.gauge - CONFIG.quiz.good); b.slowUntil = t + CONFIG.quiz.slowSec; b.lastGood = t; } else b.gauge += CONFIG.quiz.bad; if (nq) Net.set(S.base + 'qa/' + randId(), { q: (Math.random() * nq) | 0, ok: ok ? 1 : 0 }); b.nextQ = t + 15 + Math.random() * 25; }
+        if (t >= b.nextQ) { b.state = 'fix'; b.until = t + 4 + Math.random() * 8; }
       }
+      if (b.state === 'fix' && t >= b.until) { b.state = 'free'; const ok = Math.random() < 0.75, nq = (S.room.qz || []).length; if (ok) { b.gauge = Math.max(0, b.gauge - CONFIG.quiz.good); b.slowUntil = t + CONFIG.quiz.slowSec; b.lastGood = t; } else b.gauge += CONFIG.quiz.bad; if (nq) Net.set(S.base + 'qa/' + randId(), { q: (Math.random() * nq) | 0, ok: ok ? 1 : 0 }); b.nextQ = t + 15 + Math.random() * 25; }
       if (b.state === 'rel') b.gauge = Math.max(0, b.gauge - (m.qz ? CONFIG.releaseQuiz : CONFIG.releaseRate) * dt);
-      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1) * (m.qz ? quizMult(t, b.slowUntil || 0, b.lastGood ?? m.hide) : 1);
+      else if (t > m.hide && b.state !== 'burst') b.gauge += fillRate(t) * dt * (seen ? CONFIG.seenMult : 1) * (m.qz && b.state !== 'fix' ? quizMult(t, b.slowUntil || 0, b.lastGood ?? m.hide) : 1);
       if (b.gauge >= 100 && b.state !== 'burst') { b.state = 'burst'; b.until = t + CONFIG.burstSec; b.gauge = 100; }
       if (b.state === 'free') b.tau += dt;
       const st = walkerAt(b.w, b.tau); b.x = st.x; b.y = st.y; b.d = st.d;
-      b.a = b.state === 'burst' ? 'B' + k : b.state === 'rel' ? 'R' + k : b.state === 'pose' ? 'P' + b.poseP : (st.w ? 'w' : 'i');
+      b.a = b.state === 'burst' ? 'B' + k : b.state === 'rel' ? 'R' + k : b.state === 'pose' ? 'P' + b.poseP : b.state === 'fix' ? 'F' : st.w ? 'w' : st.fx && m.qz ? 'F' : 'i';
     }
     if (performance.now() - (this.lastBotSend || 0) > 1000 / CONFIG.sendHz) {
       this.lastBotSend = performance.now(); const upd = {};
@@ -987,7 +993,7 @@ function playerTick(t, dt) {
   if (me.burstUntil > t) { me.a = 'B' + k; return; }
   if (me.bursting) { me.bursting = false; me.gauge = CONFIG.afterBurst; }
   if (me.poseUntil > t) me.a = 'P' + me.pose;
-  else if (me.quiz) me.a = 'i';
+  else if (me.quiz) me.a = 'F';
   else if (S.input.release) { me.a = 'R' + k; me.gauge = Math.max(0, me.gauge - (m.qz ? CONFIG.releaseQuiz : CONFIG.releaseRate) * dt); }
   else if (moving) { step(); me.d = dirOf(vx, vy); me.a = 'w'; }
   else me.a = 'i';
@@ -1220,6 +1226,11 @@ function render(t) {
       const L = robotLook(a, t);
       actx.drawImage(L.img, sx - 7 + L.ox, sy - 21 + L.oy);
       if (L.bang) { actx.fillStyle = '#ff3344'; actx.fillRect(sx + 4, sy - 22, 1, 3); actx.fillRect(sx + 4, sy - 18, 1, 1); }
+      if (L.fix) {  // 🔧 부품 교체 동작: 렌치와 불꽃
+        const up = ((t + a.ph * 5) * 5 | 0) % 2, f = ((t * 12 + a.ph * 7) | 0) % 4;
+        actx.fillStyle = '#c9d3de'; if (up) { actx.fillRect(sx + 6, sy - 12, 1, 4); actx.fillRect(sx + 5, sy - 13, 3, 1); } else { actx.fillRect(sx + 5, sy - 3, 4, 1); actx.fillRect(sx + 8, sy - 4, 1, 3); }
+        if (f < 2) { actx.fillStyle = '#fff6a0'; actx.fillRect(sx + 9 + f, sy - 5 - f, 1, 1); actx.fillRect(sx + 7 - f, sy - 6, 1, 1); actx.fillStyle = '#ffd84a'; actx.fillRect(sx + 10, sy - 3 + f, 1, 1); }
+      }
       if (a.hider && a.g * 10 >= CONFIG.omenAt && !(a.a && a.a[0] === 'B') && !ended) {  // 전조: 머리 위 불꽃
         const per = a.g >= 9 ? 0.7 : a.g >= 7 ? 1.2 : 2, q = (t + a.ph * 3) % per;
         if (q < 0.2) { const x0 = sx + L.ox, y0 = sy + L.oy - 17, f = ((t * 20) | 0) % 2; actx.fillStyle = '#fff6a0'; actx.fillRect(x0 + 2, y0 - 1 - f, 1, 1); actx.fillRect(x0 - 3, y0 - 2 + f, 1, 1); actx.fillRect(x0, y0 - 4, 1, 1); actx.fillStyle = '#ffd84a'; actx.fillRect(x0 + 3, y0 - 3 + f, 1, 2); actx.fillRect(x0 - 2, y0 - 4 - f, 2, 1); }
@@ -1443,8 +1454,8 @@ function hud(t) {
 function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
-  if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
-  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
+  if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
+  else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 푸는 동안은 쪼그려 앉아 렌치를 돌려요. 정상 로봇이 같은 동작을 할 때 함께 열면 안전해요! 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
 }
 function quizResultHtml() {
