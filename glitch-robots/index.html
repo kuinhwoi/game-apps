@@ -73,7 +73,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #hud .tap{pointer-events:auto}
 #topbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,40px);padding:6px 12px;background:linear-gradient(#000c,#0000)}
 #hTime{font-family:'Galmuri14',sans-serif;font-size:clamp(30px,3.4vw,68px);color:#fff;min-width:3.2em;text-align:center}
-#hTime.low{color:var(--rd)}
+#hTime.low{color:var(--rd);animation:blink 1s steps(1) infinite}
 #hLeft{color:var(--ye);font-size:clamp(20px,2vw,40px)}
 #hCode{color:var(--muted);font-size:clamp(18px,1.3vw,26px)}
 .cornerBtns{position:absolute;right:8px;top:6px;display:flex;gap:6px}
@@ -165,7 +165,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)
   </footer>
 </section>
 
@@ -188,7 +188,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
   <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 푸는 동안은 쪼그려 앉아 렌치를 돌려서 눈에 띄니 빨리 풀어요! (정상 로봇도 가끔 같은 동작을 해요.) 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주!</div>
+    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 푸는 동안은 쪼그려 앉아 렌치를 돌려서 눈에 띄니 빨리 풀어요! (정상 로봇도 가끔 같은 동작을 해요.) 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주! <b>마지막 30초</b>에는 게이지가 확 빨라져요.</div>
     <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요. 점호는 점검반 모두 합쳐 20초에 한 번만 할 수 있어요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
   </div>
@@ -211,7 +211,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -227,7 +227,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.14)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -361,6 +361,8 @@ const CONFIG = {
   speed: 1.7,            // 로봇 걷는 속도(칸/초)
   gaugeFillStart: 30,    // 처음에 게이지가 0→100% 차는 데 걸리는 시간(초)
   gaugeFillEnd: 20,      // 끝날 무렵 게이지가 0→100% 차는 데 걸리는 시간(초)
+  finalSec: 30,          // 「마지막 30초」: 남은 시간이 이만큼(초)이 되면
+  finalFill: 12,         //   게이지가 0→100% 차는 데 이 시간(초)만 걸리게 확 빨라짐
   seenMult: 2,           // 점검반 손전등·천장 등에 보이는 동안 게이지가 차는 배수
   gaugeSpeed: { slow: 0.7, normal: 1, fast: 1.4 }, // 방 설정 「게이지 속도」 배수
   omenAt: 50,            // 게이지가 이만큼(%) 넘으면 머리 위로 불꽃이 가끔 튐(전조)
@@ -809,7 +811,7 @@ function onRoom(k) {
 function newRound(m) {
   quizClose();
   S.seedBuilt = m.seed; S.npcs = makeNPCs(m.seed, m.nn || 80);
-  S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null;
+  S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null; S.finalAnn = false;
   for (const pid in S.remote) S.remote[pid].buf = [];
   if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random() };
   if (S.isHost) Host.onRound(m);
@@ -958,7 +960,7 @@ function updateLobby(n) {
   $('#btnStart').disabled = n < 2;
 }
 const quizMult = (t, slowUntil, lastGood) => t < slowUntil ? CONFIG.quiz.slowMult : t - Math.max(S.room.meta.hide, lastGood) > CONFIG.quiz.hungrySec ? CONFIG.quiz.hungryMult : 1;
-const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return (m.gm || 1) * 100 / lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p); };
+const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return (m.gm || 1) * 100 / (m.hide + m.dur - t <= CONFIG.finalSec ? CONFIG.finalFill : lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p)); };
 
 /* ===================== 학생(휴대폰) ===================== */
 async function joinRoom(code) {
@@ -1403,7 +1405,8 @@ function showPoseButtons(c) {
 function hud(t) {
   const m = S.room.meta, c = counts(), role = S.isHost ? 'tv' : myRole(), me = S.me;
   const remain = t < 0 ? m.dur : m.hide + m.dur - Math.max(t, m.hide);
-  const te = $('#hTime'); te.textContent = t < m.hide && t >= 0 ? '준비 ' + Math.ceil(m.hide - t) : fmtTime(remain); te.classList.toggle('low', remain <= 30 && t >= m.hide);
+  const te = $('#hTime'); te.textContent = t < m.hide && t >= 0 ? '준비 ' + Math.ceil(m.hide - t) : fmtTime(remain); te.classList.toggle('low', remain <= CONFIG.finalSec && t >= m.hide);
+  if (m.st === 'play' && t >= m.hide && remain <= CONFIG.finalSec && remain > 0 && !S.finalAnn) { S.finalAnn = true; banner(`⚠ 마지막 ${CONFIG.finalSec}초! 게이지가 빨라져요`, 3.2, 'red'); feed(`⚠ 마지막 ${CONFIG.finalSec}초! 고장 게이지가 빨라졌어요`); Snd.tone(880, 0.12); Snd.tone(660, 0.12, 'square', 0.18, 0, 0.16); Snd.tone(880, 0.2, 'square', 0.18, 0, 0.32); if (!S.isHost && myRole() && myRole() !== 's' && !(S.room.out || {})[S.pid]) { buzz([120, 80, 120]); edgeFlash('catch'); } }
   const qaOk = S.isHost && m.qz ? Object.values(S.room.qa || {}).filter(a => a.ok).length : -1;
   $('#hLeft').textContent = (qaOk >= 0 ? `🔧 ${qaOk} · ` : '') + (innerWidth < 900 ? `🤖 ${c.alive}/${c.nh} · 🔦 ${c.seekers}` : `🤖 남은 ${TH.hider} ${c.alive}/${c.nh} · 🔦 ${c.seekers}`);
   const now = performance.now();
