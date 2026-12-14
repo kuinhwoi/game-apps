@@ -522,7 +522,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.31 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
@@ -591,7 +591,7 @@ const CONFIG = {
   rowMin: 62,                       // 작은 줄의 가장 작은 높이(px)
   minColW: 400,                     // 기록판을 여러 칸으로 나눌 때 한 칸의 최소 너비(px)
   revealStep: 1.3,                  // 「공개」 때 한 칸씩 여는 간격(초)
-  timerPresets: [30, 60, 120, 180, 300], // 타이머 빠른 설정(초)
+  timerPresets: [30, 60, 120, 300, 600], // 타이머에 더하는 시간(초)
   undoMax: 30,                      // Ctrl+Z로 되돌릴 수 있는 횟수
   fx: 1,                            // 화면 효과(불꽃놀이·동전·흔들림·번쩍임): 1 = 켜기, 0 = 끄기
   closeGap: .03,                    // 2등이 1등과 이만큼(3%) 안쪽이면 「접전!」 심장 소리
@@ -1650,7 +1650,7 @@ function drawTimer() {
     ${sw ? (a.kind === 'time'
       ? `<div class="tmPut">누구 기록? <select id="tmWho">${a.entrants.map(e => `<option value="${e.id}">${esc(e.label)}${curRound(a).records[e.id] != null ? ' ✔' : ''}</option>`).join('')}</select><button class="btn gold" id="tmIn">✔ 넣기 <span class="k">Enter</span></button></div>`
       : `<div class="tmHelp">기록 종류가 「시간」인 활동에서는 멈춘 시간을 바로 기록으로 넣을 수 있어요.</div>`)
-    : `<div class="tmB">${CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('')}</div>
+    : `<div class="tmB">${CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('')}</div>
        <div class="tmB"><button class="btn" data-add="-10">−10초</button><button class="btn" data-add="10">＋10초</button></div>`}
     <div class="tmHelp">Space 시작·멈춤 · R 처음으로 · T 닫기<br>닫아도 시계는 위쪽 시계 칸에서 계속 돌아가요</div>`;
   const w = $('#tmWho'); if (w) w.value = (S.inWho && a.entrants.find(e => e.id === S.inWho && curRound(a).records[e.id] == null)) ? S.inWho : (nextEmpty(a.entrants[a.entrants.length - 1].id) || a.entrants[0].id);
@@ -1688,6 +1688,13 @@ function tmToggle() {
   }
   updTimer(); remotePush();
 }
+// 타이머에 시간 더하기(빼기): 돌아가는 중이면 그대로 이어서 돌아감
+function cdAdd(d) {
+  if (T.run && T.mode === 'cd') T.cdEnd = Math.max(performance.now() + 1000, T.cdEnd + d * 1000);
+  else { T.cdLeft = Math.max(5, T.cdLeft + d); T.cdSet = T.cdLeft; }
+  if (d > 0) $('#side').classList.remove('end');
+  updTimer();
+}
 function tmReset() { T.run = false; T.acc = 0; T.cdLeft = T.cdSet; $('#side').classList.remove('end'); updTimer(); remotePush(); }
 function tmStop() { cancelAnimationFrame(T.raf); if (T.run) { if (T.mode === 'sw') T.acc = swNow(); else T.cdLeft = cdNow(); } T.run = false; }
 function tmPut() {
@@ -1702,12 +1709,8 @@ $('#timer').addEventListener('click', e => {
   if (e.target.closest('#tmGo')) { tmToggle(); return; }
   if (e.target.closest('#tmR')) { tmReset(); return; }
   if (e.target.closest('#tmIn')) { tmPut(); return; }
-  const p = e.target.closest('[data-pre]'); if (p) { tmStop(); T.cdSet = T.cdLeft = +p.dataset.pre; $('#side').classList.remove('end'); updTimer(); return; }
-  const ad = e.target.closest('[data-add]'); if (ad) {
-    const d = +ad.dataset.add;
-    if (T.run) { T.cdEnd = Math.max(performance.now() + 1000, T.cdEnd + d * 1000); } else { T.cdLeft = Math.max(5, T.cdLeft + d); T.cdSet = T.cdLeft; }
-    updTimer();
-  }
+  const p = e.target.closest('[data-pre]'); if (p) { cdAdd(+p.dataset.pre); return; }
+  const ad = e.target.closest('[data-add]'); if (ad) cdAdd(+ad.dataset.add);
 });
 
 /* ============================================================
@@ -1904,7 +1907,7 @@ function remoteCmd(c) {
       else if (c.a === 'go') { if (!S.timerOpen) toggleTimer(true); tmToggle(); }
       else if (c.a === 'reset') tmReset();
       else if (c.a === 'mode') { tmStop(); T.mode = c.m === 'cd' ? 'cd' : 'sw'; if (!S.timerOpen) toggleTimer(true); else drawTimer(); updTimer(); }
-      else if (c.a === 'pre') { tmStop(); T.mode = 'cd'; T.cdSet = T.cdLeft = Math.max(5, +c.s || 60); $('#side').classList.remove('end'); if (!S.timerOpen) toggleTimer(true); else drawTimer(); updTimer(); }
+      else if (c.a === 'pre') { if (T.mode !== 'cd') { tmStop(); T.mode = 'cd'; } if (!S.timerOpen) toggleTimer(true); else drawTimer(); cdAdd(+c.s || 60); }
       break;
     case 'tmput': {
       if (a.kind !== 'time' || T.mode !== 'sw' || !a.entrants.find(e => e.id === c.eid)) return;
@@ -2008,7 +2011,7 @@ function phoneCtl(tv) {
     <div class="rmSec">시계 ${tm.o ? '(TV에 열림)' : ''}</div><div class="rmGrid">
       <button class="btn ${!cd ? 'on' : ''}" data-c="sw">⏱ 스톱워치</button><button class="btn ${cd ? 'on' : ''}" data-c="cd">⏳ 타이머</button>
       <button class="btn pri" data-c="go">${tm.r ? '⏸ 멈춤' : '▶ 시작'}</button><button class="btn" data-c="reset">↺ 처음으로</button>
-      ${cd ? [30, 60, 120, 180].map(s => `<button class="btn" data-pre="${s}">${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('') : ''}
+      ${cd ? CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('') : ''}
       <button class="btn w" data-c="${tm.o ? 'close' : 'open'}">${tm.o ? '시계 닫기 (순위 보기)' : '시계 TV에 띄우기'}</button></div>
     <div class="rmSec">그 밖에</div><div class="rmGrid">
       <button class="btn" data-c="undo">↶ 되돌리기</button><button class="btn" data-c="snd">${tv.snd ? '🔊 TV 소리 끄기' : '🔇 TV 소리 켜기'}</button>
