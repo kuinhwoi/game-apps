@@ -287,6 +287,58 @@ svg.spr{display:block;width:100%;height:100%}
 .bn1{font-weight:700;font-size:clamp(42px,4.6vw,92px);color:var(--gold);line-height:1.15;text-shadow:5px 5px 0 #7a4b00}
 .bn2{font-weight:700;font-size:clamp(26px,2.5vw,50px);margin-top:8px;word-break:keep-all}
 .bn3{color:var(--muted);font-size:clamp(20px,1.5vw,30px);margin-top:8px}
+/* 화려한 효과 */
+#rays{position:fixed;inset:0;pointer-events:none;z-index:59;opacity:0;overflow:hidden}
+#rays::before{content:'';position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(var(--rc,rgba(255,210,63,.32)) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 52%);mask:radial-gradient(circle,#000 6%,transparent 52%);animation:spin 9s linear infinite}
+#rays.on{animation:raysIn var(--rd,3s) forwards}
+#rays.go{--rc:rgba(98,227,143,.32)}#rays.zap{--rc:rgba(159,232,255,.38)}#rays.red{--rc:rgba(255,90,90,.3)}
+#rays.rec::before{background:repeating-conic-gradient(rgba(255,90,90,.34) 0 7deg,transparent 7deg 14deg,rgba(255,210,63,.34) 14deg 21deg,transparent 21deg 28deg,rgba(77,171,247,.34) 28deg 35deg,transparent 35deg 42deg);animation-duration:5s}
+@keyframes raysIn{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#banner.gold{box-shadow:inset 0 0 0 6px var(--gold),inset 0 0 0 12px var(--goldD),0 0 0 6px var(--ol),0 0 60px 20px rgba(255,210,63,.55),14px 14px 0 rgba(0,0,0,.5)}
+#banner.rec{box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 12px var(--bad),0 0 80px 30px rgba(255,255,255,.45),14px 14px 0 rgba(0,0,0,.5)}
+#banner.rec .bn1{animation:hue .5s steps(6) infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+#banner.go{background:repeating-linear-gradient(-45deg,#1c4a2c 0 26px,#245c38 26px 52px);background-size:74px 74px;box-shadow:inset 0 0 0 6px var(--good),inset 0 0 0 12px #2f9e44,0 0 60px 20px rgba(98,227,143,.5),14px 14px 0 rgba(0,0,0,.5)}
+#banner.go .bn1{color:var(--good);text-shadow:6px 6px 0 #0d3a1c;font-size:clamp(56px,6.6vw,140px);letter-spacing:.05em}
+#banner.zap{box-shadow:inset 0 0 0 6px #9fe8ff,inset 0 0 0 12px #1aa3c4,0 0 70px 24px rgba(159,232,255,.6),14px 14px 0 rgba(0,0,0,.5)}
+#banner.zap .bn1{color:#9fe8ff;text-shadow:5px 5px 0 #0b4a63;animation:blink .18s steps(2) 6}
+#banner.red{box-shadow:inset 0 0 0 6px var(--bad),inset 0 0 0 12px #8a1d1d,0 0 70px 24px rgba(255,90,90,.55),14px 14px 0 rgba(0,0,0,.5)}
+#banner.red .bn1{color:#ff7b7b;text-shadow:5px 5px 0 #4a0000}
+#flashOv{position:fixed;inset:0;pointer-events:none;z-index:63;background:var(--fc,#fff);opacity:0}
+#flashOv.on{animation:flashOv .55s steps(5) forwards}
+@keyframes flashOv{0%{opacity:.8}100%{opacity:0}}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:58;box-shadow:inset 0 0 20vmin 6vmin rgba(255,40,70,.8);opacity:0}
+#vig.on{animation:vig 1.3s 1}
+@keyframes vig{0%{opacity:0}8%{opacity:1}22%{opacity:.25}34%{opacity:.85}55%{opacity:.1}66%{opacity:.9}80%{opacity:.2}100%{opacity:0}}
+#bigNum{position:fixed;left:50%;top:50%;z-index:62;pointer-events:none;font-weight:700;font-size:min(46vh,42vw);line-height:1;color:var(--gold);text-shadow:14px 14px 0 #6b4300;-webkit-text-stroke:8px var(--ol);paint-order:stroke fill;opacity:0;transform:translate(-50%,-50%)}
+#bigNum.on{animation:bigN .85s ease-out forwards}
+#bigNum.red{color:#ff5a5a;text-shadow:14px 14px 0 #4a0000}
+@keyframes bigN{0%{opacity:0;transform:translate(-50%,-50%) scale(2.8)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}26%{transform:translate(-50%,-50%) scale(1.08)}70%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+#curtain{position:fixed;left:0;right:0;top:0;height:100%;z-index:57;pointer-events:none;transform:translateY(-102%);background:repeating-linear-gradient(90deg,#a3243a 0 44px,#7d1a2c 44px 60px,#c2344b 60px 88px);border-bottom:16px solid var(--gold);box-shadow:0 8px 0 var(--ol)}
+#curtain.on{animation:curt 1.7s steps(12) forwards}
+@keyframes curt{0%{transform:translateY(-102%)}32%,52%{transform:translateY(0)}100%{transform:translateY(-102%)}}
+body.shk1 .scr.on{animation:shk1 .45s steps(6)}
+body.shk2 .scr.on{animation:shk2 .75s steps(10)}
+@keyframes shk1{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-2px)}80%{transform:translate(5px,3px)}}
+@keyframes shk2{10%{transform:translate(-18px,8px)}20%{transform:translate(16px,-10px)}30%{transform:translate(-14px,-6px)}40%{transform:translate(14px,8px)}50%{transform:translate(-10px,6px)}60%{transform:translate(10px,-6px)}70%{transform:translate(-6px,4px)}80%{transform:translate(5px,-3px)}90%{transform:translate(-2px,2px)}}
+.ftxt{position:fixed;z-index:62;pointer-events:none;font-weight:700;font-size:clamp(30px,2.8vw,58px);color:var(--gold);text-shadow:4px 4px 0 var(--ol),-2px -2px 0 var(--ol);transform:translate(-50%,-50%);animation:ftxt 1.5s ease-out forwards;white-space:nowrap}
+.ftxt.up{color:var(--good)}.ftxt.dim{color:#fff}.ftxt.gold{font-size:clamp(40px,3.8vw,80px)}
+@keyframes ftxt{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}26%{transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-280%) scale(1)}}
+.row.r1::after{content:'';position:absolute;top:0;bottom:0;width:28%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:shine 2.6s steps(14) infinite;pointer-events:none}
+@keyframes shine{0%{left:-40%}55%,100%{left:125%}}
+.row.bump .face{animation:bumpF .55s steps(5)}
+@keyframes bumpF{30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(.9) rotate(6deg)}}
+.row.flip .face,.row.flip .info{animation:flipIn .5s steps(5)}
+@keyframes flipIn{0%{transform:rotateY(90deg)}100%{transform:none}}
+#podium{overflow:hidden}
+#podium::before,#podium::after{content:'';position:absolute;top:-10%;width:42vw;height:130%;z-index:0;pointer-events:none;background:linear-gradient(rgba(255,244,190,.28),rgba(255,244,190,0) 85%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;opacity:0}
+#podium.on::before{left:4%;animation:beam 3.2s ease-in-out 1.9s infinite alternate,beamIn .5s 1.9s forwards}
+#podium.on::after{right:4%;animation:beam2 3.2s ease-in-out 1.9s infinite alternate,beamIn .5s 1.9s forwards}
+#podium>*{position:relative;z-index:1}
+@keyframes beam{from{transform:rotate(-24deg)}to{transform:rotate(18deg)}}
+@keyframes beam2{from{transform:rotate(24deg)}to{transform:rotate(-18deg)}}
+@keyframes beamIn{to{opacity:1}}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-200%);visibility:hidden;background:#0f1730;border:4px solid var(--ol);box-shadow:inset 0 0 0 4px var(--acc);padding:.35em 1em;font-weight:700;font-size:clamp(20px,1.45vw,29px);z-index:70;transition:transform .25s steps(3),visibility .25s;max-width:92vw;text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 
@@ -470,13 +522,14 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.14)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
 <canvas id="fxc"></canvas>
 <div id="banner"></div>
 <div id="toast"></div>
+<div id="rays"></div><div id="flashOv"></div><div id="vig"></div><div id="bigNum"></div><div id="curtain"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 
 <!-- 저작권 안내 -->
@@ -540,6 +593,7 @@ const CONFIG = {
   revealStep: 1.3,                  // 「공개」 때 한 칸씩 여는 간격(초)
   timerPresets: [30, 60, 120, 180, 300], // 타이머 빠른 설정(초)
   undoMax: 30,                      // Ctrl+Z로 되돌릴 수 있는 횟수
+  fx: 1,                            // 화면 효과(불꽃놀이·동전·흔들림·번쩍임): 1 = 켜기, 0 = 끄기
   closeGap: .03,                    // 2등이 1등과 이만큼(3%) 안쪽이면 「접전!」 심장 소리
   firebase: {                       // 휴대폰 리모컨 연결 정보 (「고장 로봇」과 같은 Firebase, rooms/rb+번호 아래만 씀)
     apiKey: "AIzaSyDyobBR-22mLA02pKFiyNnfcHOIK2kJpi0",
@@ -872,34 +926,150 @@ const sfx = {
     [0, .39, .95, 1.34].forEach(t => drum.kick(t)); [.2, .66, 1.15].forEach(t => drum.snare(t, .1));
     drum.crash(1.34, .16, 2.2); applause(3.6, e - .5, .06);
   },
+  pop()   { noise(.3, { vol: .09, bp: 700, q: .8 }); for (let i = 0; i < 7; i++) noise(.03, { vol: .035, t: .12 + i * .045 + Math.random() * .03, hp: 5000 }); },
   chime() { [84, 88, 91, 96].forEach((n, i) => tone(NOTE(n), .45, { type: 'sine', vol: .06, t: i * .07, hold: 0 })); },
 };
 
-/* ---------- 효과: 꽃가루, 알림 ---------- */
-const FX = { ps: [], run: false };
+/* ---------- 효과: 꽃가루·불꽃놀이·동전·반짝이·흔들림·번쩍임 ---------- */
+const FX = { ps: [], rings: [], run: false };
+const FXC = ['#ffd23f', '#ff5a5a', '#4dabf7', '#62e38f', '#cc5de8', '#ff922b', '#ffffff'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function fxGo() { if (!FX.run) { FX.run = true; requestAnimationFrame(tickFx); } }
+// 꽃가루 (x, y는 화면 비율)
 function confetti(n = 160, x = .5, y = .35) {
+  if (!CONFIG.fx) return;
   const W = innerWidth, H = innerHeight;
   for (let i = 0; i < n; i++) {
     const ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 6 + Math.random() * 12;
-    FX.ps.push({ x: W * x, y: H * y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: 9 + Math.random() * 10, h: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: ['#ffd23f', '#ff5a5a', '#4dabf7', '#62e38f', '#cc5de8', '#ff922b', '#ffffff'][i % 7], life: 170 + Math.random() * 90 });
+    FX.ps.push({ k: 'sq', x: W * x, y: H * y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: .28, drag: .985, w: 9 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: FXC[i % 7], life: 170 + Math.random() * 90 });
   }
-  if (!FX.run) { FX.run = true; requestAnimationFrame(tickFx); }
+  fxGo();
+}
+// 한 점에서 사방으로 터지는 불꽃 (화면 좌표 px)
+function burst(x, y, o = {}) {
+  if (!CONFIG.fx) return;
+  const { n = 70, sp = 9, colors = FXC, k = 'spark', g = .1, life = 70, ring = true } = o;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = sp * (.35 + Math.random() * .65);
+    FX.ps.push({ k, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g, drag: .965, w: rnd(5, 9), c: colors[i % colors.length], life: life * rnd(.7, 1.2), max: life * 1.2 });
+  }
+  if (ring) FX.rings.push({ x, y, r: 8, vr: sp * 1.8, life: 24, max: 24, c: colors[0] });
+  fxGo();
+}
+// 아래에서 쏘아 올려 하늘에서 터지는 불꽃놀이
+function firework(x, y, colors) {
+  if (!CONFIG.fx) return;
+  const W = innerWidth, H = innerHeight;
+  x = x == null ? W * rnd(.12, .88) : x; y = y == null ? H * rnd(.12, .42) : y;
+  const c1 = FXC[Math.floor(Math.random() * 6)], c2 = FXC[Math.floor(Math.random() * 7)];
+  const cs = colors || [c1, c2, '#ffffff'];
+  const T0 = 32;
+  FX.ps.push({ k: 'rocket', x, y: H + 10, vx: 0, vy: -(H + 10 - y) / T0, g: 0, drag: 1, w: 7, c: '#fff6b0', life: T0, max: T0,
+    end: () => { burst(x, y, { n: 80, sp: rnd(7, 10), colors: cs }); sfx.pop(); } });
+  fxGo();
+}
+function fireworks(n = 5, gap = 380) { for (let i = 0; i < n; i++) setTimeout(() => firework(), i * gap); }
+// 카드에서 튀어 오르는 동전
+function coinBurst(r, n = 12) {
+  if (!CONFIG.fx || !r) return;
+  const x = r.left + r.width * .3, y = r.top + r.height * .4;
+  for (let i = 0; i < n; i++) FX.ps.push({ k: 'coin', x: x + rnd(-20, 20), y, vx: rnd(-6, 6), vy: -rnd(9, 16), g: .55, drag: .99, w: rnd(12, 18), ph: Math.random() * 6, c: '#ffd23f', life: rnd(55, 80) });
+  fxGo();
+}
+// 하늘에서 쏟아지는 동전
+function coinRain(n = 80, dur = 2200) {
+  if (!CONFIG.fx) return;
+  for (let i = 0; i < n; i++) setTimeout(() => { FX.ps.push({ k: 'coin', x: rnd(0, innerWidth), y: -20, vx: rnd(-1, 1), vy: rnd(2, 6), g: .25, drag: 1, w: rnd(14, 22), ph: Math.random() * 6, c: '#ffd23f', life: 200 }); fxGo(); }, Math.random() * dur);
+}
+// 카드 둘레에서 반짝이는 별
+function sparkle(r, n = 6, c) {
+  if (!CONFIG.fx || !r) return;
+  for (let i = 0; i < n; i++) FX.ps.push({ k: 'star', x: r.left + rnd(0, r.width), y: r.top + rnd(0, r.height), vx: 0, vy: -.4, g: 0, drag: 1, w: rnd(12, 26), c: c || (Math.random() < .5 ? '#fff6b0' : '#ffffff'), life: rnd(26, 44), max: 44 });
+  fxGo();
+}
+function ringAt(r, c = '#ffd23f', big = false) {
+  if (!CONFIG.fx || !r) return;
+  FX.rings.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, r: 20, vr: big ? 26 : 16, life: 26, max: 26, c }); fxGo();
 }
 function tickFx() {
   const c = $('#fxc'); if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  FX.ps = FX.ps.filter(p => p.life-- > 0 && p.y < c.height + 40);
-  FX.ps.forEach(p => {
-    p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-    const z = Math.round(p.w / 4) * 4; g.fillStyle = p.c; g.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, z, Math.abs(Math.cos(p.r)) > .3 ? z : 4);
+  const born = [];
+  FX.ps = FX.ps.filter(p => {
+    if (p.life-- <= 0) { if (p.end) p.end(); return false; }
+    return p.y < c.height + 80 && p.x > -80 && p.x < c.width + 80;
   });
-  if (FX.ps.length) requestAnimationFrame(tickFx); else { FX.run = false; g.clearRect(0, 0, c.width, c.height); }
+  for (const p of FX.ps) {
+    p.vy += p.g; p.vx *= p.drag; if (p.k === 'spark') p.vy *= p.drag; p.x += p.vx; p.y += p.vy;
+    const X = Math.round(p.x / 4) * 4, Y = Math.round(p.y / 4) * 4;
+    if (p.k === 'sq') {
+      p.r += p.vr; const z = Math.round(p.w / 4) * 4; g.globalAlpha = 1; g.fillStyle = p.c; g.fillRect(X, Y, z, Math.abs(Math.cos(p.r)) > .3 ? z : 4);
+    } else if (p.k === 'rocket') {
+      g.globalAlpha = 1; g.fillStyle = p.c; g.fillRect(X - 4, Y - 4, 8, 12);
+      if (Math.random() < .8) born.push({ k: 'spark', x: p.x + rnd(-3, 3), y: p.y + 10, vx: rnd(-.8, .8), vy: rnd(1, 3), g: .05, drag: .95, w: 4, c: Math.random() < .5 ? '#ffd23f' : '#ff922b', life: 16, max: 16 });
+    } else if (p.k === 'spark') {
+      g.globalAlpha = Math.max(0, Math.min(1, p.life / (p.max * .5))); g.fillStyle = Math.random() < .08 ? '#ffffff' : p.c;
+      const z = Math.max(4, Math.round(p.w / 4) * 4); g.fillRect(X, Y, z, z);
+    } else if (p.k === 'coin') {
+      p.ph += .32; const cw = Math.max(3, Math.abs(Math.cos(p.ph)) * p.w), h = p.w;
+      g.globalAlpha = Math.min(1, p.life / 20); g.fillStyle = '#7a4a00'; g.fillRect(X - cw / 2 - 2, Y - h / 2 - 2, cw + 4, h + 4);
+      g.fillStyle = Math.cos(p.ph) > 0 ? '#ffd23f' : '#e0a000'; g.fillRect(X - cw / 2, Y - h / 2, cw, h);
+      if (cw > 8) { g.fillStyle = '#fff6b0'; g.fillRect(X - cw / 2 + 2, Y - h / 2 + 2, 3, h / 2); }
+    } else if (p.k === 'star') {
+      const s = p.w * Math.sin(Math.PI * Math.max(0, p.life) / p.max), t = Math.max(4, Math.round(s / 4));
+      g.globalAlpha = 1; g.fillStyle = p.c; g.fillRect(X - s / 2, Y - t / 2, s, t); g.fillRect(X - t / 2, Y - s / 2, t, s);
+    }
+  }
+  FX.ps.push(...born);
+  FX.rings = FX.rings.filter(r => r.life-- > 0);
+  for (const r of FX.rings) {
+    r.r += r.vr; r.vr *= .9; g.globalAlpha = r.life / r.max; g.strokeStyle = r.c; g.lineWidth = 8;
+    g.beginPath(); g.arc(r.x, r.y, r.r, 0, Math.PI * 2); g.stroke();
+  }
+  g.globalAlpha = 1;
+  if (FX.ps.length || FX.rings.length) requestAnimationFrame(tickFx); else { FX.run = false; g.clearRect(0, 0, c.width, c.height); }
 }
+// 1등 카드는 늘 반짝반짝
+setInterval(() => {
+  if (!CONFIG.fx || S.scr !== 'board' || document.hidden) return;
+  rowNodes.forEach((nd, id) => { if (nd.classList.contains('r1') && !nd.classList.contains('hid')) sparkle(rowRect(id), 1); });
+}, 450);
+// 카드가 움직이는 중이어도 도착할 자리를 알려 줘요
+function rowRect(id) {
+  const nd = rowNodes.get(id); if (!nd) return null;
+  const box = $('#rowsIn').getBoundingClientRect(), m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(nd.style.transform || '');
+  return { left: box.left + (m ? +m[1] : 0), top: box.top + (m ? +m[2] : 0), width: nd.offsetWidth, height: nd.offsetHeight };
+}
+function shake(level = 1) {
+  if (!CONFIG.fx) return;
+  const b = document.body; b.classList.remove('shk1', 'shk2'); void b.offsetWidth; b.classList.add(level > 1 ? 'shk2' : 'shk1');
+  setTimeout(() => b.classList.remove('shk1', 'shk2'), 800);
+}
+function flashScreen(color = '#ffffff') {
+  if (!CONFIG.fx) return;
+  const f = $('#flashOv'); f.style.setProperty('--fc', color); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+function floatText(r, text, cls = '', dy = 0) {
+  if (!r) return;
+  const d = document.createElement('div'); d.className = 'ftxt ' + cls; d.textContent = text;
+  d.style.left = (r.left + r.width * .62) + 'px'; d.style.top = (r.top + r.height * .45 + dy) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1600);
+}
+function bigNum(t, cls = '') {
+  if (!CONFIG.fx) return;
+  const b = $('#bigNum'); b.textContent = t; b.className = cls; void b.offsetWidth; b.classList.add('on');
+}
+function vignette() { if (!CONFIG.fx) return; const v = $('#vig'); v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); }
+function curtainDrop() { if (!CONFIG.fx) return; const c = $('#curtain'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
+function bump(id) { const nd = rowNodes.get(id); if (!nd) return; nd.classList.remove('bump'); void nd.offsetWidth; nd.classList.add('bump'); }
 let bannerT = 0;
-function banner(html, ms = 3000) {
-  const b = $('#banner'); b.innerHTML = html; b.classList.remove('on'); void b.offsetWidth;
-  b.style.animationDuration = ms + 'ms'; b.classList.add('on');
-  clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), ms);
+// kind: gold(금빛 햇살) · rec(무지개 신기록) · go(출발) · zap(번개) · red(시간 끝)
+function banner(html, ms = 3000, kind = '') {
+  const b = $('#banner'); b.innerHTML = html; b.className = ''; void b.offsetWidth;
+  b.style.animationDuration = ms + 'ms'; b.classList.add('on'); if (kind) b.classList.add(kind);
+  const ry = $('#rays'); ry.className = ''; void ry.offsetWidth;
+  if (kind && CONFIG.fx) { ry.style.setProperty('--rd', ms + 'ms'); ry.classList.add('on', kind); }
+  clearTimeout(bannerT); bannerT = setTimeout(() => { b.className = ''; ry.className = ''; }, ms);
 }
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
@@ -1313,6 +1483,7 @@ function commitRecord(eid, val) {
   renderBoard();
   const nd = rowNodes.get(eid); if (nd) { nd.classList.remove('flash'); void nd.offsetWidth; nd.classList.add('flash'); }
   sfx.coin();
+  { const rr = rowRect(eid); coinBurst(rr, S.veil ? 6 : 12); floatText(rr, S.veil ? '✔ 기록!' : fmtVal(val, a) + '!', S.veil ? 'dim' : ''); }
   const full = !wasFull && a.entrants.every(x => r.records[x.id] != null);
   if (S.veil) { // 가려 둔 동안은 순위를 알리지 않아요
     if (full) setTimeout(() => { sfx.done(); toast('🏁 모두 기록했어요! 「🎉 공개!」를 눌러 보세요'); }, 600);
@@ -1329,22 +1500,24 @@ function commitRecord(eid, val) {
   if (isRec) {
     big = true;
     setTimeout(() => {
-      sfx.record(); confetti(220); setTimeout(() => confetti(200, .25, .4), 1300); setTimeout(() => confetti(200, .75, .4), 1500);
-      banner(`<div class="bn1">🔥 역대 신기록!</div><div class="bn2">${esc(e.label)} · ${esc(fmtVal(val, a))}</div><div class="bn3">이전 최고: ${esc(prevBest.c.name)} ${esc(prevBest.e.label)} ${esc(fmtVal(prevBest.v, a))}</div>`, 3600);
+      sfx.record(); confetti(220); flashScreen('#ffffff'); shake(2); fireworks(7, 280); setTimeout(() => coinRain(70, 1800), 700); ringAt(rowRect(eid), '#ffffff', true); setTimeout(() => confetti(200, .25, .4), 1300); setTimeout(() => confetti(200, .75, .4), 1500);
+      banner(`<div class="bn1">🔥 역대 신기록!</div><div class="bn2">${esc(e.label)} · ${esc(fmtVal(val, a))}</div><div class="bn3">이전 최고: ${esc(prevBest.c.name)} ${esc(prevBest.e.label)} ${esc(fmtVal(prevBest.v, a))}</div>`, 3600, 'rec');
     }, 350);
   } else if (oldL && newL && newL !== oldL && newL.split(',').some(id => !oldL.split(',').includes(id))) {
     big = true;
     const tops = v.list.filter(x => x.rank === 1), names = tops.map(x => x.e.label).join(', ');
-    if (tops.length > 1) setTimeout(() => { sfx.tie(); confetti(60, .5, .3); banner(`<div class="bn1">🤝 공동 1등!</div><div class="bn2">${esc(names)}</div>`, 2400); }, 350);
-    else setTimeout(() => { sfx.fanfare(); confetti(90, .5, .3); banner(`<div class="bi">${crownSVG()}</div><div class="bn1">새 1등!</div><div class="bn2">${esc(names)}</div>`, 2600); }, 350);
+    if (tops.length > 1) setTimeout(() => { sfx.tie(); confetti(60, .5, .3); shake(1); tops.forEach(x => ringAt(rowRect(x.id), '#ffd23f', true)); banner(`<div class="bn1">🤝 공동 1등!</div><div class="bn2">${esc(names)}</div>`, 2400, 'gold'); }, 350);
+    else setTimeout(() => { sfx.fanfare(); confetti(90, .5, .3); flashScreen('#fff3a0'); shake(1); fireworks(3, 350); const r1 = rowRect(tops[0].id); ringAt(r1, '#ffd23f', true); sparkle(r1, 14); banner(`<div class="bi">${crownSVG()}</div><div class="bn1">새 1등!</div><div class="bn2">${esc(names)}</div>`, 2600, 'gold'); }, 350);
   } else if (jump) setTimeout(() => sfx.up(jump), 120);
+  { const me = v.list.find(x => x.id === eid), up = me && me.rank && before[eid] ? before[eid] - me.rank : 0;
+    if (up > 0) setTimeout(() => { const rr = rowRect(eid); floatText(rr, '▲ ' + up + '계단 UP!', 'up', -60); bump(eid); sparkle(rr, 10, '#62e38f'); }, 300); }
   if (!big && S.tab !== 'total') {
     const me = v.list.find(x => x.id === eid), top = v.list.find(x => x.rank === 1 && x.id !== eid);
     if (me && me.rank === 2 && top && top.v && Math.abs(top.v - me.v) / Math.abs(top.v) <= CONFIG.closeGap) {
-      big = true; setTimeout(() => { sfx.heart(); toast(`💓 접전! 1등과 ${v.fmt(Math.abs(top.v - me.v))} 차이`); }, 450);
+      big = true; setTimeout(() => { sfx.heart(); vignette(); toast(`💓 접전! 1등과 ${v.fmt(Math.abs(top.v - me.v))} 차이`); }, 450);
     }
   }
-  if (full) setTimeout(() => { sfx.done(); toast('🏁 이번 라운드 모두 기록했어요!'); }, isRec ? 3800 : big ? 2400 : 700);
+  if (full) setTimeout(() => { sfx.done(); fireworks(2, 300); toast('🏁 이번 라운드 모두 기록했어요!'); }, isRec ? 3800 : big ? 2400 : 700);
 }
 function nextEmpty(fromId) {
   const a = act(), r = curRound(a), es = a.entrants;
@@ -1401,7 +1574,9 @@ function addRound() {
   if (S.reveal) return;
   const a = act(); pushUndo();
   const r = { id: uid(), bonus: false, records: {} }; a.rounds.push(r); a.updated = Date.now(); S.tab = r.id; S.inWho = null; save();
-  renderBoard(); syncLeaders(); sfx.start(); toast(`${a.rounds.length}R 준비… 출발!`);
+  renderBoard(); syncLeaders(); sfx.start();
+  const nR = a.rounds.length; ['3', '2', '1'].forEach((t, i) => setTimeout(() => bigNum(t), i * 420));
+  setTimeout(() => { flashScreen('#62e38f'); confetti(120, .5, .45); banner(`<div class="bn1">ROUND ${String(nR).padStart(2, '0')}</div><div class="bn2">출발!</div>`, 1900, 'go'); }, 1260);
 }
 function moveTab(d) {
   const a = act(), ids = a.rounds.map(r => r.id).concat('total');
@@ -1413,7 +1588,7 @@ function moveTab(d) {
 /* 가림막과 공개 */
 function veilBtn() {
   if (S.reveal) return;
-  if (!S.veil) { S.veil = true; sfx.curtain(); renderBoard(); toast('🙈 순위를 가렸어요. 기록을 다 넣고 「공개!」를 누르세요'); return; }
+  if (!S.veil) { S.veil = true; sfx.curtain(); curtainDrop(); setTimeout(renderBoard, CONFIG.fx ? 560 : 0); toast('🙈 순위를 가렸어요. 기록을 다 넣고 「공개!」를 누르세요'); return; }
   startReveal();
 }
 function startReveal() {
@@ -1432,10 +1607,11 @@ function revealStep() {
   setTimeout(() => {
     if (S.reveal !== R) return;
     R.done.add(id); const rk0 = (curView().list.find(x => x.id === id) || {}).rank; sfx.hit(rk0, last); renderRows();
-    const nd = rowNodes.get(id); if (nd) { nd.classList.remove('flash'); void nd.offsetWidth; nd.classList.add('flash'); }
+    const nd = rowNodes.get(id); if (nd) { nd.classList.remove('flash', 'flip'); void nd.offsetWidth; nd.classList.add('flash', 'flip'); }
+    { const rr = rowRect(id); ringAt(rr, rk0 && rk0 <= 3 ? '#ffd23f' : '#ffffff', last); if (rk0 && rk0 <= 3) { coinBurst(rr, last ? 20 : 10); floatText(rr, rk0 + '위!', 'gold'); sparkle(rr, 8); } }
     if (last) {
       const v = curView(), tops = v.list.filter(x => x.rank === 1);
-      setTimeout(() => { confetti(240); setTimeout(() => confetti(160, .2, .5), 500); setTimeout(() => confetti(160, .8, .5), 700); banner(`<div class="bi">${crownSVG()}</div><div class="bn1">1등!</div><div class="bn2">${esc(tops.map(x => x.e.label).join(', '))}</div><div class="bn3">${esc(v.fmt(tops[0].v))}</div>`, 3400); }, 250);
+      setTimeout(() => { confetti(240); flashScreen('#fff3a0'); shake(2); fireworks(6, 300); setTimeout(() => confetti(160, .2, .5), 500); setTimeout(() => confetti(160, .8, .5), 700); banner(`<div class="bi">${crownSVG()}</div><div class="bn1">1등!</div><div class="bn2">${esc(tops.map(x => x.e.label).join(', '))}</div><div class="bn3">${esc(v.fmt(tops[0].v))}</div>`, 3400, 'gold'); }, 250);
     }
     setTimeout(revealStep, last ? 900 : CONFIG.revealStep * 1000);
   }, wait);
@@ -1450,7 +1626,7 @@ $('#stNext').onclick = () => addRound();
 $('#bBonus').onclick = () => {
   const a = act(), r = curRound(a); if (!bonusOK(a) || S.tab === 'total') return;
   pushUndo(); r.bonus = !r.bonus; a.updated = Date.now(); save(); renderBoard();
-  if (r.bonus) { sfx.power(); banner(`<div class="bn1">⚡ 보너스 라운드!</div><div class="bn2">이번 라운드 점수는 두 배!</div>`, 2400); } else toast('보너스를 껐어요');
+  if (r.bonus) { sfx.power(); flashScreen('#9fe8ff'); setTimeout(() => flashScreen('#ffffff'), 180); shake(1); burst(innerWidth / 2, innerHeight * .44, { n: 100, sp: 13, colors: ['#9fe8ff', '#ffffff', '#ffd23f'] }); banner(`<div class="bn1">⚡ 보너스 라운드!</div><div class="bn2">이번 라운드 점수는 두 배!</div>`, 2400, 'zap'); } else toast('보너스를 껐어요');
 };
 $('#bVeil').onclick = veilBtn;
 $('#bSet').onclick = () => { if (!S.reveal) actForm(act()); };
@@ -1493,11 +1669,11 @@ function updTimer() {
   const b = $('#bClock'); $('#bClockT').textContent = t.small; $('#bClockL').textContent = T.mode === 'sw' ? '스톱워치' : '타이머';
   b.classList.toggle('run', T.run); b.classList.toggle('warn', warn);
   if (T.mode === 'cd' && T.run) {
-    if (t.c !== T.lastSec) { const was = T.lastSec; T.lastSec = t.c; if (t.c <= 5 && t.c > 0) sfx.tick(t.c <= 3); else if (t.c === 10 && was != null) { sfx.warn(); toast('⏳ 10초 남았어요!'); } }
+    if (t.c !== T.lastSec) { const was = T.lastSec; T.lastSec = t.c; if (t.c <= 5 && t.c > 0) { sfx.tick(t.c <= 3); if (S.scr === 'board') bigNum(String(t.c), t.c <= 3 ? 'red' : ''); } else if (t.c === 10 && was != null) { sfx.warn(); toast('⏳ 10초 남았어요!'); } }
     if (cdNow() <= 0) {
       T.run = false; T.cdLeft = 0; sfx.buzz(); b.classList.remove('run', 'warn');
       const sd = $('#side'); sd.classList.remove('end'); void sd.offsetWidth; sd.classList.add('end');
-      banner('<div class="bn1">⏰ 시간 끝!</div>', 2200); remotePush();
+      flashScreen('#ff5a5a'); shake(2); banner('<div class="bn1">⏰ 시간 끝!</div>', 2200, 'red'); remotePush();
     }
   }
   const g = $('#tmGo'); if (g) g.innerHTML = (T.run ? '⏸ 멈춤' : '▶ 시작') + ' <span class="k">Space</span>';
@@ -1546,7 +1722,7 @@ function renderPodium() {
   $('#stage').innerHTML = rec.length ? podHTML(a, v.list, v.fmt, true) : `<div class="empty" style="text-align:center">아직 기록이 없어요.</div>`;
   const top = new Set([...new Set(rec.map(x => x.rank))].slice(0, 3));
   $('#prest').innerHTML = v.list.filter(x => !(x.has && top.has(x.rank))).map(x => `<div><b>${x.rank ? x.rank + '위' : '—'}</b>${esc(x.e.label)} ${x.has ? esc(v.fmt(x.v)) : ''}</div>`).join('');
-  if (rec.length) { sfx.drum(1.8); setTimeout(() => { sfx.victory(); confetti(260, .5, .45); setTimeout(() => confetti(180, .2, .4), 600); setTimeout(() => confetti(180, .8, .4), 800); }, 1900); }
+  if (rec.length) { sfx.drum(1.8); setTimeout(() => { sfx.victory(); confetti(260, .5, .45); flashScreen('#fff3a0'); shake(1); fireworks(8, 330); coinRain(90, 2600); setTimeout(() => confetti(180, .2, .4), 600); setTimeout(() => confetti(180, .8, .4), 800); }, 1900); }
 }
 $('#pBack').onclick = () => { show('board'); renderBoard(); syncLeaders(); };
 $('#pHome').onclick = () => { show('home'); renderHome(); };
