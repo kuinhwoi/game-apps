@@ -270,6 +270,7 @@ svg.spr{display:block;width:100%;height:100%}
 .tin:focus{box-shadow:inset 0 0 0 3px var(--gold);outline:none}
 .tin.w{flex:1;min-width:min(100%,12em)}
 .tin.n{width:4.2em;text-align:center}
+.tin.roster{font-family:inherit;resize:vertical;line-height:1.4}
 .tin:disabled{opacity:.5}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;flex:1}
 .names input{width:100%}
@@ -523,7 +524,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.34 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
@@ -1206,18 +1207,38 @@ $('#fileIn').onchange = e => {
 };
 
 /* ---------- 활동 만들기·설정 ---------- */
+// 개인전 명단: 「1홍길동, 2김영희, 3이철수」처럼 붙여 넣으면 번호별 이름으로 읽어요 (쉼표·줄바꿈·탭으로 나눔)
+function parseRoster(txt) {
+  const m = {};
+  String(txt || '').split(/[,，\n\t;]+/).forEach(t => {
+    const x = t.trim().match(/^(\d{1,2})\s*(?:번)?[\s.:)\-]*(.*)$/);
+    if (!x) return;
+    const no = +x[1], nm = x[2].trim().slice(0, 10);
+    if (no >= 1 && no <= CONFIG.maxSolo) m[no] = nm;
+  });
+  return m;
+}
+const rosterMax = m => Math.max(0, ...Object.keys(m).map(Number));
+const soloLabel = (i, roster) => { const nm = roster && roster[i + 1]; return (i + 1) + '번' + (nm ? ' ' + nm : ''); };
+const rosterText = a => a.entrants.map((e, i) => { const nm = e.label.replace(/^\d+번\s*/, ''); return nm ? (i + 1) + nm : ''; }).filter(Boolean).join(', ');
 function newAct(d) {
   const entrants = [];
   for (let i = 0; i < d.n; i++) entrants.push(d.mode === 'team'
     ? { id: uid(), label: (d.names[i] || CONFIG.teamNames[i] || (i + 1) + '모둠').trim(), color: CONFIG.teamColors[i % 8] }
-    : { id: uid(), label: (i + 1) + '번', color: soloColor(i) });
+    : { id: uid(), label: soloLabel(i, d.roster), color: soloColor(i) });
   return { id: uid(), name: d.name, kind: d.kind, unit: d.unit, dir: d.dir, mode: d.mode, scoring: d.scoring, entrants, rounds: [{ id: uid(), bonus: false, records: {} }], created: Date.now(), updated: Date.now() };
+}
+function rosterHint(txt) {
+  const m = parseRoster(txt), k = Object.keys(m).filter(n => m[n]).length;
+  if (!String(txt || '').trim()) return '💡 명단을 붙여 넣으면 「1번 홍길동」처럼 이름이 함께 나와요. 비워 두면 번호만 나와요. 명단은 이 컴퓨터에만 저장돼요.';
+  return k ? `✔ ${k}명의 이름을 읽었어요 · 인원은 마지막 번호(${rosterMax(m)}번)에 맞춰져요` : '⚠ 「1홍길동, 2김영희」처럼 번호 뒤에 이름을 써 주세요';
 }
 function actForm(a) {
   const isNew = !a;
   const d = isNew
     ? { name: '', kind: 'time', unit: '초', dir: 'low', mode: 'team', scoring: 'rank', n: CONFIG.defaultTeam, names: CONFIG.teamNames.slice() }
-    : { name: a.name, kind: a.kind, unit: a.unit, dir: a.dir, mode: a.mode, scoring: a.scoring, n: a.entrants.length, names: a.entrants.map(e => e.label) };
+    : { name: a.name, kind: a.kind, unit: a.unit, dir: a.dir, mode: a.mode, scoring: a.scoring, n: a.entrants.length, names: a.entrants.map(e => e.label), rtxt: a.mode === 'solo' ? rosterText(a) : '' };
+  if (isNew) d.rtxt = '';
   const pastNames = [...new Set(DB.classes.flatMap(c => c.activities.map(x => x.name)))];
   const chips = (key, opts) => opts.map(([v, t]) => `<button class="chipb ${d[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('');
   const draw = box => {
@@ -1230,6 +1251,7 @@ function actForm(a) {
       <div class="fr"><span class="fl">1등은</span>${chips('dir', [['low', '⬇ 작을수록 1등'], ['high', '⬆ 클수록 1등']])}</div>
       ${isNew ? `<div class="fr"><span class="fl">방식</span>${chips('mode', [['team', '🚩 모둠전'], ['solo', '🙋 개인전']])}</div>` : ''}
       <div class="fr"><span class="fl">${d.mode === 'team' ? '모둠 수' : '인원'}</span><button class="btn" data-n="-1">−</button><input class="tin n" id="fN" inputmode="numeric" value="${d.n}"><button class="btn" data-n="1">＋</button><span class="mhint">${d.mode === 'team' ? '2~' + CONFIG.maxTeam + '모둠' : '2~' + CONFIG.maxSolo + '명 · 번호(1번, 2번…)로 표시돼요'}</span></div>
+      ${d.mode === 'solo' ? `<div class="fr"><span class="fl">명단<br><small>(선택)</small></span><textarea class="tin w roster" id="fRoster" rows="3" placeholder="번호와 이름을 붙여 넣으세요&#10;예: 1홍길동, 2김영희, 3이철수">${esc(d.rtxt || '')}</textarea></div><p class="mhint" id="fRosterH">${rosterHint(d.rtxt)}</p>` : ''}
       ${d.mode === 'team' ? `<div class="fr"><span class="fl">모둠 이름</span><div class="names">${Array.from({ length: d.n }, (_, i) => `<input class="tin" data-nm="${i}" maxlength="10" value="${esc(d.names[i] || CONFIG.teamNames[i])}">`).join('')}</div></div><p class="mhint">모둠 이름에는 학생 이름을 쓰지 말아 주세요. (예: 번개팀, 1모둠)</p>` : ''}
       <div class="fr"><span class="fl">종합 순위</span>${chips('scoring', Object.entries(CONFIG.scorings).map(([k, v]) => [k, v.name]))}</div>
       <p class="mhint">💡 ${CONFIG.scorings[d.scoring].help}</p>
@@ -1243,6 +1265,7 @@ function actForm(a) {
     d.unit = box.querySelector('#fUnit').value.trim();
     d.n = parseInt(box.querySelector('#fN').value, 10) || d.n;
     box.querySelectorAll('[data-nm]').forEach(i => { d.names[+i.dataset.nm] = i.value; });
+    const ro = box.querySelector('#fRoster'); if (ro) { d.rtxt = ro.value; const mx = rosterMax(parseRoster(d.rtxt)); if (mx >= 2) d.n = mx; }
   };
   openModal('', box => {
     draw(box);
@@ -1270,18 +1293,24 @@ function actForm(a) {
         const name = d.name.trim() || '오늘의 도전';
         const unit = d.kind === 'time' ? '초' : d.unit;
         if (isNew) {
-          pushUndo(); const na = newAct(Object.assign({}, d, { name, unit }));
+          pushUndo(); const na = newAct(Object.assign({}, d, { name, unit, roster: d.mode === 'solo' ? parseRoster(d.rtxt) : null }));
           cls().activities.push(na); save(); closeModal(); openAct(na.id);
         } else {
           pushUndo();
           Object.assign(a, { name, kind: d.kind, unit, dir: d.dir, scoring: d.scoring });
           while (a.entrants.length < d.n) { const i = a.entrants.length; a.entrants.push(a.mode === 'team' ? { id: uid(), label: CONFIG.teamNames[i] || (i + 1) + '모둠', color: CONFIG.teamColors[i % 8] } : { id: uid(), label: (i + 1) + '번', color: soloColor(i) }); }
+          if (a.mode === 'solo') { const ro = parseRoster(d.rtxt); a.entrants.forEach((e2, i) => { e2.label = soloLabel(i, ro); }); }
           if (a.entrants.length > d.n) { const gone = a.entrants.splice(d.n); gone.forEach(g => a.rounds.forEach(r => { delete r.records[g.id]; })); }
           if (a.mode === 'team') a.entrants.forEach((e2, i) => { const v = (d.names[i] || '').trim(); if (v) e2.label = v; });
           if (!bonusOK(a)) a.rounds.forEach(r => { r.bonus = false; });
           a.updated = Date.now(); save(); closeModal(); renderBoard(); syncLeaders(); toast('저장했어요');
         }
       }
+    });
+    box.addEventListener('input', e => {
+      if (!e.target.matches('#fRoster')) return;
+      const mx = rosterMax(parseRoster(e.target.value)); if (mx >= 2) box.querySelector('#fN').value = Math.min(mx, CONFIG.maxSolo);
+      box.querySelector('#fRosterH').innerHTML = rosterHint(e.target.value);
     });
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); box.querySelector('#fOk').click(); } });
     setTimeout(() => box.querySelector('#fName').focus(), 30);
@@ -1706,7 +1735,7 @@ function tmPut() {
   const who = w.value; commitRecord(who, val); T.acc = 0; S.inWho = nextEmpty(who) || who; drawTimer(); updTimer();
 }
 $('#timer').addEventListener('click', e => {
-  const tm = e.target.closest('[data-tm]'); if (tm) { tmStop(); T.mode = tm.dataset.tm; drawTimer(); updTimer(); return; }
+  const tm = e.target.closest('[data-tm]'); if (tm) { tmStop(); T.mode = tm.dataset.tm; drawTimer(); updTimer(); remotePush(); return; }
   if (e.target.closest('[data-tmx]')) { toggleTimer(false); return; }
   if (e.target.closest('#tmGo')) { tmToggle(); return; }
   if (e.target.closest('#tmR')) { tmReset(); return; }
@@ -1910,7 +1939,7 @@ function remoteCmd(c) {
       else if (c.a === 'close') toggleTimer(false);
       else if (c.a === 'go') { if (!S.timerOpen) toggleTimer(true); tmToggle(); }
       else if (c.a === 'reset') tmReset();
-      else if (c.a === 'mode') { tmStop(); T.mode = c.m === 'cd' ? 'cd' : 'sw'; if (!S.timerOpen) toggleTimer(true); else drawTimer(); updTimer(); }
+      else if (c.a === 'mode') { tmStop(); T.mode = c.m === 'cd' ? 'cd' : 'sw'; if (!S.timerOpen) toggleTimer(true); else drawTimer(); updTimer(); remotePush(); }
       else if (c.a === 'pre') { if (T.mode !== 'cd') { tmStop(); T.mode = 'cd'; } if (!S.timerOpen) toggleTimer(true); else drawTimer(); cdAdd(+c.s || 60); }
       break;
     case 'tmput': {
