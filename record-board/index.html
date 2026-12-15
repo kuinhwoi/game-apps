@@ -523,7 +523,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.33 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.34 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
@@ -1646,7 +1646,7 @@ function toggleTimer(force) {
 const preBtn = s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`;
 function drawTimer() {
   const a = act(), sw = T.mode === 'sw';
-  $('#timer').innerHTML = `<div class="tmTabs"><button class="btn ${sw ? 'on' : ''}" data-tm="sw">⏱ 스톱워치</button><button class="btn ${sw ? '' : 'on'}" data-tm="cd">⏳ 타이머</button><button class="btn" data-tmx title="닫기">✕</button></div>
+  $('#timer').innerHTML = `<div class="tmTabs"><button class="btn ${sw ? '' : 'on'}" data-tm="cd">⏳ 타이머</button><button class="btn ${sw ? 'on' : ''}" data-tm="sw">⏱ 스톱워치</button><button class="btn" data-tmx title="닫기">✕</button></div>
     <div class="tmD" id="tmD"></div>
     <div class="tmB"><button class="btn pri" id="tmGo"></button><button class="btn" id="tmR">↺ 처음으로 <span class="k">R</span></button></div>
     ${sw ? (a.kind === 'time'
@@ -2026,7 +2026,7 @@ function phoneCtl(tv) {
       ${tv.bok && !tv.tot ? `<button class="btn ${tv.bonus ? 'on' : ''} w" data-c="bonus">⚡ ×2 보너스 ${tv.bonus ? '끄기' : '켜기'}</button>` : ''}
       <button class="btn ${tv.veil ? 'gold' : ''} w" data-c="veil">${tv.veil ? '🎉 순위 공개!' : '🙈 순위 가리기'}</button></div>
     <div class="rmSec">시계 ${tm.o ? '(TV에 열림)' : ''}</div><div class="rmGrid">
-      <button class="btn ${!cd ? 'on' : ''}" data-c="sw">⏱ 스톱워치</button><button class="btn ${cd ? 'on' : ''}" data-c="cd">⏳ 타이머</button>
+      <button class="btn ${cd ? 'on' : ''}" data-c="cd">⏳ 타이머</button><button class="btn ${!cd ? 'on' : ''}" data-c="sw">⏱ 스톱워치</button>
       <button class="btn pri" data-c="go">${tm.r ? '⏸ 멈춤' : '▶ 시작'}</button><button class="btn" data-c="reset">↺ 처음으로</button>
       ${cd ? CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('') + '<button class="btn" data-pre="-10">−10초</button>' : ''}
       <button class="btn w" data-c="${tm.o ? 'close' : 'open'}">${tm.o ? '시계 닫기 (순위 보기)' : '시계 TV에 띄우기'}</button></div>
