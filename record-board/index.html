@@ -387,8 +387,9 @@ body.rmode #deco{display:none}
 .pinB{display:flex;gap:4px;flex-wrap:wrap}.pinB .btn{flex:1;font-size:20px}
 .pinH{text-align:center;color:var(--muted);font-size:18px}
 .rmSec{font-size:22px;color:var(--gold);margin:12px 0 2px;font-weight:700}
-.rmGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.rmGrid .btn{font-size:22px;padding:.6em .3em;white-space:normal}
+.rmGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.rmGrid .btn{font-size:22px;padding:.6em .3em;white-space:normal;word-break:keep-all}
 .rmGrid .w{grid-column:span 2}
+.rmGrid .nw{white-space:nowrap;display:inline-block}
 .rmList{display:flex;flex-direction:column;gap:6px;margin-top:10px}.rmList .btn{font-size:24px;padding:.6em;white-space:normal;text-align:left}
 .rmMsg{text-align:center;font-size:22px;line-height:1.6;padding:24px 6px;word-break:keep-all}
 .rmJoin{display:flex;gap:6px;justify-content:center}.rmJoin .tin{width:6em;font-size:32px;text-align:center}
@@ -522,7 +523,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.31 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.32 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
@@ -1642,6 +1643,7 @@ function toggleTimer(force) {
   S.timerOpen = force == null ? !S.timerOpen : force;
   renderBoard();
 }
+const preBtn = s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`;
 function drawTimer() {
   const a = act(), sw = T.mode === 'sw';
   $('#timer').innerHTML = `<div class="tmTabs"><button class="btn ${sw ? 'on' : ''}" data-tm="sw">⏱ 스톱워치</button><button class="btn ${sw ? '' : 'on'}" data-tm="cd">⏳ 타이머</button><button class="btn" data-tmx title="닫기">✕</button></div>
@@ -1650,8 +1652,8 @@ function drawTimer() {
     ${sw ? (a.kind === 'time'
       ? `<div class="tmPut">누구 기록? <select id="tmWho">${a.entrants.map(e => `<option value="${e.id}">${esc(e.label)}${curRound(a).records[e.id] != null ? ' ✔' : ''}</option>`).join('')}</select><button class="btn gold" id="tmIn">✔ 넣기 <span class="k">Enter</span></button></div>`
       : `<div class="tmHelp">기록 종류가 「시간」인 활동에서는 멈춘 시간을 바로 기록으로 넣을 수 있어요.</div>`)
-    : `<div class="tmB">${CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('')}</div>
-       <div class="tmB"><button class="btn" data-add="-10">−10초</button><button class="btn" data-add="10">＋10초</button></div>`}
+    : `<div class="tmB">${CONFIG.timerPresets.slice(0, -1).map(preBtn).join('')}</div>
+       <div class="tmB">${CONFIG.timerPresets.slice(-1).map(preBtn).join('')}<button class="btn" data-add="-10">−10초</button><button class="btn" data-add="10">＋10초</button></div>`}
     <div class="tmHelp">Space 시작·멈춤 · R 처음으로 · T 닫기<br>닫아도 시계는 위쪽 시계 칸에서 계속 돌아가요</div>`;
   const w = $('#tmWho'); if (w) w.value = (S.inWho && a.entrants.find(e => e.id === S.inWho && curRound(a).records[e.id] == null)) ? S.inWho : (nextEmpty(a.entrants[a.entrants.length - 1].id) || a.entrants[0].id);
 }
@@ -1772,10 +1774,11 @@ function fsBtns() {
   $('#bFull').innerHTML = on ? '🗗<span class="t"> 창으로</span>' : '⛶<span class="t"> 전체 화면</span>';
   $('#bFull').title = on ? '창으로 돌아가기 (F 또는 Esc)' : '전체 화면 (F)';
   $('#bFull').classList.toggle('on', on);
-  const rf = $('#rmFull'); if (rf) rf.textContent = on ? '🗗' : '⛶';
+  rmFullBtn();
 }
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
   fsBtns(); if (fsEl() && !document.body.classList.contains('rmode')) toast('⛶ 전체 화면 · F 또는 Esc로 나가요');
+  remotePush();
   setTimeout(renderRows, 120);
 }));
 
@@ -1852,7 +1855,7 @@ function rmChip() {
 }
 function remoteSnap() {
   const c = cls(), a = act();
-  const base = { scr: S.scr, cls: c ? c.name : '', snd: SET.sound ? 1 : 0 };
+  const base = { scr: S.scr, cls: c ? c.name : '', snd: SET.sound ? 1 : 0, fs: fsEl() ? 1 : 0 };
   if (S.scr === 'home') return Object.assign(base, { acts: c ? c.activities.map(x => ({ id: x.id, n: x.name, m: x.mode })) : [] });
   if (!a || S.scr !== 'board') return Object.assign(base, { name: a ? a.name : '' });
   const r = curRound(a), rk = {};
@@ -1873,6 +1876,7 @@ function remotePush() {
 function remoteCmd(c) {
   if (!c || !c.k) return;
   if (c.k === 'snd') { toggleSound(); remotePush(); return; }
+  if (c.k === 'fs') { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); remotePush(); return; }
   if (c.k === 'open') { if (S.scr !== 'board' && cls() && cls().activities.find(x => x.id === c.id)) { closeModal(); openAct(c.id); sfx.blip(); } return; }
   if (c.k === 'home') { if (S.scr === 'board') $('#bHome').click(); else if (S.scr === 'podium') $('#pHome').click(); else if (S.scr === 'hall') $('#hlBack').click(); return; }
   if (c.k === 'back') { if (S.scr === 'podium') $('#pBack').click(); return; }
@@ -1927,7 +1931,7 @@ const P = { path: '', tv: null, tab: 'rec', sel: null, buf: '', pend: {}, msg: '
 function phoneInit() {
   document.body.classList.add('rmode');
   show('remote');
-  $('#rmFull').onclick = fullscreen;
+  $('#rmFull').onclick = phoneFull;
   const code = String(RQ || '').replace(/\D/g, '').slice(0, 4);
   if (code.length !== 4) { phoneAsk(''); return; }
   phoneJoin(code);
@@ -1944,7 +1948,7 @@ async function phoneJoin(code) {
     D.onValue(fref(P.path + '/tv'), sn => {
       P.tv = sn.exists() ? sn.val() : null;
       if (P.tv) { rmStatus('연결됨', 'ok'); P.pend = {}; } else rmStatus('연결 끊김', 'bad');
-      phoneRender();
+      phoneRender(); rmFullBtn();
     });
   } catch (e) { console.warn(e); phoneAsk('인터넷에 연결하지 못했어요. 인터넷을 확인하고 다시 들어와 주세요.'); }
 }
@@ -1960,6 +1964,19 @@ function psend(cmd) {
   if (!FB || !P.path) return;
   FB.D.push(fref(P.path + '/cmd'), Object.assign({ t: Date.now() }, cmd));
   if (navigator.vibrate) navigator.vibrate(25);
+}
+// 리모컨 오른쪽 위 버튼: TV가 전체 화면이면 TV 전체 화면을 끔 (TV 브라우저는 리모컨으로 전체 화면을 켤 수 없어요)
+function phoneFull() {
+  if (!P.path || !P.tv) { fullscreen(); return; }
+  if (P.tv.fs) { psend({ k: 'fs' }); toast('🗗 TV 전체 화면을 껐어요'); }
+  else toast('TV 전체 화면은 TV에서 ⛶ 버튼이나 F 키로 켜요');
+}
+function rmFullBtn() {
+  const rf = $('#rmFull'); if (!rf) return;
+  const on = P.tv ? !!P.tv.fs : !!fsEl();
+  rf.textContent = on ? '🗗' : '⛶';
+  rf.title = P.tv ? (on ? 'TV 전체 화면 끄기' : 'TV는 지금 창 화면이에요') : '전체 화면';
+  rf.classList.toggle('on', !!(P.tv && on));
 }
 function pmsg(t) { P.msg = t; clearTimeout(P.msgT); P.msgT = setTimeout(() => { P.msg = ''; const m = $('#rmMsgLine'); if (m) m.textContent = ''; }, 2200); const m = $('#rmMsgLine'); if (m) m.textContent = t; }
 function phoneRender() {
@@ -2014,8 +2031,8 @@ function phoneCtl(tv) {
       ${cd ? CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('') : ''}
       <button class="btn w" data-c="${tm.o ? 'close' : 'open'}">${tm.o ? '시계 닫기 (순위 보기)' : '시계 TV에 띄우기'}</button></div>
     <div class="rmSec">그 밖에</div><div class="rmGrid">
-      <button class="btn" data-c="undo">↶ 되돌리기</button><button class="btn" data-c="snd">${tv.snd ? '🔊 TV 소리 끄기' : '🔇 TV 소리 켜기'}</button>
-      <button class="btn gold" data-c="end">🏆 끝내기(시상식)</button><button class="btn" data-c="home">🏠 처음 화면</button></div>`;
+      <button class="btn" data-c="undo">↶ 되돌리기</button><button class="btn" data-c="snd">${tv.snd ? '<span class="nw">🔊 TV</span> <span class="nw">소리</span> <span class="nw">끄기</span>' : '<span class="nw">🔇 TV</span> <span class="nw">소리</span> <span class="nw">켜기</span>'}</button>
+      <button class="btn gold" data-c="end"><span class="nw">🏆 끝내기</span><span class="nw">(시상식)</span></button><button class="btn" data-c="home">🏠 처음 화면</button></div>`;
 }
 function pnextEmpty(fromId) {
   const es = (P.tv.es || []), i0 = Math.max(0, es.findIndex(e => e.id === fromId));
