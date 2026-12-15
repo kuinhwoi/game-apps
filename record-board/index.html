@@ -551,7 +551,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.51 (2026.12.15)
 </footer>
 
 <div id="modal"></div>
@@ -1764,7 +1764,7 @@ $('#bSound').onclick = toggleSound; $('#bFull').onclick = fullscreen;
 $('#bRemote').onclick = remoteOpen; $('#stRm').onclick = remoteOpen;
 
 /* ---------- 시계 (스톱워치·타이머) ---------- */
-const T = { mode: 'cd', run: false, t0: 0, acc: 0, cdSet: 60, cdLeft: 60, cdEnd: 0, lastSec: null, raf: 0 };
+const T = { mode: 'cd', run: false, t0: 0, acc: 0, cdSet: 0, cdLeft: 0, cdEnd: 0, lastSec: null, raf: 0 };
 function swNow() { return T.acc + (T.run && T.mode === 'sw' ? (performance.now() - T.t0) / 1000 : 0); }
 function cdNow() { return T.run && T.mode === 'cd' ? Math.max(0, (T.cdEnd - performance.now()) / 1000) : T.cdLeft; }
 function toggleTimer(force) {
@@ -1814,14 +1814,14 @@ function tmToggle() {
   if (T.mode === 'sw') { if (T.run) { T.acc = swNow(); T.run = false; sfx.stop(); } else { T.t0 = performance.now(); T.run = true; sfx.whistle(); } }
   else {
     if (T.run) { T.cdLeft = cdNow(); T.run = false; }
-    else { if (T.cdLeft <= 0) T.cdLeft = T.cdSet; T.cdEnd = performance.now() + T.cdLeft * 1000; T.run = true; T.lastSec = null; sfx.whistle(); }
+    else { if (T.cdLeft <= 0) T.cdLeft = T.cdSet; if (T.cdLeft <= 0) { toast('⏳ ＋ 버튼으로 시간을 먼저 넣어 주세요'); return; } T.cdEnd = performance.now() + T.cdLeft * 1000; T.run = true; T.lastSec = null; sfx.whistle(); }
   }
   updTimer(); remotePush();
 }
 // 타이머에 시간 더하기(빼기): 돌아가는 중이면 그대로 이어서 돌아감
 function cdAdd(d) {
   if (T.run && T.mode === 'cd') T.cdEnd = Math.max(performance.now() + 1000, T.cdEnd + d * 1000);
-  else { T.cdLeft = Math.max(5, T.cdLeft + d); T.cdSet = T.cdLeft; }
+  else { T.cdLeft = Math.max(0, T.cdLeft + d); T.cdSet = T.cdLeft; }
   if (d > 0) $('#side').classList.remove('end');
   updTimer();
 }
