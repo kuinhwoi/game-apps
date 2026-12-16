@@ -298,6 +298,7 @@ svg.spr{display:block;width:100%;height:100%}
 .mbox h2{margin:0 0 14px;font-weight:700;color:var(--gold);font-size:clamp(26px,2.2vw,44px);text-shadow:3px 3px 0 #6b4300;word-break:keep-all}
 .fr{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin:12px 0}
 .fl{min-width:5.4em;color:var(--muted);font-weight:700}
+.chipw{display:flex;flex-wrap:wrap;gap:10px 12px;flex:1 1 0;min-width:0}
 .chipb{background:#2a3c6e;border:4px solid var(--ol);padding:.12em .7em;font-weight:700}
 .chipb.on{background:#f2b632;color:#3b2600}
 .tin{font-size:clamp(20px,1.5vw,30px);background:#0a1430;color:#fff;border:4px solid var(--ol);box-shadow:inset 0 0 0 3px #56688c;padding:.15em .45em;min-width:0;border-radius:0}
@@ -615,8 +616,8 @@ const CONFIG = {
     score:  { name: '점수',     icon: '⭐', unit: '점', dir: 'high' },
     count:  { name: '개수',     icon: '🔢', unit: '개', dir: 'high' },
     length: { name: '길이',     icon: '📏', unit: 'cm', dir: 'high' },
-    custom: { name: '직접 입력', icon: '✏️', unit: '',  dir: 'high' },
     pass:   { name: '성공/실패', icon: '🎯', unit: '',  dir: 'high' },
+    custom: { name: '직접 입력', icon: '✏️', unit: '',  dir: 'high' },
   },
   passTries: 3, passMaxTries: 5,    // 「성공/실패」 활동의 기본 도전 기회 수, 가장 많이 줄 수 있는 기회 수
   // 종합 순위 계산 방법
@@ -1333,7 +1334,7 @@ function actForm(a) {
     : { name: a.name, kind: a.kind, unit: a.unit, dir: a.dir, mode: a.mode, scoring: a.scoring, tries: String(triesOf(a)), n: a.entrants.length, names: a.entrants.map(e => e.label), rtxt: a.mode === 'solo' ? rosterText(a) : '' };
   if (isNew) d.rtxt = '';
   const pastNames = [...new Set(DB.classes.flatMap(c => c.activities.map(x => x.name)))];
-  const chips = (key, opts) => opts.map(([v, t]) => `<button class="chipb ${d[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('');
+  const chips = (key, opts) => '<div class="chipw">' + opts.map(([v, t]) => `<button class="chipb ${d[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('') + '</div>';
   const draw = box => {
     const max = d.mode === 'team' ? CONFIG.maxTeam : CONFIG.maxSolo;
     d.n = Math.max(2, Math.min(max, d.n | 0));
