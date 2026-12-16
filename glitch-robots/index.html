@@ -30,6 +30,10 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .cy{background:var(--cy);color:#00262b}
 .ghost{background:var(--panel2);color:var(--text)}
 .homeBtns{display:flex;flex-wrap:wrap;gap:clamp(12px,1.6vw,28px);justify-content:center}
+#home .homeBtns{flex-wrap:nowrap;gap:clamp(6px,1.2vw,24px);width:100%}
+#home .homeBtns .big{font-size:clamp(18px,2.2vw,36px);padding:.6em clamp(.4em,1.2vw,1.1em);white-space:nowrap}
+.gd{background:var(--ye);color:#2a1d00}
+@media (max-width:760px){#home .homeBtns .big{flex:1 1 0;min-width:0;white-space:normal;word-break:keep-all;font-size:clamp(14px,4.3vw,22px);line-height:1.3;padding:.55em .3em}}
 #homeArt,.pix{image-rendering:pixelated;image-rendering:crisp-edges}
 #homeArt{width:min(92vw,960px);height:auto}
 #joinBox{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -184,6 +188,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div class="homeBtns">
     <button id="btnTv" class="big or">📺 TV에서 방 만들기</button>
     <button id="btnJoin" class="big cy">📱 방 번호로 들어가기</button>
+    <button class="big gd guideBtn" type="button">📖 게임 설명</button>
   </div>
   <button id="btnResume" class="big ghost hidden">↩ 방 다시 열기</button>
   <div id="joinBox" class="hidden">
@@ -194,7 +199,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)
   </footer>
 </section>
 
@@ -217,12 +222,6 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <button id="btnCreate" class="big or">방 만들기 ▶</button>
     <button id="btnBack" class="big ghost">← 처음으로</button>
   </div>
-  <div class="panel howto">
-    <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 푸는 동안은 쪼그려 앉아 렌치를 돌려서 눈에 띄니 빨리 풀어요! (정상 로봇도 가끔 같은 동작을 해요.) 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주! <b>마지막 30초</b>에는 게이지가 확 빨라져요.</div>
-    <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요. 점호는 점검반 모두 합쳐 20초에 한 번만 할 수 있어요.</div>
-    <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
-    <div>🏁 학생은 들어올 때 <b>출석번호</b>를 눌러요. 판마다 점수가 쌓이고, 점검반은 바로 앞 판에 맡은 학생을 빼고 무작위로 뽑아요. 결과 화면의 <b>[모두 끝내기]</b>를 누르면 <b>생존왕·점검왕 1등</b>이 나와요.</div>
-  </div>
   <p class="note" id="setupNet"></p>
 </section>
 
@@ -241,8 +240,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     </div>
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
-  <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
+  <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -267,7 +266,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -333,7 +332,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -351,6 +350,23 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #nsDlg td b{color:#c2410c;font-size:1.15em}
 #nsDlg p{margin:.35em 0;color:#5d6b82;font-size:.88em}
 #nsDlg .nsClose{display:block;margin:.8em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.3em;font:inherit;font-weight:700;cursor:pointer}
+#guideDlg{width:min(1280px,96vw);max-height:97vh;overflow:auto;border:3px solid var(--line);border-radius:20px;padding:clamp(10px,1.4vw,24px) clamp(12px,2vw,32px);background:var(--panel);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:clamp(17px,1.55vw,30px)}
+#guideDlg[open]{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,16px)}
+#guideDlg::backdrop{background:rgba(5,7,12,.78)}
+.gdHead{display:flex;align-items:center;gap:.6em}
+#gdStep{font-family:'Galmuri14',sans-serif;color:var(--muted);font-size:.85em;white-space:nowrap}
+#gdTitle{flex:1;margin:0;font-family:'Galmuri14',sans-serif;font-size:1.45em;color:var(--ye);word-break:keep-all}
+.gdX{background:var(--panel2);border:0;border-radius:12px;font-size:1.1em;padding:.15em .55em}
+#guideCv{width:100%;height:auto;aspect-ratio:640/300;border-radius:12px;background:#121624;display:block}
+#gdText{display:grid;gap:.25em;align-content:start;line-height:1.45;word-break:keep-all;font-size:clamp(15px,1.4vw,27px);min-height:7.4em}
+#gdText div{padding-left:1.2em;text-indent:-1.2em}
+#gdText div::before{content:'▸ ';color:var(--muted)}
+#gdText b{color:var(--ye)}#gdText b.c{color:var(--cy)}#gdText b.o{color:var(--or)}#gdText b.r{color:var(--rd)}#gdText b.g{color:var(--gr)}
+.gdNav{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.gdNav .big{font-size:clamp(16px,1.6vw,32px);padding:.4em clamp(.5em,1.5vw,1em);white-space:nowrap}
+#gdDots{display:flex;gap:clamp(3px,.6vw,10px);flex-wrap:wrap;justify-content:center}
+#gdDots button{width:clamp(10px,1.1vw,22px);height:clamp(10px,1.1vw,22px);border-radius:50%;border:0;background:var(--line);padding:0}
+#gdDots button.on{background:var(--ye)}
 #cpyDlg h3{margin:0 0 .4em;font-size:1.35em}
 #cpyDlg h4{margin:.8em 0 .1em;font-size:1em}
 #cpyDlg ul{margin:.2em 0 .5em;padding-left:1.4em}
@@ -371,6 +387,12 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 <p>• 감염 모드는 잡힌 로봇이 점검반이 되니까, 권장 수보다 1명 적게 해도 좋아요.</p>
 <p>• 점검반은 들어온 학생의 절반까지만 정해져요. 그보다 많이 고르면 자동으로 줄어요.</p>
 <button class="nsClose" type="button">닫기</button></dialog>
+<dialog id="guideDlg" aria-label="게임 설명">
+  <div class="gdHead"><span id="gdStep">1 / 9</span><h3 id="gdTitle"></h3><button class="gdX" type="button" aria-label="닫기">✕</button></div>
+  <canvas id="guideCv" class="pix" width="640" height="300"></canvas>
+  <div id="gdText"></div>
+  <div class="gdNav"><button id="gdPrev" class="big ghost" type="button">◀ 이전</button><div id="gdDots"></div><button id="gdNext" class="big or" type="button">다음 ▶</button></div>
+</dialog>
 <dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
 <p><b>「삐빅! 고장 로봇을 찾아라」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
 <p class="cpy-s">화면 디자인, 로봇·공장 픽셀 그림, 효과음, 문구, 게임 규칙과 진행 방식, 프로그램 코드는 제작자가 만들었습니다.</p>
@@ -1777,6 +1799,222 @@ function drawHome(t) {
   }
 }
 
+/* ===================== 게임 설명 (움직이는 그림 9장) ===================== */
+const GW = 640, GH = 300, FL = 84;
+const gcv = $('#guideCv'), gg = gcv.getContext('2d');
+const GD = { i: 0, t0: 0, last: 0, on: false, gauge: 30 };
+function gBg(g, dark = 0) {
+  g.fillStyle = '#1b2030'; g.fillRect(0, 0, GW, FL);
+  for (let x = 0; x < GW; x += 80) { g.fillStyle = '#232a3f'; g.fillRect(x + 6, 12, 68, FL - 24); g.fillStyle = '#2c3550'; g.fillRect(x + 6, 12, 68, 4); }
+  g.fillStyle = '#141827'; g.fillRect(0, FL, GW, GH - FL);
+  g.fillStyle = '#1c2133'; for (let x = 0; x < GW; x += 48) g.fillRect(x, FL, 2, GH - FL); for (let y = FL; y < GH; y += 48) g.fillRect(0, y, GW, 2);
+  g.fillStyle = '#2c3550'; g.fillRect(0, FL - 4, GW, 4);
+  if (dark) { g.fillStyle = `rgba(0,0,0,${dark})`; g.fillRect(0, 0, GW, GH); }
+}
+function gSpr(g, img, cx, fy, s = 4) { g.drawImage(img, Math.round(cx - img.width * s / 2), Math.round(fy - img.height * s), img.width * s, img.height * s); }
+function gBot(g, a, t, cx, fy, d = 0, ph = 0, s = 4) { const L = robotLook({ a, d, ph }, t); gSpr(g, L.img, cx + L.ox * s, fy + L.oy * s, s); }
+function gMan(g, t, cx, fy, d, walk, s = 4) { gSpr(g, workerSprite(d, walk ? 1 + (((t * 7) | 0) % 2) : 0), cx, fy, s); }
+function gFont(size) { return `bold ${size}px Galmuri11, 'Malgun Gothic', sans-serif`; }
+function gText(g, txt, x, y, col = '#fff', size = 20, align = 'center') { g.font = gFont(size); g.textAlign = align; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (!/^#[01]/.test(col)) { g.lineWidth = Math.max(4, size / 4); g.strokeStyle = '#05070c'; g.strokeText(txt, x, y); } g.fillStyle = col; g.fillText(txt, x, y); }
+function gTag(g, txt, cx, y, col, size = 17) {  // 말풍선 이름표 (아래쪽 뾰족)
+  g.font = gFont(size); const w = g.measureText(txt).width + 16, h = size + 10; cx = clamp(cx, w / 2 + 4, GW - w / 2 - 4);
+  g.fillStyle = '#05070c'; g.fillRect(cx - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4);
+  g.fillStyle = col; g.fillRect(cx - w / 2, y - h / 2, w, h); g.beginPath(); g.moveTo(cx - 7, y + h / 2); g.lineTo(cx + 7, y + h / 2); g.lineTo(cx, y + h / 2 + 8); g.fill();
+  g.fillStyle = '#0b0d14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cx, y + 1);
+}
+function gGauge(g, x, y, w, f, h = 14) { g.fillStyle = '#05070c'; g.fillRect(x - 3, y - 3, w + 6, h + 6); g.fillStyle = '#2a3046'; g.fillRect(x, y, w, h); g.fillStyle = f < .5 ? '#4ee08a' : f < .9 ? '#ffd84a' : '#ff4d5e'; g.fillRect(x, y, w * clamp(f, 0, 1), h); }
+function gCone(g, x, y, ang, len, half, a = .3) { const gr = g.createRadialGradient(x, y, 0, x, y, len); gr.addColorStop(0, `rgba(255,240,170,${a})`); gr.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.arc(x, y, len, ang - half, ang + half); g.closePath(); g.fill(); }
+function gFlame(g, cx, y, t) { for (let i = 0; i < 6; i++) { const k = Math.floor(t * 10) + i * 7, x = cx + ((h3(k, i, 1) * 26) | 0) - 13, yy = y - ((h3(k, i, 2) * 22) | 0); g.fillStyle = i % 2 ? '#ffd84a' : '#ff8a2a'; g.fillRect(x, yy, 4, 4); } }
+function gTap(g, x, y, p) { if (p < 0 || p > 1) return; g.strokeStyle = `rgba(255,255,255,${1 - p})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 8 + p * 30, 0, Math.PI * 2); g.stroke(); g.fillStyle = `rgba(255,255,255,${.8 * (1 - p)})`; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); }
+function gCrown(g, cx, y, s = 4) { const P = ['1.1.1', '11111', '11111']; g.fillStyle = '#ffd84a'; [[0, 0], [2, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2]].forEach(([a, b]) => g.fillRect(cx - 2.5 * s + a * s, y + b * s, s, s)); g.fillStyle = '#ff4d5e'; g.fillRect(cx - s / 2, y + s, s, s); }
+function gBox(g, x, y, w, h, fill = '#0f1320', line = '#343b52') { g.fillStyle = line; g.fillRect(x - 3, y - 3, w + 6, h + 6); g.fillStyle = fill; g.fillRect(x, y, w, h); }
+function gBattery(g, x, y, n) { gText(g, '배터리', x, y + 10, '#aab2ca', 16, 'left'); for (let i = 0; i < 5; i++) { g.fillStyle = '#05070c'; g.fillRect(x + 62 + i * 20, y, 16, 20); g.fillStyle = i < n ? '#4ee08a' : '#2a3046'; g.fillRect(x + 64 + i * 20, y + 2, 12, 16); } }
+function gPhone(g, x, y, w, h, on) { g.fillStyle = on ? '#ffd84a' : '#343b52'; g.fillRect(x - 4, y - 4, w + 8, h + 8); g.fillStyle = '#05070c'; g.fillRect(x, y, w, h); g.fillStyle = '#0f1320'; g.fillRect(x + 6, y + 14, w - 12, h - 28); }
+function gQR(g, x, y, c, s) { for (let a = 0; a < 9; a++) for (let b = 0; b < 9; b++) { const corner = (a < 3 && b < 3) || (a > 5 && b < 3) || (a < 3 && b > 5); const on = corner ? !(a % 6 === 1 && b % 6 === 1) && !((a === 1 || a === 7) && (b === 1 || b === 7)) : h3(a, b, c) > .5; g.fillStyle = on ? '#0b0d14' : '#f1f3fa'; g.fillRect(x + a * s, y + b * s, s, s); } }
+
+const GUIDE = [
+  { title: '🎮 어떤 게임일까요?', text: ['공장에 똑같이 생긴 로봇이 잔뜩! 대부분은 컴퓨터가 움직이는 <b>정상 로봇</b>이에요.', '그 사이에 학생이 조종하는 <b class="c">고장 로봇</b>이 숨어 있어요.', '<b class="o">점검반</b>(학생)은 손전등을 비추며 고장 로봇을 찾아내요.'],
+    draw(g, t) {
+      gBg(g);
+      const bots = [[210, 180], [300, 250], [400, 170], [510, 235], [590, 292], [230, 294], [440, 292]];
+      const glitch = 2, cone = Math.sin(t * .7) * .35;
+      gCone(g, 120, 208, cone, 340, .38, .22);
+      bots.map((b, i) => [b, i]).sort((p, q) => p[0][1] - q[0][1]).forEach(([[bx, fy], i]) => {
+        const s = t * .8 + i * 1.7, x = bx + Math.sin(s) * 28, d = Math.cos(s) > 0 ? 2 : 1;
+        let a = 'w'; if (i === glitch && t % 3.2 > 2.2) a = 'R' + ((t / 3.2 | 0) % 8);
+        gBot(g, a, t, x, fy, d, i * .13);
+      });
+      gMan(g, t, 100, 240, 2, false);
+      const gx = 400 + Math.sin(t * .8 + glitch * 1.7) * 28;
+      if (t % 6 > .6) gTag(g, '고장 로봇 = 학생', gx, 74, '#5ff0ff');
+      if (t % 6 > 1.8) gTag(g, '정상 로봇 = 컴퓨터', 510 + Math.sin(t * .8 + 5.1) * 28, 140, '#d7dcea');
+      if (t % 6 > 3) gTag(g, '점검반 = 학생', 100, 146, '#ff8a2a');
+    } },
+  { title: '📱 들어가는 방법', text: ['TV의 <b>QR</b>을 휴대폰 카메라로 찍어요. (또는 방 번호 4자리를 넣어요)', '내 <b>출석번호</b>를 눌러요. 이 번호가 곧 내 로봇 번호예요.', '시작하면 역할이 정해져요. 내 화면은 친구에게 <b class="r">비밀</b>! 처음 몇 초 동안 점검반은 눈을 감아요.'],
+    draw(g, t) {
+      g.fillStyle = '#121624'; g.fillRect(0, 0, GW, GH);
+      const st = Math.floor(t % 9 / 3);
+      gBox(g, 18, 46, 190, 140, '#0f1320', '#5d6680'); g.fillStyle = '#343b52'; g.fillRect(100, 192, 26, 18); g.fillRect(70, 208, 86, 6);
+      gQR(g, 30, 66, 3, 11); gText(g, '방 번호', 168, 82, '#aab2ca', 15); gText(g, '4821', 168, 112, '#ffd84a', 26); gText(g, 'TV', 113, 240, '#aab2ca', 20);
+      const px = [246, 378, 510], lb = ['① QR 찍기', '② 출석번호', '③ 내 역할'];
+      px.forEach((x, i) => { gPhone(g, x, 36, 112, 200, st === i); gText(g, lb[i], x + 56, 270, st === i ? '#ffd84a' : '#aab2ca', 19); });
+      g.fillStyle = '#5d6680'; [222, 362, 494].forEach(x => { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 14, 136); g.lineTo(x, 144); g.fill(); });
+      // ① 카메라로 QR
+      gQR(g, 270, 92, 3, 7); const sy = 92 + (t * 50 % 63); g.fillStyle = '#ff4d5e'; g.fillRect(262, sy, 80, 3);
+      g.strokeStyle = '#5ff0ff'; g.lineWidth = 3; g.strokeRect(264, 86, 76, 76);
+      // ② 숫자판
+      const tp = t % 9; const num = st > 1 || tp > 4.4 ? '07' : tp > 3.7 ? '0' : '--';
+      gText(g, num, 434, 72, '#5ff0ff', 30);
+      for (let k = 0; k < 12; k++) { const kx = 392 + (k % 3) * 29, ky = 100 + ((k / 3) | 0) * 29, hot = st === 1 && ((k === 10 && tp > 3.5 && tp < 3.9) || (k === 6 && tp > 4.2 && tp < 4.6) || (k === 11 && tp > 5.2 && tp < 5.6)); g.fillStyle = k === 11 ? '#5ff0ff' : hot ? '#ffd84a' : '#222839'; g.fillRect(kx, ky, 24, 24); g.font = gFont(13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = k === 11 || hot ? '#0b0d14' : '#f1f3fa'; g.fillText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'][k], kx + 12, ky + 13); }
+      // ③ 역할 (번갈아)
+      const hider = ((t / 1.5) | 0) % 2 === 0;
+      if (hider) gBot(g, 'i', t, 566, 160, 0, 0, 3); else gMan(g, t, 566, 160, 0, false, 3);
+      gText(g, hider ? '고장 로봇' : '점검반', 566, 182, hider ? '#5ff0ff' : '#ff8a2a', 17); gText(g, '쉿! 비밀', 566, 214, '#ff4d5e', 15);
+    } },
+  { title: '🤖 고장 로봇 — 고장 게이지', text: ['고장 게이지가 <b>저절로</b> 차올라요. 끝날 무렵엔 더 빨리, <b class="r">마지막 30초</b>엔 확 빨라져요.', '50%가 넘으면 머리 위로 불꽃이 튀고, 90%가 되면 휴대폰이 부르르 떨어요.', '100%가 되면 <b class="r">8초 동안 폭주</b>! 춤추며 번쩍여서 금방 들켜요.'],
+    draw(g, t) {
+      const tp = t % 11, f = Math.min(1, tp / 7), burst = tp >= 7;
+      gBg(g);
+      [90, 190, 450, 550].forEach((x, i) => gBot(g, 'i', t, x, 250 + (i % 2) * 30, 0, i * .2));
+      gBot(g, burst ? 'B3' : 'i', t, 320, 284, 0, 0, 6);
+      if (f > .5 && !burst) gFlame(g, 320, 168, t);
+      gGauge(g, 170, 42, 300, burst ? 1 : f, 20); gText(g, '고장 게이지 ' + Math.round((burst ? 1 : f) * 100) + '%', 320, 22, '#fff', 19);
+      if (f >= .9 && !burst && ((t * 4) | 0) % 2) { g.strokeStyle = '#ff4d5e'; g.lineWidth = 10; g.strokeRect(5, 5, GW - 10, GH - 10); }
+      if (burst) gTag(g, '폭주! 8초 동안 다 보여요', 320, 92, '#ff4d5e', 19);
+      else if (f >= .9) gTag(g, '90%! 휴대폰이 부르르', 320, 92, '#ffd84a');
+      else if (f > .5) gTag(g, '50% 넘으면 불꽃이 튀어요', 320, 92, '#ffd84a');
+      else gTag(g, '가만히 있어도 차올라요', 320, 92, '#d7dcea');
+    } },
+  { title: '🔦 손전등을 조심!', text: ['점검반 손전등이나 천장 등 불빛에 비치면 게이지가 <b class="r">2배</b>로 빨리 차요.', '정상 로봇처럼 자연스럽게 걷다가 멈추며 불빛을 피해요.'],
+    draw(g, t, dt) {
+      gBg(g);
+      const ang = Math.sin(t * .9) * .55, ox = 120, oy = 208, rx = 420, ry = 245;
+      g.fillStyle = 'rgba(255,230,140,.13)'; g.beginPath(); g.ellipse(580, 260, 60, 26, 0, 0, Math.PI * 2); g.fill();
+      gCone(g, ox, oy, ang, 420, .3, .32);
+      const ra = Math.atan2(ry - 40 - oy, rx - ox), seen = Math.abs(ra - ang) < .3;
+      GD.gauge += dt * (seen ? 16 : 5); if (GD.gauge > 95) GD.gauge = 25;
+      gBot(g, 'i', t, 290, 170, 0, .3); gBot(g, 'i', t, 545, 175, 1, .6); gBot(g, 'i', t, 590, 292, 0, .1);
+      gBot(g, 'i', t, rx, ry, 1, 0);
+      gMan(g, t, 100, 240, 2, false);
+      gGauge(g, rx - 45, ry - 100, 90, GD.gauge / 100, 12);
+      if (seen) { gText(g, '×2', rx + 74, ry - 94, '#ff4d5e', 30); gTag(g, '비쳤다! 2배로 빨리', rx, ry - 130, '#ff4d5e'); }
+      else gTag(g, '고장 로봇 (나)', rx, ry - 130, '#5ff0ff');
+      gText(g, '천장 등', 580, 226, '#ffd84a', 15);
+    } },
+  { title: '🔧 부품 상자 (퀴즈를 켰을 때)', text: ['고장 로봇 휴대폰에만 <b>부품 상자</b> 3개가 보여요. 가까이 가서 열면 문제가 나와요.', '맞히면 게이지 <b class="g">−30%</b>, 틀리면 +10%. 30초 넘게 못 맞히면 게이지가 빨리 차요.', '푸는 동안 쪼그려 앉아 렌치를 돌려요. 정상 로봇도 가끔 같은 동작을 하니 섞이면 안전!'],
+    draw(g, t) {
+      const tp = t % 10; gBg(g);
+      gBot(g, 'F', t, 110, 290, 0, .4);
+      gTag(g, '정상 로봇도 가끔 이 동작', 120, 188, '#d7dcea', 15);
+      const opened = tp > 6.5;
+      if (!opened) { const c = crateSprite(); gSpr(g, c, 400, 262, 5); if (tp < 2.5) gTag(g, '내 화면에만 보여요', 400, 186, '#ffd84a', 15); }
+      const walk = tp < 2.4, x = walk ? 170 + tp / 2.4 * 180 : 350;
+      gBot(g, walk ? 'w' : tp < 6.5 ? 'F' : 'i', t, x, 272, walk ? 2 : 0, 0);
+      const f = tp < 5 ? .7 : tp < 5.6 ? .7 - (tp - 5) / .6 * .3 : .4;
+      gGauge(g, x - 45, 168, 90, f, 12);
+      if (tp > 5 && tp < 7) gText(g, '−30%', x + 84, 174, '#4ee08a', 24);
+      if (tp > 2.8 && tp < 6.5) {
+        gBox(g, 398, 18, 228, 132, '#f1f3fa', '#0b0d14');
+        gText(g, '물의 화학식은?', 512, 40, '#18233a', 17);
+        ['H₂O', 'CO₂', 'O₂'].forEach((o, i) => { const ok = i === 0 && tp > 4.6; g.fillStyle = ok ? '#4ee08a' : '#dfe4ee'; g.fillRect(412, 60 + i * 28, 200, 24); gText(g, (i + 1) + '. ' + o + (ok ? '  정답!' : ''), 512, 72 + i * 28, '#18233a', 16); });
+        gTap(g, 440, 72, (tp - 4.3) / .6);
+      }
+      if (opened) gTag(g, '다음 상자를 찾으러!', 350, 130, '#4ee08a', 16);
+    } },
+  { title: '🤫 몰래 고치기', text: ['<b>[몰래 고치기]</b>를 꾹 누르고 있으면 게이지가 조금씩 내려가요.', '대신 누르는 동안 내 <b class="r">고장 증상</b>(문워크, 로봇 춤 같은 동작)이 나와요.', '점검반이 안 볼 때만 몰래! 들키면 바로 잡혀요.'],
+    draw(g, t) {
+      const tp = t % 9, look = tp > 4, press = (tp > .8 && tp < 4) || (tp > 4.8 && tp < 6.6);
+      gBg(g);
+      if (look) gCone(g, 130, 213, Math.sin(tp * 2) * .05 + .02, 420, .32, .3); else gCone(g, 90, 213, Math.PI, 160, .32, .3);
+      gBot(g, 'i', t, 260, 175, 0, .2); gBot(g, 'i', t, 575, 292, 1, .5);
+      gBot(g, press ? 'R1' : 'i', t, 420, 252, 1, 0);
+      gMan(g, t, 110, 245, look ? 2 : 1, false);
+      const f = tp < .8 ? .8 : tp < 4 ? .8 - (tp - .8) / 3.2 * .4 : tp < 4.8 ? .4 : tp < 6.6 ? .4 - (tp - 4.8) / 1.8 * .2 : .2;
+      gGauge(g, 375, 150, 90, f, 12);
+      gBox(g, 470, 18, 150, 54, press ? '#ffd84a' : '#222839', '#05070c'); gText(g, '몰래 고치기', 545, 45, press ? '#0b0d14' : '#f1f3fa', 18);
+      if (press) gTap(g, 545, 45, (tp * 2) % 1);
+      if (look && press) { gText(g, '!', 110, 150, '#ff4d5e', 44); gTag(g, '들켰다! 수상한 동작', 420, 118, '#ff4d5e'); }
+      else if (press) gTag(g, '안 볼 때 꾹 → 게이지 내려감', 400, 118, '#4ee08a', 16);
+      else if (look) gTag(g, '점검반이 돌아봤어요', 160, 130, '#ff8a2a', 16);
+    } },
+  { title: '🔦 점검반 — 눌러서 스캔', text: ['돌아다니다가 수상한 로봇을 <b>눌러서 스캔</b>해요. 가까이 있어야 찍혀요.', '고장 로봇이면 <b class="g">잡았다!</b> 정상 로봇이면 <b class="r">헛스캔</b> — 배터리가 한 칸 줄어요.', '감염 모드에서는 잡힌 고장 로봇이 점검반으로 바뀌어요.'],
+    draw(g, t) {
+      const tp = t % 9; gBg(g);
+      const A = [320, 200], B = [480, 266];
+      gCone(g, 130, 213, .18, 440, .36, .28);
+      gBot(g, 'i', t, A[0], A[1], 1, .3); gBot(g, 'i', t, 595, 200, 0, .7);
+      if (tp < 4.6) gBot(g, tp > 3.4 && tp < 4.6 ? 'R6' : 'w', t, B[0], B[1], 1, 0);
+      else if (tp < 6.4) { const p = (tp - 4.6) / 1.8; g.save(); g.globalAlpha = 1 - p; gBot(g, 'i', t, B[0] + p * 60, B[1] - p * 140, 0, 0); g.restore(); gFlame(g, B[0], B[1] - 80, t); }
+      gMan(g, t, 110, 245, 2, false);
+      gBattery(g, 18, 18, tp > 1.6 ? 4 : 5);
+      gTap(g, A[0], A[1] - 44, (tp - 1) / .6); gTap(g, B[0], B[1] - 44, (tp - 4) / .6);
+      if (tp > 1 && tp < 1.3 || tp > 4 && tp < 4.3) { const T = tp < 2 ? A : B; g.strokeStyle = '#5ff0ff'; g.lineWidth = 4; g.beginPath(); g.moveTo(130, 213); g.lineTo(T[0], T[1] - 44); g.stroke(); }
+      if (tp > 1.6 && tp < 3.6) gTag(g, '헛스캔! 배터리 −1', A[0], A[1] - 104, '#ff4d5e');
+      if (tp > 4.6 && tp < 7.5) gTag(g, '잡았다!', B[0], 150, '#4ee08a', 22);
+    } },
+  { title: '📢 점호', text: ['점검반이 <b>[점호]</b>를 누르면 불이 켜지고, 모든 로봇이 같은 자세를 해요.', '고장 로봇은 휴대폰에 뜬 자세 버튼(손 들기·앉기·점프)을 <b>재빨리</b>! 늦으면 들켜요.', '점호는 점검반 모두 합쳐 <b>20초에 한 번</b>만 할 수 있어요.'],
+    draw(g, t) {
+      const tp = t % 8, pose = ((t / 8) | 0) % 3, call = tp > 1.5 && tp < 5.5;
+      gBg(g, call ? 0 : .35);
+      if (call && tp < 1.9) { g.fillStyle = `rgba(255,255,230,${(1.9 - tp) * 1.5})`; g.fillRect(0, 0, GW, GH); }
+      const bots = [[200, 205], [295, 275], [385, 200], [475, 270], [570, 210]], glitch = 3;
+      bots.forEach(([x, y], i) => {
+        const late = i === glitch, inPose = call && tp > (late ? 3.1 : 2);
+        gBot(g, inPose ? 'P' + pose : 'w', t, x + (inPose ? 0 : Math.sin(t + i) * 10), y, inPose ? 0 : (Math.cos(t + i) > 0 ? 2 : 1), i * .2);
+      });
+      gMan(g, t, 85, 260, 2, false);
+      if (call) { gTag(g, '점호! ' + TH.poses[pose] + '!', 320, 40, '#ffd84a', 22); }
+      else gTag(g, '점검반: [점호] 누르기', 120, 160, '#ff8a2a', 16);
+      if (call && tp > 2 && tp < 3.1) gTag(g, '늦었다! 수상해', bots[glitch][0], 168, '#ff4d5e', 16);
+    } },
+  { title: '🏆 승리와 여러 판', text: ['시간이 끝날 때 고장 로봇이 <b>한 대라도</b> 남으면 고장 로봇 팀 승리! 모두 잡으면 점검반 승리.', '[▶ 다음 판]을 누르면 점수가 쌓여요. 점검반은 바로 앞 판에 맡은 학생을 빼고 뽑아요.', '[🏁 모두 끝내기]를 누르면 <b class="c">👑 생존왕</b>·<b class="o">👑 점검왕</b> 1등을 발표해요.'],
+    draw(g, t) {
+      const tp = t % 10;
+      if (tp < 6) {
+        gBg(g);
+        [[220, 205], [330, 280], [450, 200], [560, 275]].forEach(([x, y], i) => gBot(g, tp > 3 && i % 2 === 0 ? 'P0' : 'i', t, x, y, 0, i * .3));
+        gMan(g, t, 95, 250, 2, false);
+        const left = Math.max(0, 3 - Math.floor(tp)); gBox(g, 270, 16, 100, 40, '#0f1320'); gText(g, '0:0' + left, 320, 37, left ? '#fff' : '#ff4d5e', 24);
+        if (tp > 3) gTag(g, '고장 로봇 팀 승리!', 330, 104, '#5ff0ff', 24);
+      } else {
+        g.fillStyle = '#121624'; g.fillRect(0, 0, GW, GH);
+        gText(g, '모두 끝내기 → 최종 결과', 320, 34, '#ffd84a', 22);
+        const p = tp - 6;
+        [[170, '생존왕', '#5ff0ff', 0], [470, '점검왕', '#ff8a2a', 1]].forEach(([x, n, c, k]) => {
+          gBox(g, x - 130, 66, 260, 210, '#171b28', c);
+          gText(g, n, x, 92, c, 24);
+          if (k === 0) gBot(g, 'P0', t, x, 230, 0, 0, 3); else gMan(g, t, x, 230, 0, false, 3);
+          if (p > .8 + k * .8) { gCrown(g, x, 132, 6); gText(g, k ? '#21' : '#07', x, 256, '#ffd84a', 24); } else gText(g, '?', x, 256, '#5d6680', 24);
+        });
+      }
+    } },
+];
+function guideShow(i) {
+  GD.i = clamp(i, 0, GUIDE.length - 1); GD.t0 = performance.now(); GD.gauge = 30;
+  const P = GUIDE[GD.i];
+  $('#gdStep').textContent = `${GD.i + 1} / ${GUIDE.length}`; $('#gdTitle').textContent = P.title;
+  $('#gdText').innerHTML = P.text.map(x => `<div>${x}</div>`).join('');
+  $('#gdPrev').disabled = GD.i === 0; $('#gdNext').textContent = GD.i === GUIDE.length - 1 ? '닫기 ✓' : '다음 ▶';
+  [...$('#gdDots').children].forEach((b, k) => b.classList.toggle('on', k === GD.i));
+}
+function guideLoop(now) {
+  if (!GD.on) return;
+  const dt = Math.min(.1, (now - (GD.last || now)) / 1000); GD.last = now;
+  gg.imageSmoothingEnabled = false; gg.clearRect(0, 0, GW, GH);
+  try { GUIDE[GD.i].draw(gg, (now - GD.t0) / 1000, dt); } catch (e) { console.error(e); }
+  requestAnimationFrame(guideLoop);
+}
+function guideOpen() { const d = $('#guideDlg'); if (d.open) return; guideShow(0); d.showModal ? d.showModal() : d.setAttribute('open', ''); GD.on = true; GD.last = 0; requestAnimationFrame(guideLoop); }
+function guideClose() { const d = $('#guideDlg'); GD.on = false; d.close ? d.close() : d.removeAttribute('open'); }
+$('#gdDots').innerHTML = GUIDE.map((_, k) => `<button type="button" aria-label="${k + 1}번째"></button>`).join('');
+[...$('#gdDots').children].forEach((b, k) => b.addEventListener('click', () => guideShow(k)));
+document.querySelectorAll('.guideBtn').forEach(b => b.addEventListener('click', guideOpen));
+$('#gdPrev').addEventListener('click', () => guideShow(GD.i - 1));
+$('#gdNext').addEventListener('click', () => GD.i === GUIDE.length - 1 ? guideClose() : guideShow(GD.i + 1));
+$('#guideDlg .gdX').addEventListener('click', guideClose);
+$('#guideDlg').addEventListener('click', e => { if (e.target.id === 'guideDlg') guideClose(); });
+$('#guideDlg').addEventListener('close', () => { GD.on = false; });
+
 /* ===================== 조작 ===================== */
 const joy = { id: null, x0: 0, y0: 0 };
 cv.addEventListener('pointerdown', e => {
@@ -1801,6 +2039,7 @@ $('#callBtn').addEventListener('pointerdown', e => { e.preventDefault(); doCall(
 $('#boxBtn').addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); quizOpen(); });
 $('#quizX').addEventListener('pointerdown', e => { e.preventDefault(); quizClose(); });
 addEventListener('keydown', e => {
+  if ($('#guideDlg').open) { if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); $('#gdNext').click(); } else if (e.code === 'ArrowLeft') { e.preventDefault(); guideShow(GD.i - 1); } return; }
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') { if (e.target.id === 'clsIn') e.target.blur(); else (e.target.id === 'qzUrl' ? $('#qzLoad') : $('#codeGo')).click(); } return; }
   if (!S.isHost && S.screen === 'wait' && !$('#numPick').classList.contains('hidden')) { if (/^(Digit|Numpad)\d$/.test(e.code)) npKey(e.code.slice(-1)); else if (e.code === 'Backspace') npKey('del'); else if (e.code === 'Enter' || e.code === 'NumpadEnter') npKey('ok'); return; }
   S.input.keys.add(e.code);
@@ -1878,7 +2117,7 @@ $('#codeGo').onclick = () => { const v = $('#codeIn').value.replace(/\D/g, ''); 
 $('#btnResume').onclick = () => Host.open(sessionStorage.getItem('gr.host'));
 function netText() { return Net.mode === 'fb' ? '✅ 인터넷 연결 방식: 휴대폰 여러 대가 함께 접속할 수 있어요.' : '⚠ 시험 방식: 아직 Firebase 연결 정보가 없어서, 이 컴퓨터 안의 창끼리만 연결돼요.'; }
 
-window.GR = { S, Host, Net, get view() { return view; } }; // 점검용
+window.GR = { S, Host, Net, GD, guideShow, get view() { return view; } }; // 점검용
 /* ===================== 시작 ===================== */
 (async () => {
   bakeMap(); resize();
