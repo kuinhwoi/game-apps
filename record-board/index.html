@@ -554,7 +554,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.52 (2026.12.15)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.53 (2026.12.16)
 </footer>
 
 <div id="modal"></div>
@@ -1828,7 +1828,7 @@ function cdAdd(d) {
   if (d > 0) $('#side').classList.remove('end');
   updTimer();
 }
-function tmReset() { T.run = false; T.acc = 0; T.cdLeft = T.cdSet; $('#side').classList.remove('end'); updTimer(); remotePush(); }
+function tmReset() { T.run = false; T.acc = 0; T.cdLeft = T.cdSet = 0; $('#side').classList.remove('end'); updTimer(); remotePush(); }
 function tmStop() { cancelAnimationFrame(T.raf); if (T.run) { if (T.mode === 'sw') T.acc = swNow(); else T.cdLeft = cdNow(); } T.run = false; }
 function tmPut() {
   const a = act(); const w = $('#tmWho'); if (!w || a.kind !== 'time') return;
