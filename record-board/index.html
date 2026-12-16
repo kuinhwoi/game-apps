@@ -522,6 +522,7 @@ body.rmode #deco{display:none}
     <label>누구 <select id="inWho"></select></label>
     <label id="inValL">기록 <input id="inVal" inputmode="decimal" autocomplete="off"></label>
     <button class="btn pri" id="inSave">저장 ⏎</button>
+    <button class="btn danger" id="inFail">❌ 실패 (0초)</button>
     <span class="inTries" id="inTries"></span>
     <button class="btn okb" id="inOk">⭕ 성공 <span class="k">O</span></button>
     <button class="btn danger" id="inNg">❌ 실패 <span class="k">X</span></button>
@@ -1702,7 +1703,7 @@ function fillInbar() {
   sel.value = S.inWho;
   $('#inVal').placeholder = a.kind === 'time' ? '예: 12.5' : '예: 15';
   const pass = isPass(a), t = pass && r.tries ? r.tries[S.inWho] || '' : '', fin = pass && r.records[S.inWho] != null;
-  $('#inValL').hidden = $('#inSave').hidden = pass;
+  $('#inValL').hidden = $('#inSave').hidden = pass; $('#inFail').hidden = a.kind !== 'time';
   $('#inOk').hidden = $('#inNg').hidden = $('#inTries').hidden = !pass;
   if (pass) { $('#inTries').innerHTML = triesHTML(a, t) + ' ' + esc(triesText(a, t)); $('#inOk').disabled = $('#inNg').disabled = fin; }
   $('#inDel').hidden = r.records[S.inWho] == null && !t;
@@ -1732,6 +1733,11 @@ $('#inWho').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#
 $('#inVal').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveInput(); } };
 $('#inSave').onclick = saveInput;
 $('#inX').onclick = closeInput;
+$('#inFail').onclick = () => {
+  const a = act(), who = S.inWho; if (!who || a.kind !== 'time') return;
+  commitRecord(who, 0); const nx = nextEmpty(who); if (nx) S.inWho = nx;
+  renderBoard(); openInput(S.inWho);
+};
 $('#inOk').onclick = () => passTry(true);
 $('#inNg').onclick = () => passTry(false);
 $('#inDel').onclick = () => {
@@ -1825,7 +1831,7 @@ function drawTimer() {
     <div class="tmD" id="tmD"></div>
     <div class="tmB"><button class="btn pri" id="tmGo"></button><button class="btn" id="tmR">↺ 처음으로 <span class="k">R</span></button></div>
     ${sw ? (a.kind === 'time'
-      ? `<div class="tmPut">누구 기록? <select id="tmWho">${a.entrants.map(e => `<option value="${e.id}">${esc(e.label)}${curRound(a).records[e.id] != null ? ' ✔' : ''}</option>`).join('')}</select><button class="btn gold" id="tmIn">✔ 넣기 <span class="k">Enter</span></button></div>`
+      ? `<div class="tmPut">누구 기록? <select id="tmWho">${a.entrants.map(e => `<option value="${e.id}">${esc(e.label)}${curRound(a).records[e.id] != null ? ' ✔' : ''}</option>`).join('')}</select><button class="btn gold" id="tmIn">✔ 넣기 <span class="k">Enter</span></button><button class="btn danger" id="tmFail">❌ 실패 (0초)</button></div>`
       : `<div class="tmHelp">기록 종류가 「시간」인 활동에서는 멈춘 시간을 바로 기록으로 넣을 수 있어요.</div>`)
     : `<div class="tmB">${CONFIG.timerPresets.slice(0, -1).map(preBtn).join('')}</div>
        <div class="tmB">${CONFIG.timerPresets.slice(-1).map(preBtn).join('')}<button class="btn" data-add="-10">−10초</button><button class="btn" data-add="10">＋10초</button></div>`}
@@ -1889,6 +1895,7 @@ $('#timer').addEventListener('click', e => {
   if (e.target.closest('#tmGo')) { tmToggle(); return; }
   if (e.target.closest('#tmR')) { tmReset(); return; }
   if (e.target.closest('#tmIn')) { tmPut(); return; }
+  if (e.target.closest('#tmFail')) { const w = $('#tmWho'); if (!w) return; const who = w.value; commitRecord(who, 0); S.inWho = nextEmpty(who) || who; drawTimer(); updTimer(); return; }
   const p = e.target.closest('[data-pre]'); if (p) { cdAdd(+p.dataset.pre); return; }
   const ad = e.target.closest('[data-add]'); if (ad) cdAdd(+ad.dataset.add);
 });
