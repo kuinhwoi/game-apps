@@ -554,7 +554,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.53 (2026.12.16)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.54 (2026.12.16)
 </footer>
 
 <div id="modal"></div>
@@ -1571,9 +1571,17 @@ function renderSidePod(v) {
 }
 
 /* 기록 넣기 */
+const keepBest = a => !!a && a.scoring === 'best' && !isPass(a);
 function commitRecord(eid, val) {
   const a = act(), r = curRound(a); if (!a || !r) return;
   const e = a.entrants.find(x => x.id === eid); if (!e) return;
+  // 「가장 좋은 기록」 활동: 같은 라운드에 다시 넣어도 더 좋은 기록만 남겨요 (작을수록 1등이면 작은 기록, 클수록 1등이면 큰 기록)
+  const old = r.records[eid];
+  if (keepBest(a) && old != null && !(a.dir === 'low' ? val < old : val > old)) {
+    const rr = rowRect(eid); if (rr) floatText(rr, '기존 기록 유지', 'dim');
+    toast(val === old ? `${e.label}: 기존 기록과 같아요 (${fmtVal(old, a)})` : `${e.label}: 기존 기록(${fmtVal(old, a)})이 이번 기록(${fmtVal(val, a)})보다 좋아서 그대로 둬요`);
+    return false;
+  }
   pushUndo();
   const prevBest = hallBest(a, { act: a.id, round: r.id, eid });
   const before = {}; curView().list.forEach(x => { before[x.id] = x.rank; });
@@ -1993,7 +2001,7 @@ function remoteSnap() {
   const r = curRound(a), rk = {};
   roundView(a, r).list.forEach(x => { rk[x.id] = x.rank || 0; });
   return Object.assign(base, {
-    name: a.name, kind: a.kind, unit: a.unit || '', mode: a.mode, tot: S.tab === 'total' ? 1 : 0,
+    name: a.name, kind: a.kind, unit: a.unit || '', mode: a.mode, tot: S.tab === 'total' ? 1 : 0, kb: keepBest(a) ? a.dir : '',
     rid: r.id, ri: a.rounds.indexOf(r), nr: a.rounds.length, bonus: r.bonus ? 1 : 0, bok: bonusOK(a) ? 1 : 0,
     es: a.entrants.map(e => { const v = r.records[e.id], o = { id: e.id, l: e.label, c: e.color, k: rk[e.id] || 0 }; if (v != null) { o.v = v; o.f = fmtVal(v, a); } if (isPass(a) && r.tries && r.tries[e.id]) o.t = r.tries[e.id]; return o; }),
     nt: isPass(a) ? triesOf(a) : 0,
@@ -2203,6 +2211,7 @@ function psendRec() {
   const tv = P.tv, e = (tv.es || []).find(x => x.id === P.sel); if (!e) return;
   const val = parseVal(P.buf.replace('−', '-'), { kind: tv.kind });
   if (!isFinite(val)) { const d = $('#pinD'); if (d) { d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); } pmsg('숫자를 넣어 주세요'); return; }
+  if (tv.kb && e.v != null && !(tv.kb === 'low' ? val < e.v : val > e.v)) { pmsg(`${e.l}: 기존 기록(${e.f})이 더 좋아서 그대로 둬요`); P.buf = ''; phoneRender(); return; }
   psend({ k: 'rec', rid: tv.rid, eid: e.id, v: val });
   P.pend[e.id] = val;
   pmsg(`✔ ${e.l} ${tv.kind === 'time' ? fmtTime(val) : trimNum(val) + (tv.unit || '')} 보냈어요`);
@@ -2243,8 +2252,8 @@ $('#remote').addEventListener('click', e => {
   if (c === 'del') { if (confirm(`${(tv.es.find(x => x.id === P.sel) || {}).l} ${tv.kind === 'pass' ? '도전 기록' : '기록'}을 지울까요?`)) { psend({ k: 'rec', rid: tv.rid, eid: P.sel, del: 1 }); pmsg('기록을 지웠어요'); } return; }
   if (c === 'swput') {
     const w = $('#rmWho'), eid = w && w.value, e = (tv.es || []).find(x => x.id === eid); if (!e) return;
-    if (e.v != null && !confirm(`${e.l}은(는) 이미 기록(${e.f})이 있어요. 새 시간으로 바꿀까요?`)) return;
-    psend({ k: 'tmput', rid: tv.rid, eid }); P.pend[eid] = 0; pmsg(`⏱ ${e.l} 기록을 넣었어요`);
+    if (e.v != null && !tv.kb && !confirm(`${e.l}은(는) 이미 기록(${e.f})이 있어요. 새 시간으로 바꿀까요?`)) return;
+    psend({ k: 'tmput', rid: tv.rid, eid }); P.pend[eid] = 0; pmsg(e.v != null && tv.kb ? `⏱ ${e.l} 보냈어요 · 더 좋은 기록만 남아요` : `⏱ ${e.l} 기록을 넣었어요`);
     P.swWho = pnextEmpty(eid) || eid; phoneRender(); return;
   }
   if (c === 'tmput') { psend({ k: 'tmput', rid: tv.rid, eid: P.sel }); P.pend[P.sel] = 0; pmsg('⏱ 스톱워치 시간을 넣었어요'); pselect(pnextEmpty(P.sel)); return; }
