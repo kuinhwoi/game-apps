@@ -146,6 +146,32 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .chips span{background:var(--panel2);border-radius:8px;padding:2px 10px}
 .qres{grid-column:1/-1}.qres .qr{display:flex;gap:14px;align-items:baseline;margin:.25em 0;word-break:keep-all}.qres .qp{min-width:3.2em;font-weight:700;text-align:right}.qres .qn{color:var(--muted);font-size:.85em}
 #resBtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#clsIn{font-size:inherit;width:9em;padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
+#numPick,#waitMain{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,20px)}
+#npShow{font-family:'Galmuri14',sans-serif;font-size:clamp(60px,12vw,130px);color:var(--cy);line-height:1;min-width:2.4em;text-align:center;border-bottom:5px solid var(--line)}
+#npPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(86vw,420px)}
+#npPad button{font-size:clamp(28px,6vw,44px);padding:.3em 0;border-radius:14px;border:0;background:var(--panel2);font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+#npPad button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+#npPad button.ok{background:var(--cy);color:#00262b}
+#npMsg{color:var(--rd);min-height:1.5em}
+#btnNumChg{font-size:clamp(18px,1.4vw,26px);background:none;border:2px solid var(--line);border-radius:10px;color:var(--muted);padding:.2em .8em}
+#final{justify-content:safe center}
+#finTitle{font-family:'Galmuri14',sans-serif;font-size:clamp(40px,5vw,100px);text-align:center;margin:0;color:var(--ye);word-break:keep-all}
+#finSub{font-size:clamp(22px,2.2vw,42px);text-align:center;color:var(--muted);word-break:keep-all}
+.finGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:clamp(14px,2vw,36px);width:min(100%,1500px)}
+.fin{text-align:center;width:auto}
+.fin h3{font-family:'Galmuri14',sans-serif;font-size:clamp(30px,3vw,60px);margin:0 0 .15em}
+.fin.sv h3{color:var(--cy)}.fin.sk h3{color:var(--or)}
+.fin1{font-family:'Galmuri14',sans-serif;font-size:clamp(64px,8vw,170px);line-height:1.05;color:var(--ye);text-shadow:0 0 30px rgba(255,216,74,.45);word-break:keep-all}
+.fin1.wait{color:var(--line);text-shadow:none}
+.fin1.many{font-size:clamp(44px,5vw,100px)}
+.fin1.pop{animation:pop .7s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.finWhy{font-size:clamp(22px,1.9vw,38px);min-height:1.5em;word-break:keep-all}
+.finRest{margin-top:.6em;display:flex;flex-direction:column;gap:4px;font-size:clamp(20px,1.5vw,30px);color:var(--muted);word-break:keep-all}
+.finRest b{color:var(--text)}
+.finMe{font-size:clamp(22px,4.5vw,40px);line-height:1.7;text-align:center;word-break:keep-all}
+.finMe b{color:var(--ye)}
 </style>
 </head>
 <body>
@@ -168,7 +194,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.1 (2026.12.14)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)
   </footer>
 </section>
 
@@ -176,6 +202,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 <section id="setup" class="screen hidden">
   <h2>📺 방 설정</h2>
   <div class="panel">
+    <div class="row"><span class="lbl">반 이름</span><input id="clsIn" maxlength="10" placeholder="예: 2-3" autocomplete="off"><span class="note">(비워도 돼요)</span></div>
     <div class="row"><span class="lbl">모드</span><span class="seg" id="segMode"><button data-v="basic">기본</button><button data-v="infect">감염</button></span></div>
     <div class="row note" id="modeHelp" style="text-align:left"></div>
     <div class="row"><span class="lbl">점검반 수</span><span class="seg"><button id="nsDn">－</button></span><span class="num" id="nsVal">4</span><span class="seg"><button id="nsUp">＋</button></span><button id="nsHelp" class="nsHelp" type="button">❓ 몇 명이 좋을까요?</button><span class="note">(학생이 적으면 자동으로 줄어요)</span></div>
@@ -194,13 +221,14 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div>🤖 <b>고장 로봇</b>: 고장 게이지가 저절로 차올라요. <b>손전등에 비치면 2배로 빨리</b> 차요! 내 화면에만 보이는 <b>🔧 부품 상자</b>를 찾아 문제를 맞히면 게이지가 내려가요. 푸는 동안은 쪼그려 앉아 렌치를 돌려서 눈에 띄니 빨리 풀어요! (정상 로봇도 가끔 같은 동작을 해요.) 30초 넘게 못 맞히면 게이지가 빨리 차요. 점검반이 안 볼 때 <b>[몰래 고치기]</b>를 꾹 눌러도 조금씩 내려가요. 100%가 되면 8초 동안 폭주! <b>마지막 30초</b>에는 게이지가 확 빨라져요.</div>
     <div>🔦 <b>점검반</b>: 손전등으로 비추며 수상한 로봇을 눌러 스캔해요. 정상 로봇을 잘못 찍으면 배터리가 줄어요. <b>[점호]</b>를 누르면 불이 켜지고 모든 로봇이 같은 자세를 해요. 점호는 점검반 모두 합쳐 20초에 한 번만 할 수 있어요.</div>
     <div>⏱ 시간이 끝날 때 고장 로봇이 한 대라도 남으면 고장 로봇 팀 승리!</div>
+    <div>🏁 학생은 들어올 때 <b>출석번호</b>를 눌러요. 판마다 점수가 쌓이고, 점검반은 바로 앞 판에 맡은 학생을 빼고 무작위로 뽑아요. 결과 화면의 <b>[모두 끝내기]</b>를 누르면 <b>생존왕·점검왕 1등</b>이 나와요.</div>
   </div>
   <p class="note" id="setupNet"></p>
 </section>
 
 <!-- ========== TV: 대기실 ========== -->
 <section id="lobby" class="screen hidden">
-  <h2>휴대폰으로 QR을 찍고 들어오세요</h2>
+  <h2 id="lobbyTitle">휴대폰으로 QR을 찍고 들어오세요</h2>
   <div class="lobbyGrid">
     <div class="qrBox"><div id="qr"></div><div id="joinUrl"></div></div>
     <div class="lobbyInfo">
@@ -214,13 +242,21 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.1 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
 <section id="wait" class="screen hidden">
-  <p class="sub">입장 완료! 내 로봇 번호</p>
+  <div id="numPick" class="hidden">
+    <p class="sub">입장 완료! 내 <b style="color:var(--ye)">출석번호</b>를 눌러 주세요</p>
+    <div id="npShow">--</div>
+    <div id="npPad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k="del">⌫</button><button>0</button><button data-k="ok" class="ok">확인</button></div>
+    <p class="note" id="npMsg"></p>
+  </div>
+  <div id="waitMain">
+  <p class="sub">입장 완료! 내 로봇 번호 = 출석번호</p>
   <div id="myNum">#--</div>
+  <button id="btnNumChg" type="button">번호 바꾸기</button>
   <canvas id="waitArt" class="pix" width="16" height="22"></canvas>
   <p class="sub">선생님이 시작하면 역할이 정해져요.<br>내 화면은 친구에게 보이지 않게 가려 주세요!</p>
   <div class="panel howto">
@@ -228,14 +264,15 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div>📢 <b>점호</b>가 울리면: 화면에 뜬 자세 버튼을 재빨리 누르세요.</div>
     <div>🔦 <b>점검반</b>이 되면: 이상하게 움직이는 로봇을 눌러 스캔하세요.</div>
   </div>
+  </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.1 (2026.12.14)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
 <section id="reveal" class="screen hidden" style="justify-content:center">
-  <p class="sub">이번 판 나의 역할</p>
+  <p class="sub" id="revealHead">이번 판 나의 역할</p>
   <canvas id="revealArt" class="pix" width="16" height="22"></canvas>
   <div id="revealRole"></div>
   <div id="revealSym"></div>
@@ -270,7 +307,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="banner" class="hidden"></div>
   <div id="toast" class="hidden"></div>
   <div id="msg" class="hidden"></div>
-  <div id="tvCtl" class="tap hidden"><button id="btnPause">⏸ 멈춤 (P)</button><button id="btnEnd">⏹ 끝내기</button></div>
+  <div id="tvCtl" class="tap hidden"><button id="btnPause">⏸ 멈춤 (P)</button><button id="btnEnd">⏹ 이번 판 끝내기</button></div>
   <div id="zoomTag" class="hidden"></div>
   <div id="edge"></div>
 </div>
@@ -282,10 +319,21 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="resSub"></div>
   <div id="resBody"></div>
   <div id="resBtns">
-    <button id="btnAgain" class="big or">같은 방에서 다시 하기 ▶</button>
+    <button id="btnAgain" class="big or">▶ 다음 판</button>
+    <button id="btnFinish" class="big cy">🏁 모두 끝내기</button>
     <button id="btnToSetup" class="big ghost">⚙ 설정 바꾸기</button>
   </div>
   <p class="note" id="resNote"></p>
+</section>
+
+<!-- ========== 최종 결과 (모두 끝내기) ========== -->
+<section id="final" class="screen hidden">
+  <h2 id="finTitle">🏁 최종 결과</h2>
+  <div id="finSub"></div>
+  <div id="finBody"></div>
+  <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
+  <p class="note" id="finNote"></p>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.2 (2026.12.16)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -359,6 +407,10 @@ const CONFIG = {
   hideSec: 6,            // 시작 직후 점검반이 눈 감는 시간(초)
   callDur: 3,            // 점호 자세를 유지하는 시간(초)
   callWindow: 1.5,       // 점호 버튼을 누를 수 있는 시간(초)
+  maxNum: 50,            // 학생이 고를 수 있는 출석번호 (1 ~ 이 값)
+  // 여러 판 점수 (모두 끝내기를 누르면 생존왕·점검왕 1등 발표)
+  //  생존왕 = 고장 로봇을 맡은 판의 한 판 평균 점수 / 점검왕 = 모든 판 합계(찾은 수 − 헛스캔×miss)
+  score: { survive: 10, caughtMax: 8, quiz: 1, miss: 0.5 },  // 끝까지 생존 10점 · 잡히면 버틴 시간만큼 최대 8점 · 퀴즈 정답 1개 1점
   callCooldown: 20,      // 점호 한 번 뒤 다음 점호까지(초) — 점검반 전체가 함께 씀
   callGap: 5,            // (예전 규칙) 이제는 callCooldown을 점검반 전체가 함께 씀
   speed: 1.7,            // 로봇 걷는 속도(칸/초)
@@ -746,14 +798,16 @@ function setSound(on) { Snd.on = on; if (on) Snd.init(); else Snd.discoStop(); c
 /* ===================== 상태 ===================== */
 const S = {
   isHost: false, code: null, pid: null, base: '',
-  room: { meta: null, p: {}, roles: {}, out: {}, bat: {}, calls: [], fx: {}, num: {}, req: {}, qa: {}, qz: [] },
+  room: { meta: null, p: {}, roles: {}, out: {}, bat: {}, calls: [], fx: {}, num: {}, req: {}, qa: {}, qz: [], want: {}, tot: {}, ser: {} },
   npcs: [], seedBuilt: null, me: null, remote: {}, parts: [], seenOut: new Set(), seenFx: new Set(), seenCall: new Set(), annCall: new Set(), bursting: new Map(),
   input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], zoom: null, shakeUntil: 0, flashUntil: 0, mySeen: false, toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
 };
-const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '', cls: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
 const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}`;
+const clsName = c => { c = String(c || '').trim().replace(/반$/, ''); return c ? c + '반' : ''; };
+const roundTag = (m, next) => { const r = ((m && m.round) || 0) + (next ? 1 : 0), c = clsName(m && m.cls != null ? m.cls : settings.cls); return [c, r ? r + '판째' : ''].filter(Boolean).join(' · '); };
 const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
 function edgeFlash(kind) { if (S.isHost || canVib) return; const el = $('#edge'); el.className = ''; void el.offsetWidth; el.className = kind; clearTimeout(edgeFlash.tm); edgeFlash.tm = setTimeout(() => { if (el.className === kind) el.className = ''; }, 1000); }
 const buzz = p => { try { if (!S.isHost && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
@@ -771,7 +825,7 @@ function counts() {
 /* ===================== 화면 전환 ===================== */
 function show(id) {
   S.screen = id; $('#edge').className = '';
-  for (const s of ['home', 'setup', 'lobby', 'wait', 'reveal', 'result']) $('#' + s).classList.toggle('hidden', s !== id && !(id === 'result' && false));
+  for (const s of ['home', 'setup', 'lobby', 'wait', 'reveal', 'result', 'final']) $('#' + s).classList.toggle('hidden', s !== id && !(id === 'result' && false));
   const game = id === 'game' || id === 'result';
   $('#cv').classList.toggle('hidden', !game); $('#hud').classList.toggle('hidden', id !== 'game');
   if (id === 'result') $('#result').classList.remove('hidden');
@@ -784,10 +838,12 @@ function feed(txt) { if (!S.isHost) return; const el = document.createElement('d
 function normCalls(v) { const a = (Array.isArray(v) ? v : Object.values(v || {})).filter(Boolean); a.sort((x, y) => x.t - y.t); return a; }
 function subscribeRoom(code) {
   S.code = code; S.base = 'rooms/' + code + '/';
-  for (const k of ['meta', 'p', 'roles', 'out', 'bat', 'calls', 'fx', 'num']) {
-    Net.on(S.base + k, v => { S.room[k] = k === 'calls' ? normCalls(v) : k === 'meta' ? v : (v || {}); onRoom(k); });
+  for (const k of ['meta', 'p', 'roles', 'out', 'bat', 'calls', 'fx', 'num', 'tot']) {
+    Net.on(S.base + k, v => { S.room[k] = k === 'calls' ? normCalls(v) : k === 'meta' ? v : (v || {}); onRoom(k); if (k === 'tot' && S.screen === 'final') { clearTimeout(S.finTm); S.finTm = setTimeout(() => showFinal(false), 300); } });
   }
   if (S.isHost) Net.on(S.base + 'req', v => { S.room.req = v || {}; });
+  if (S.isHost) Net.on(S.base + 'want', v => { S.room.want = v || {}; Host.takeNums(); });
+  if (S.isHost) Net.on(S.base + 'ser', v => { S.room.ser = v || {}; });
   if (S.isHost) Net.on(S.base + 'qa', v => { S.room.qa = v || {}; });
   if (S.isHost) Net.on(S.base + 'aw', v => { S.room.aw = v || {}; if (S.screen === 'result') { clearTimeout(S.awTm); S.awTm = setTimeout(showResult, 300); } });  // 늦게 온 기록도 상에 반영
   Net.on(S.base + 'qz', v => { S.room.qz = Object.values(v || {}).map(q => Object.values(q)); });
@@ -810,7 +866,8 @@ function onRoom(k) {
   }
   if (k === 'num' && S.isHost) updateLobby(Object.keys(S.room.p).length);
   if (k === 'meta' && m && !S.isHost) $('#waitNote').textContent = '';
-  if (k === 'num' && !S.isHost && S.pid) { const n = S.room.num[S.pid]; $('#myNum').textContent = n ? '#' + pad2(n) : '#--'; }
+  if ((k === 'num' || k === 'p') && !S.isHost && S.pid) waitUI();
+  if (k === 'p' && S.isHost) Host.takeNums();
 }
 function newRound(m) {
   quizClose();
@@ -820,6 +877,7 @@ function newRound(m) {
   if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random(), seenT: 0, thr: 0, thrX: 0, dist: 0 };
   if (S.isHost) Host.onRound(m);
   $('#feed').innerHTML = '';
+  $('#hCode').textContent = '방 ' + S.code + (roundTag(m) ? ' · ' + roundTag(m) : '');
 }
 function remoteAt(pid, rt) {
   const R = S.remote[pid]; if (!R || !R.buf.length) return null; const b = R.buf;
@@ -854,17 +912,21 @@ const Host = {
     show('lobby'); updateLobby(0);
   },
   start() {
-    const P = S.room.p || {}; const all = Object.keys(P); if (all.length < 2) return;
-    const real = all.filter(p => !p.startsWith('b')).sort(() => Math.random() - 0.5), bots = all.filter(p => p.startsWith('b')).sort(() => Math.random() - 0.5);
-    const order = this.bots.length ? [...real, ...bots] : all.sort(() => Math.random() - 0.5);
+    const P = S.room.p || {}, N = S.room.num || {}; const all = Object.keys(P).filter(p => N[p]); if (all.length < 2) return;  // 출석번호를 고른 학생만
+    // 점검반은 무작위로 뽑되, 바로 앞 판에 점검반이었던 번호는 뒤로 미룸 (사람이 모자랄 때만 다시 뽑힘)
+    const prev = new Set((S.room.ser || {}).ps || []), mix = a => a.sort(() => Math.random() - 0.5);
+    const grp = (bot, was) => mix(all.filter(p => (p[0] === 'b') === bot && prev.has(N[p]) === was));
+    const order = this.bots.length ? [...grp(false, false), ...grp(true, false), ...grp(false, true), ...grp(true, true)] : [...mix(all.filter(p => !prev.has(N[p]))), ...mix(all.filter(p => prev.has(N[p])))];
     const ns = clamp(settings.seekers, 1, Math.max(1, Math.floor(all.length / 2)));
     const roles = {}, bat = {}; let nh = 0;
     order.forEach((pid, i) => { if (i < ns) { roles[pid] = 's'; bat[pid] = CONFIG.battery; } else { roles[pid] = 'h' + ((Math.random() * TH.symptoms.length) | 0); nh++; } });
     this.processed = new Set(); this.lastCallEnd = -99; this.lastCallStart = -99;
     const m = S.room.meta || {};
     const qzOn = settings.quiz === 'on' && this.quizList.length > 0;
-    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null, qa: null, aw: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null });
-    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
+    const ps = order.slice(0, ns).map(p => N[p]);
+    Net.update('rooms/' + S.code, { roles, bat, out: null, calls: null, fx: null, req: null, qa: null, aw: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null, 'ser/ps': ps });
+    S.room.ser = Object.assign({}, S.room.ser, { ps });
+    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, cls: clsName(settings.cls), seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
     Snd.init();
   },
   onRound(m) {
@@ -873,8 +935,8 @@ const Host = {
   tick(t, dt) {
     const m = S.room.meta; if (!m) return;
     const num = S.room.num || {}, P = S.room.p || {};
-    const need = Object.keys(P).filter(pid => !num[pid]);
-    if (need.length) { let mx = 0; for (const k in num) mx = Math.max(mx, num[k]); const upd = {}; for (const pid of need) upd[pid] = ++mx; Net.update(S.base + 'num', upd); S.room.num = Object.assign({}, num, upd); }
+    const need = Object.keys(P).filter(pid => !num[pid] && pid[0] === 'b');  // 시험용 가상 학생만 자동 번호(41번부터). 학생은 출석번호를 직접 고름
+    if (need.length) { let mx = 40; for (const k in num) mx = Math.max(mx, num[k]); const upd = {}; for (const pid of need.sort()) upd[pid] = ++mx; Net.update(S.base + 'num', upd); S.room.num = Object.assign({}, num, upd); }
     if (m.st !== 'play' || m.pz) return;
     for (const [k, r] of Object.entries(S.room.req || {})) { if (this.processed.has(k)) continue; this.processed.add(k); this.handle(r, t); Net.remove(S.base + 'req/' + k); }
     this.tickBots(t, dt);
@@ -955,14 +1017,58 @@ const Host = {
   },
   pause() { const m = S.room.meta; if (!m || m.st !== 'play') return; if (m.pz) Net.update(S.base + 'meta', { pz: 0, pacc: (m.pacc || 0) + (Net.now() - m.pz) }); else Net.update(S.base + 'meta', { pz: Net.now() }); },
   end() { const m = S.room.meta; if (!m || m.st !== 'play') return; const c = counts(); Net.update(S.base + 'meta', { st: 'end', win: c.alive > 0 ? 'h' : 's', te: Math.max(0, gameT()), pz: 0 }); },
-  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null, aw: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0 }); show('lobby'); },
+  again() { Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null, aw: null }); Net.set(S.base + 'meta', { st: 'lobby', round: (S.room.meta || {}).round || 0, cls: clsName(settings.cls) }); show('lobby'); },
+  next() { const m = S.room.meta; if (!m || m.st !== 'end' || performance.now() - (this.lastNext || 0) < 1500) return; this.lastNext = performance.now(); this.tally(); const n = Object.keys(S.room.p || {}).filter(p => (S.room.num || {})[p]).length; if (n < 2) { this.again(); return; } this.start(); },  // ▶ 다음 판: 대기실을 거치지 않고 바로 시작
+  finish() { const m = S.room.meta; if (!m || m.st !== 'end') return; this.tally(); Net.update(S.base + 'meta', { st: 'final' }); },
+  newSeries() {  // 처음부터 새로 하기: 쌓인 점수와 판 수를 지움 (학생 번호는 그대로)
+    Net.update('rooms/' + S.code, { roles: null, out: null, calls: null, fx: null, req: null, bat: null, qa: null, aw: null, tot: null, ser: null });
+    S.room.tot = {}; S.room.ser = {};
+    Net.set(S.base + 'meta', { st: 'lobby', round: 0, cls: clsName(settings.cls) }); show('lobby');
+  },
+  takeNums() {  // 학생이 고른 출석번호를 로봇 번호로 정함. 다른 학생이 쓰고 있는 번호는 주지 않음
+    if (!S.isHost || !S.code) return;
+    const W = S.room.want || {}, N = Object.assign({}, S.room.num || {}), P = S.room.p || {}, upd = {};
+    for (const pid in W) {
+      const n = +W[pid]; if (!P[pid] || !(n >= 1 && n <= CONFIG.maxNum) || N[pid] === n) continue;
+      const holder = Object.keys(N).find(q => q !== pid && N[q] === n);
+      if (holder && P[holder]) continue;
+      if (holder) { upd[holder] = null; delete N[holder]; }  // 나갔다가 새로 들어온 학생: 같은 번호를 이어받아 점수도 이어짐
+      upd[pid] = n; N[pid] = n;
+    }
+    if (Object.keys(upd).length) { Net.update(S.base + 'num', upd); S.room.num = N; updateLobby(Object.keys(P).length); }
+  },
+  tally() {  // 한 판이 끝나면 번호별로 점수를 쌓음 (같은 판은 한 번만)
+    const m = S.room.meta; if (!m || !m.round || (S.room.ser || {}).done === m.round) return;
+    const R = S.room.roles || {}, O = S.room.out || {}, N = S.room.num || {}, P = S.room.p || {}, ps = new Set((S.room.ser || {}).ps || []);
+    const te = m.te != null ? m.te : m.hide + m.dur, tot = JSON.parse(JSON.stringify(S.room.tot || {}));
+    const T = n => tot[n] || (tot[n] = { hr: 0, hv: 0, hs: 0, sr: 0, sc: 0, sm: 0 });
+    const qOk = {}, got = {}, miss = {};
+    for (const a of Object.values(S.room.qa || {})) if (a.by && a.ok) qOk[a.by] = (qOk[a.by] || 0) + 1;
+    for (const p in O) if (O[p].by) got[O[p].by] = (got[O[p].by] || 0) + 1;
+    for (const f of Object.values(S.room.fx || {})) if (f.k === 'n' && f.by) miss[f.by] = (miss[f.by] || 0) + 1;
+    for (const pid in R) {
+      const n = N[pid]; if (!n) continue;
+      if (ps.has(n) && R[pid] === 's' && !O[pid]) { const t = T(n); t.sr++; }
+      else {  // 고장 로봇으로 시작한 학생
+        const o = O[pid]; if (!o && !P[pid]) continue;  // 중간에 나간 판은 세지 않음
+        const t = T(n); t.hr++;
+        const sc = o ? CONFIG.score.caughtMax * clamp((o.t - m.hide) / Math.max(1, te - m.hide), 0, 1) : CONFIG.score.survive;
+        if (!o) t.hv++;
+        t.hs = +(t.hs + sc + (qOk[pid] || 0) * CONFIG.score.quiz).toFixed(2);
+      }
+      if (got[pid] || miss[pid]) { const t = T(n); t.sc += got[pid] || 0; t.sm += miss[pid] || 0; }  // 감염 모드에서 점검반이 된 뒤 잡은 것도 셈
+    }
+    Net.update('rooms/' + S.code, { tot, 'ser/done': m.round }); S.room.tot = tot; S.room.ser = Object.assign({}, S.room.ser, { done: m.round });
+  },
 };
 function updateLobby(n) {
   if (!S.isHost) return;
-  $('#joinCount').textContent = `입장 ${n}명`;
   const num = S.room.num || {}; const nums = Object.keys(S.room.p || {}).map(p => num[p]).filter(Boolean).sort((a, b) => a - b);
+  const m = S.room.meta || {}, wait = n - nums.length;
+  $('#lobbyTitle').textContent = (clsName(settings.cls) ? clsName(settings.cls) + ' · ' : '') + '휴대폰으로 QR을 찍고 들어오세요';
+  $('#joinCount').textContent = `입장 ${nums.length}명` + (wait > 0 ? ` · 번호 고르는 중 ${wait}명` : '') + (m.round ? ` · 다음 ${m.round + 1}판째` : '');
   $('#joinList').innerHTML = nums.map(x => `<span>#${pad2(x)}</span>`).join('');
-  $('#btnStart').disabled = n < 2;
+  $('#btnStart').disabled = nums.length < 2;
 }
 const quizMult = (t, slowUntil, lastGood) => t < slowUntil ? CONFIG.quiz.slowMult : t - Math.max(S.room.meta.hide, lastGood) > CONFIG.quiz.hungrySec ? CONFIG.quiz.hungryMult : 1;
 const fillRate = t => { const m = S.room.meta; const p = clamp((t - m.hide) / m.dur, 0, 1); return (m.gm || 1) * 100 / (m.hide + m.dur - t <= CONFIG.finalSec ? CONFIG.finalFill : lerp(CONFIG.gaugeFillStart, CONFIG.gaugeFillEnd, p)); };
@@ -977,6 +1083,39 @@ async function joinRoom(code) {
   setTimeout(() => { if (!S.room.meta) { $('#waitNote').textContent = `방 ${code}을(를) 찾을 수 없어요. TV의 방 번호를 확인해 주세요.`; } else $('#waitNote').textContent = ''; }, 3000);
   setSound(false);
 }
+/* 출석번호 고르기 (학생 휴대폰) */
+const np = { v: '', sent: null, edit: false, tm: 0 };
+function npMsg(txt, bad = true) { const el = $('#npMsg'); el.textContent = txt; el.style.color = bad ? 'var(--rd)' : 'var(--muted)'; }
+function npHolder(n) { const N = S.room.num || {}, P = S.room.p || {}; return Object.keys(N).find(q => q !== S.pid && N[q] === n && P[q]); }
+function waitUI() {
+  if (S.isHost || !S.pid) return;
+  const n = (S.room.num || {})[S.pid], m = S.room.meta;
+  if (np.sent && n === np.sent) { np.sent = null; np.edit = false; np.v = ''; npMsg(''); clearTimeout(np.tm); }
+  else if (np.sent && npHolder(np.sent)) { npMsg(`#${pad2(np.sent)}번은 이미 다른 친구가 쓰고 있어요. 내 출석번호가 맞는지 확인해 주세요.`); np.sent = null; clearTimeout(np.tm); }
+  const pick = !n || np.edit;
+  $('#numPick').classList.toggle('hidden', !pick); $('#waitMain').classList.toggle('hidden', pick);
+  $('#npShow').textContent = np.v || '--';
+  $('#myNum').textContent = n ? '#' + pad2(n) : '#--';
+  $('#btnNumChg').classList.toggle('hidden', !(m && m.st === 'lobby'));
+}
+function npKey(k) {
+  if (np.sent) return;
+  if (k === 'del') np.v = np.v.slice(0, -1);
+  else if (k === 'ok') {
+    const n = +np.v;
+    if (!(n >= 1 && n <= CONFIG.maxNum)) npMsg(`1부터 ${CONFIG.maxNum}까지 번호를 눌러 주세요.`);
+    else if (npHolder(n)) npMsg(`#${pad2(n)}번은 이미 다른 친구가 쓰고 있어요. 내 출석번호가 맞는지 확인해 주세요.`);
+    else if (n === (S.room.num || {})[S.pid]) { np.edit = false; np.v = ''; npMsg(''); }
+    else {
+      np.sent = n; npMsg('확인하는 중…', false); Net.set(S.base + 'want/' + S.pid, n);
+      clearTimeout(np.tm); np.tm = setTimeout(() => { if (np.sent === n) { np.sent = null; npMsg('연결이 느려요. 확인을 한 번 더 눌러 주세요.'); } }, 6000);
+    }
+  } else if (np.v.length < 2) { np.v = (np.v + k).replace(/^0+/, ''); npMsg(''); }
+  waitUI();
+}
+for (const b of document.querySelectorAll('#npPad button')) b.addEventListener('click', () => { Snd.init(); npKey(b.dataset.k || b.textContent); });
+$('#btnNumChg').onclick = () => { np.edit = true; np.v = ''; npMsg(''); waitUI(); };
+
 function playerTick(t, dt) {
   const m = S.room.meta, me = S.me, role = myRole(); if (!me || !role) return;
   if (!me.spawned) { me.spawned = true; if (role === 's') { [me.x, me.y] = seekerSpawn(Object.keys(S.room.roles).filter(p => S.room.roles[p] === 's').indexOf(S.pid)); } else { [me.x, me.y] = pickSpawn(mulberry32((m.seed ^ hashStr(S.pid)) >>> 0)); me.d = 0; } }
@@ -1471,6 +1610,7 @@ function showReveal(t) {
   if (role === 's') { g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요! 처음 몇 초는 눈을 감고 기다려요.'; }
   else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 푸는 동안은 쪼그려 앉아 렌치를 돌려요. 정상 로봇이 같은 동작을 할 때 함께 열면 안전해요! 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
+  $('#revealHead').textContent = (S.room.meta && S.room.meta.round ? S.room.meta.round + '판째 · ' : '') + '이번 판 나의 역할';
 }
 function quizResultHtml() {
   const st = {}; for (const a of Object.values(S.room.qa || {})) { const s2 = st[a.q] || (st[a.q] = { n: 0, ok: 0 }); s2.n++; s2.ok += a.ok ? 1 : 0; }
@@ -1529,8 +1669,59 @@ function showResult() {
     + `<div class="panel"><h3>❌ 헛스캔</h3><div style="font-size:1.4em;color:var(--ye)">${misses}번</div><div class="note" style="text-align:left">점호 ${S.room.calls.length}번</div></div>`
     + (S.isHost && m.qz ? quizResultHtml() : '');
   $('#resBtns').classList.toggle('hidden', !S.isHost);
-  $('#resNote').textContent = S.isHost ? '노란 표시가 붙은 로봇이 고장 로봇이었어요. 스페이스바: 다시 하기' : 'TV에서 다음 판을 시작하면 자동으로 이어져요.';
+  $('#resNote').textContent = S.isHost ? `${roundTag(m)} 끝! 점수가 쌓이고 있어요. 생존왕·점검왕은 [🏁 모두 끝내기]를 누르면 공개돼요. 노란 표시가 붙은 로봇이 고장 로봇이었어요. 스페이스바: 다음 판` : 'TV에서 다음 판을 시작하면 자동으로 이어져요.';
   show('result');
+}
+
+/* ===================== 최종 결과 (모두 끝내기) ===================== */
+function rankList(kind) {  // sv: 생존왕(한 판 평균) / sk: 점검왕(합계). 기록이 같으면 같은 등수 → 1등이 여럿이면 공동
+  const tot = S.room.tot || {}, rows = [];
+  for (const n in tot) {
+    const t = tot[n];
+    if (kind === 'sv' && t.hr > 0) rows.push({ n: +n, t, v: Math.round(t.hs / t.hr * 10) / 10, k: [t.hv, t.hr] });  // 같으면 살아남은 판이 많은 쪽, 그다음 많이 한 쪽
+    if (kind === 'sk' && t.sc > 0) rows.push({ n: +n, t, v: Math.round((t.sc - t.sm * CONFIG.score.miss) * 10) / 10, k: [-t.sr, -t.sm] });  // 같으면 점검반을 적게 맡은 쪽, 그다음 헛스캔이 적은 쪽
+  }
+  const cmp = (a, b) => b.v - a.v || b.k[0] - a.k[0] || b.k[1] - a.k[1];
+  rows.sort((a, b) => cmp(a, b) || a.n - b.n);
+  rows.forEach((r, i) => { r.rank = i && cmp(rows[i - 1], r) === 0 ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+const finWhy = (kind, r) => kind === 'sv' ? `평균 ${r.v.toFixed(1)}점 · ${r.t.hr}판 중 ${r.t.hv}판 살아남음` : `${r.t.sc}대 찾음 · 헛스캔 ${r.t.sm}번 · ${r.v}점` + (r.t.sr ? ` (점검반 ${r.t.sr}판)` : '');
+function showFinal(anim) {
+  const m = S.room.meta || {}, cls = clsName(m.cls), rounds = m.round || 0;
+  show('final'); Snd.discoStop();
+  $('#finBtns').classList.toggle('hidden', !S.isHost);
+  if (S.isHost) {
+    $('#finTitle').textContent = `🏁 ${cls ? cls + ' ' : ''}최종 결과`;
+    $('#finSub').textContent = `모두 ${rounds}판을 했어요!`;
+    const col = (kind, title) => {
+      const rows = rankList(kind), top = rows.filter(r => r.rank === 1), rest = rows.filter(r => r.rank > 1 && r.rank <= 3).slice(0, 4);
+      if (!top.length) return `<div class="panel fin ${kind}"><h3>${title}</h3><div class="finWhy" style="color:var(--muted)">${kind === 'sv' ? '고장 로봇을 맡은 학생이 없어요' : '고장 로봇을 찾은 학생이 없어요'}</div></div>`;
+      const nums = top.map(r => '#' + pad2(r.n)).join(' · ');
+      return `<div class="panel fin ${kind}"><h3>${title}${top.length > 1 ? ' (공동)' : ''}</h3>`
+        + `<div class="fin1${top.length > 2 ? ' many' : ''}${anim ? ' wait' : ''}" data-v="${nums}">${anim ? '?' : nums}</div>`
+        + `<div class="finWhy"${anim ? ' style="visibility:hidden"' : ''}>${finWhy(kind, top[0])}</div>`
+        + `<div class="finRest">${rest.map(r => `<div><b>${r.rank}등 #${pad2(r.n)}</b> · ${finWhy(kind, r)}</div>`).join('')}</div></div>`;
+    };
+    $('#finBody').className = 'finGrid';
+    $('#finBody').innerHTML = col('sv', '👑 생존왕') + col('sk', '👑 점검왕');
+    $('#finNote').textContent = `생존왕: 고장 로봇을 맡은 판의 한 판 평균 점수(끝까지 생존 ${CONFIG.score.survive}점 · 잡히면 버틴 시간만큼 최대 ${CONFIG.score.caughtMax}점 · 퀴즈 정답 1개 ${CONFIG.score.quiz}점). 점검왕: 찾은 로봇 수 − 헛스캔 ${CONFIG.score.miss}점씩, 모든 판 합계. [처음부터 새로 하기]를 누르면 쌓인 점수가 지워져요.`;
+    if (anim) {
+      clearTimeout(showFinal.t1); clearTimeout(showFinal.t2);
+      const pop = i => { const el = document.querySelectorAll('#finBody .fin1')[i]; if (!el || !el.classList.contains('wait')) return; el.textContent = el.dataset.v; el.classList.remove('wait'); el.classList.add('pop'); el.nextElementSibling.style.visibility = ''; Snd.init(); [523, 659, 784, 1047].forEach((f, k) => Snd.tone(f, 0.2, 'square', 0.13, 0, k * 0.12)); };
+      showFinal.t1 = setTimeout(() => pop(0), 1800); showFinal.t2 = setTimeout(() => pop(1), 3600);
+    }
+  } else {
+    const n = (S.room.num || {})[S.pid], t = n && (S.room.tot || {})[n];
+    $('#finTitle').textContent = '🏁 모두 끝!';
+    $('#finSub').textContent = 'TV에서 생존왕·점검왕을 확인하세요';
+    const king = ['sv', 'sk'].filter(k => rankList(k).some(r => r.rank === 1 && r.n === n)).map(k => k === 'sv' ? '생존왕' : '점검왕');
+    $('#finBody').className = 'panel';
+    $('#finBody').innerHTML = !t ? '<div class="finMe">이번에는 기록이 없어요.</div>' : `<div class="finMe">${king.length ? `<div style="font-size:1.3em;color:var(--ye)">👑 내가 ${king.join('·')} 1등!</div>` : ''}<div><b>내 기록 #${pad2(n)}</b></div>`
+      + (t.hr ? `<div>🤖 고장 로봇 ${t.hr}판 · 살아남음 ${t.hv}판 · 평균 ${(t.hs / t.hr).toFixed(1)}점</div>` : '')
+      + (t.sr || t.sc || t.sm ? `<div>🔦 점검반 ${t.sr}판 · 찾은 로봇 ${t.sc}대 · 헛스캔 ${t.sm}번</div>` : '') + '</div>';
+    $('#finNote').textContent = '';
+  }
 }
 
 /* ===================== 메인 반복 ===================== */
@@ -1543,10 +1734,13 @@ function frame() {
   if (!m) return;
   const t = gameT(); const dt = lastT == null ? 0 : clamp(t - lastT, 0, 0.1); lastT = t;
   if (S.isHost) Host.tick(t, dt);
+  if (m.st !== 'lobby') np.edit = false;
+  if (m.st === 'final') { if (S.screen !== 'final') showFinal(S.isHost); return; }
+  if (!S.isHost && S.pid && !(S.room.num || {})[S.pid]) { if (S.screen !== 'wait') { show('wait'); Snd.discoStop(); } waitUI(); return; }  // 출석번호를 고르기 전에는 번호판
   if (m.st === 'lobby') {
     resultShown = false; S.seedBuilt = null;
     if (S.isHost) { if (S.screen !== 'lobby' && S.screen !== 'setup') show('lobby'); }
-    else if (S.screen !== 'wait') { show('wait'); Snd.discoStop(); }
+    else { if (S.screen !== 'wait') { show('wait'); Snd.discoStop(); } waitUI(); }
     return;
   }
   if (!m.seed || m.seed !== S.seedBuilt) return;
@@ -1557,7 +1751,7 @@ function frame() {
     if (!S.isHost) { playerTick(t, dt); sendMe(t); }
     events(t); stepParts(wdt); render(t); hud(t);
   } else if (m.st === 'end') {
-    if (!resultShown) { resultShown = true; Snd.discoStop(); if (!S.isHost && S.me) { sendMe(m.te || t); if (S.me.seenT != null && myRole() && myRole()[0] === 'h') Net.set(S.base + 'aw/' + S.pid, { s: +S.me.seenT.toFixed(1), th: +S.me.thr.toFixed(1), x: S.me.thrX, d: +(S.me.dist || 0).toFixed(1) }); } showResult(); }
+    if (!resultShown) { resultShown = true; Snd.discoStop(); if (S.isHost) Host.tally(); if (!S.isHost && S.me) { sendMe(m.te || t); if (S.me.seenT != null && myRole() && myRole()[0] === 'h') Net.set(S.base + 'aw/' + S.pid, { s: +S.me.seenT.toFixed(1), th: +S.me.thr.toFixed(1), x: S.me.thrX, d: +(S.me.dist || 0).toFixed(1) }); } showResult(); }
     stepParts(wdt); render(m.te != null ? m.te : t);
   }
 }
@@ -1607,7 +1801,8 @@ $('#callBtn').addEventListener('pointerdown', e => { e.preventDefault(); doCall(
 $('#boxBtn').addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); quizOpen(); });
 $('#quizX').addEventListener('pointerdown', e => { e.preventDefault(); quizClose(); });
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') (e.target.id === 'qzUrl' ? $('#qzLoad') : $('#codeGo')).click(); return; }
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') { if (e.target.id === 'clsIn') e.target.blur(); else (e.target.id === 'qzUrl' ? $('#qzLoad') : $('#codeGo')).click(); } return; }
+  if (!S.isHost && S.screen === 'wait' && !$('#numPick').classList.contains('hidden')) { if (/^(Digit|Numpad)\d$/.test(e.code)) npKey(e.code.slice(-1)); else if (e.code === 'Backspace') npKey('del'); else if (e.code === 'Enter' || e.code === 'NumpadEnter') npKey('ok'); return; }
   S.input.keys.add(e.code);
   if (e.code === 'KeyQ' && myRole() && myRole()[0] === 'h') { S.input.release = true; rel.classList.add('on'); }
   if (e.code === 'KeyE') doCall();
@@ -1615,7 +1810,7 @@ addEventListener('keydown', e => {
   if (!S.isHost && e.code === 'KeyF') quizOpen();
   if (S.isHost) {
     const m = S.room.meta;
-    if (e.code === 'Space') { e.preventDefault(); if (m && m.st === 'lobby' && S.screen === 'lobby' && !$('#btnStart').disabled) Host.start(); else if (m && m.st === 'end') Host.again(); }
+    if (e.code === 'Space') { e.preventDefault(); if (m && m.st === 'lobby' && S.screen === 'lobby' && !$('#btnStart').disabled) Host.start(); else if (m && m.st === 'end' && S.screen === 'result') Host.next(); }
     if (e.code === 'KeyP') Host.pause();
     if (/^(Digit|Numpad)[1-6]$/.test(e.code)) { const z = +e.code.slice(-1) - 1; S.zoom = S.zoom === z ? null : z; }
     if (e.code === 'Digit0' || e.code === 'Numpad0' || e.code === 'Escape') S.zoom = null;
@@ -1631,8 +1826,10 @@ $('#btnFs').onclick = toggleFs;
 $('#btnSnd').onclick = () => setSound(!Snd.on);
 $('#btnSnd2').onclick = () => setSound(!Snd.on);
 $('#btnPause').onclick = () => Host.pause();
-$('#btnEnd').onclick = () => { if (confirm('이번 판을 지금 끝낼까요?')) Host.end(); };
-$('#btnAgain').onclick = () => Host.again();
+$('#btnEnd').onclick = () => { if (confirm('이번 판만 지금 끝낼까요? (점수는 그대로 쌓여요)')) Host.end(); };
+$('#btnAgain').onclick = () => Host.next();
+$('#btnFinish').onclick = () => { if (confirm('정말 모두 끝낼까요? 최종 결과(생존왕·점검왕)가 나와요.')) Host.finish(); };
+$('#btnNewSeries').onclick = () => { if (confirm('쌓인 점수를 지우고 처음부터 새로 할까요? (학생들은 다시 들어오지 않아도 돼요)')) Host.newSeries(); };
 $('#btnToSetup').onclick = () => { Host.again(); openSetup(); };
 
 /* ===================== 처음 화면·설정 버튼 ===================== */
@@ -1645,6 +1842,7 @@ function openSetup() {
   $('#setupNet').textContent = netText();
   $('#qzRow').classList.toggle('hidden', settings.quiz !== 'on'); $('#qzStat').classList.toggle('hidden', settings.quiz !== 'on');
   if (document.activeElement !== $('#qzUrl')) $('#qzUrl').value = settings.quizUrl || '';
+  if (document.activeElement !== $('#clsIn')) $('#clsIn').value = settings.cls || '';
   if (settings.quiz === 'on' && settings.quizUrl && !loadQuiz.tried) loadQuiz(settings.quizUrl); else if (!loadQuiz.busy && !loadQuiz.msg) qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요. 내 문제를 쓰려면 구글 시트(열: 문제, 정답, 오답1, 오답2)를 "링크가 있는 모든 사용자"로 공유하고 주소를 넣으세요.`, '');
   $('#btnCreate').textContent = S.code && S.isHost ? '저장하고 대기실로 ▶' : '방 만들기 ▶';
 }
@@ -1667,10 +1865,11 @@ async function loadQuiz(url) {
   loadQuiz.busy = false;
 }
 $('#qzLoad').onclick = () => loadQuiz($('#qzUrl').value);
+$('#clsIn').oninput = () => { settings.cls = $('#clsIn').value.trim(); saveSettings(); };
 $('#btnBack').onclick = () => show('home');
 $('#btnLobbyBack').onclick = () => openSetup();
 $('#btnCreate').onclick = async () => {
-  if (S.code && S.isHost) { $('#modeLine').textContent = modeLineText(); show('lobby'); return; }
+  if (S.code && S.isHost) { $('#modeLine').textContent = modeLineText(); show('lobby'); updateLobby(Object.keys(S.room.p || {}).length); return; }
   $('#btnCreate').disabled = true; try { await Host.create(); } catch (e) { $('#setupNet').textContent = '방을 만들지 못했어요: ' + e.message; } $('#btnCreate').disabled = false;
 };
 $('#btnStart').onclick = () => Host.start();
