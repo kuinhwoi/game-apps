@@ -201,7 +201,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.4 (2026.12.17)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)
   </footer>
 </section>
 
@@ -243,7 +243,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.4 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -268,7 +268,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.4 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -335,7 +335,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.4 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -738,8 +738,9 @@ function crateSprite() {
   r(5, 4, 2, 6, '#1d3c55'); r(3, 6, 6, 2, '#1d3c55'); r(5, 5, 2, 4, '#5ff0ff'); r(4, 6, 4, 2, '#5ff0ff');
   SPR.set('crate', c); return c;
 }
-function workerSprite(d, leg) {
-  const key = 'w' + d + leg; let c = SPR.get(key); if (c) return c;
+// ld: 👑 점검반장 모자(금색 모자 + 빨간 왕관 무늬 + 깃털) · fr: 깃털 흔들림(0/1)
+function workerSprite(d, leg, ld = 0, fr = 0) {
+  const key = 'w' + d + leg + (ld ? 'L' + fr : ''); let c = SPR.get(key); if (c) return c;
   c = sprCanvas(14, 22); const g = c.getContext('2d');
   const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 1, y + 6, w, h); };
   const O = '#5a2406', B = '#ff7a1a', S = '#c4520a', st = '#eaf6ff', Hm = '#ffc23a', Hs = '#c48a10', V = '#243040', boot = '#2a1a0e';
@@ -750,11 +751,20 @@ function workerSprite(d, leg) {
   if (side) { const fx = d === 2 ? 9 : 0; r(fx, 8, 3, 2, '#3b3f4a'); r(d === 2 ? 11 : 0, 8, 1, 1, '#4ee08a'); }
   else { r(0, 8, 2, 4, O); r(1, 8, 1, 3, B); r(10, 8, 2, 4, O); r(10, 8, 1, 3, B); if (d === 0) { r(9, 11, 3, 2, '#3b3f4a'); r(10, 11, 1, 1, '#4ee08a'); } }
   const hx = side ? 3 : 2, hw = side ? 6 : 8;
-  r(hx, 0, hw, 4, Hs); r(hx + 1, 0, hw - 2, 2, Hm); r(hx, 3, hw, 1, Hs);
+  if (ld) {  // 점검반장: 금색 모자 · 앞에 빨간 왕관 무늬 · 꼭대기에 빨간 깃털
+    const G = '#ffd23a', Gd = '#b97c00', Gl = '#fff4a8', Rd = '#e8233f', Rl = '#ff8a9a', Rk = '#8a0a22';
+    const px = side ? (d === 2 ? 4 : 5) : 5, sw = fr ? (d === 1 ? 1 : -1) : 0;
+    r(px + 1, -1, 1, 1, Rk); r(px + 1 + sw, -3, 2, 2, Rd); r(px + 2 + sw, -4, 1, 1, Rd); r(px + 1 + sw, -3, 1, 1, Rl);
+    r(hx - (side ? 0 : 1), 3, hw + (side ? 0 : 2), 1, Gd); r(hx, 0, hw, 3, G); r(hx + 1, 0, hw - 2, 1, Gl);
+    if (d === 0) { r(3, 1, 1, 1, Rd); r(5, 1, 2, 1, Rd); r(8, 1, 1, 1, Rd); r(3, 2, 6, 1, Rd); r(5, 2, 2, 1, Gl); }
+    else if (d === 1) { r(3, 1, 1, 1, Rd); r(5, 1, 1, 1, Rd); r(3, 2, 3, 1, Rd); }
+    else if (d === 2) { r(6, 1, 1, 1, Rd); r(8, 1, 1, 1, Rd); r(6, 2, 3, 1, Rd); }
+    else r(hx, 2, hw, 1, Gd);
+  } else { r(hx, 0, hw, 4, Hs); r(hx + 1, 0, hw - 2, 2, Hm); r(hx, 3, hw, 1, Hs); }
   r(hx, 4, hw, 3, O);
-  if (d === 0) { r(3, 4, 6, 2, V); r(3, 4, 1, 1, '#9fd8ff'); r(5, 1, 2, 1, '#fffbe0'); }
-  else if (d === 1) { r(3, 4, 3, 2, V); r(3, 1, 1, 1, '#fffbe0'); }
-  else if (d === 2) { r(6, 4, 3, 2, V); r(8, 1, 1, 1, '#fffbe0'); }
+  if (d === 0) { r(3, 4, 6, 2, V); r(3, 4, 1, 1, '#9fd8ff'); if (!ld) r(5, 1, 2, 1, '#fffbe0'); }
+  else if (d === 1) { r(3, 4, 3, 2, V); if (!ld) r(3, 1, 1, 1, '#fffbe0'); }
+  else if (d === 2) { r(6, 4, 3, 2, V); if (!ld) r(8, 1, 1, 1, '#fffbe0'); }
   else { r(3, 4, 6, 2, B); }
   SPR.set(key, c); return c;
 }
@@ -1424,7 +1434,10 @@ function render(t) {
     actx.fillStyle = 'rgba(0,0,0,.38)'; actx.fillRect(sx - 4, sy - 1, 8, 2); actx.fillRect(sx - 3, sy - 2, 6, 1);
     if (a.kind === 's') {
       const d = dirOf(Math.cos(a.ang), Math.sin(a.ang)), leg = a.a === 'w' ? 1 + (((t + a.ph * 10) * 7) | 0) % 2 : 0;
-      actx.drawImage(workerSprite(d, leg), sx - 7, sy - 21);
+      const isLd = a.pid && a.pid === (S.room.meta || {}).ld, fr = isLd ? ((t * (a.a === 'w' ? 4 : 1.5) + a.ph * 3) | 0) % 2 : 0;
+      actx.drawImage(workerSprite(d, leg, isLd ? 1 : 0, fr), sx - 7, sy - 21);
+      if (isLd) { const k = ((t * 1.2 + a.ph * 7) | 0), on = h3(k, 7, 3) > 0.62 && (t * 1.2 + a.ph * 7) % 1 < 0.35;  // 모자 반짝임
+        if (on) { const gx = sx + (h3(k, 1, 2) > 0.5 ? 3 : -4), gy = sy - 15; actx.fillStyle = '#fffbe0'; actx.fillRect(gx, gy - 1, 1, 3); actx.fillRect(gx - 1, gy, 3, 1); } }
     } else {
       const L = robotLook(a, t);
       actx.drawImage(L.img, sx - 7 + L.ox, sy - 21 + L.oy);
@@ -1663,7 +1676,7 @@ function hud(t) {
 function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
-  if (role === 's') { const ld = S.room.meta && S.room.meta.ld === S.pid; g.drawImage(workerSprite(0, 0), 1, 0); $('#revealRole').innerHTML = ld ? '<span style="color:var(--ye)">👑 점검반장</span>' : '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요(' + CONFIG.batteryRecharge + '초마다 1칸씩 다시 차요)! ' + (ld ? '점호는 나만 할 수 있어요. 오른쪽 아래 [📢 점호]를 알맞은 때에 누르세요! ' : '점호는 👑 점검반장만 할 수 있어요. ') + '처음 몇 초는 눈을 감고 기다려요.'; }
+  if (role === 's') { const ld = S.room.meta && S.room.meta.ld === S.pid; g.drawImage(workerSprite(0, 0, ld ? 1 : 0), 1, 0); $('#revealRole').innerHTML = ld ? '<span style="color:var(--ye)">👑 점검반장</span>' : '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요(' + CONFIG.batteryRecharge + '초마다 1칸씩 다시 차요)! ' + (ld ? '점호는 나만 할 수 있어요. 오른쪽 아래 [📢 점호]를 알맞은 때에 누르세요! ' : '점호는 👑 점검반장만 할 수 있어요. ') + '처음 몇 초는 눈을 감고 기다려요.'; }
   else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 푸는 동안은 쪼그려 앉아 렌치를 돌려요. 정상 로봇이 같은 동작을 할 때 함께 열면 안전해요! 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
   $('#revealHead').textContent = (S.room.meta && S.room.meta.round ? S.room.meta.round + '판째 · ' : '') + '이번 판 나의 역할';
@@ -1847,7 +1860,7 @@ function gBg(g, dark = 0) {
 }
 function gSpr(g, img, cx, fy, s = 4) { g.drawImage(img, Math.round(cx - img.width * s / 2), Math.round(fy - img.height * s), img.width * s, img.height * s); }
 function gBot(g, a, t, cx, fy, d = 0, ph = 0, s = 4) { const L = robotLook({ a, d, ph }, t); gSpr(g, L.img, cx + L.ox * s, fy + L.oy * s, s); }
-function gMan(g, t, cx, fy, d, walk, s = 4) { gSpr(g, workerSprite(d, walk ? 1 + (((t * 7) | 0) % 2) : 0), cx, fy, s); }
+function gMan(g, t, cx, fy, d, walk, s = 4, ld = 0) { gSpr(g, workerSprite(d, walk ? 1 + (((t * 7) | 0) % 2) : 0, ld, ld ? ((t * 2) | 0) % 2 : 0), cx, fy, s); }
 function gFont(size) { return `bold ${size}px Galmuri11, 'Malgun Gothic', sans-serif`; }
 function gText(g, txt, x, y, col = '#fff', size = 20, align = 'center') { g.font = gFont(size); g.textAlign = align; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (!/^#[01]/.test(col)) { g.lineWidth = Math.max(4, size / 4); g.strokeStyle = '#05070c'; g.strokeText(txt, x, y); } g.fillStyle = col; g.fillText(txt, x, y); }
 function gTag(g, txt, cx, y, col, size = 17) {  // 말풍선 이름표 (아래쪽 뾰족)
@@ -1997,7 +2010,7 @@ const GUIDE = [
         const late = i === glitch, inPose = call && tp > (late ? 3.1 : 2);
         gBot(g, inPose ? 'P' + pose : 'w', t, x + (inPose ? 0 : Math.sin(t + i) * 10), y, inPose ? 0 : (Math.cos(t + i) > 0 ? 2 : 1), i * .2);
       });
-      gMan(g, t, 85, 260, 2, false); gCrown(g, 85, 160, 5);
+      gMan(g, t, 85, 260, 2, false, 4, 1);
       if (call) { gTag(g, '점호! ' + TH.poses[pose] + '!', 320, 40, '#ffd84a', 22); }
       else gTag(g, '점검반장: [점호] 누르기', 150, 140, '#ffd84a', 16);
       if (call && tp > 2 && tp < 3.1) gTag(g, '늦었다! 수상해', bots[glitch][0], 168, '#ff4d5e', 16);
