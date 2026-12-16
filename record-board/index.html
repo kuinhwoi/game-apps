@@ -219,6 +219,16 @@ svg.spr{display:block;width:100%;height:100%}
 .tmTabs .btn{flex:1}
 .tmD{font-weight:700;font-size:clamp(60px,5.6vw,112px);text-align:center;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:5px 5px 0 #6b4300;background:#0f1730;border:4px solid var(--ol);padding:.05em 0}
 .tmD.warn{color:var(--bad);text-shadow:5px 5px 0 #4a0000}
+/* 타이머 1분 아래: 빨간 숫자가 두근두근, 10초 아래는 흔들리고 더 빠르게 */
+.tmD.hurry{color:#ff4d4d;text-shadow:5px 5px 0 #4a0000,0 0 26px rgba(255,60,60,.9);border-color:#ff4d4d;animation:hurryD 1s ease-in-out infinite}
+.tmD.h10{animation:hurryD .5s ease-in-out infinite,hShake .25s steps(2) infinite;background:#3a0b14}
+@keyframes hurryD{0%,100%{transform:scale(1);box-shadow:0 0 0 rgba(255,60,60,0)}50%{transform:scale(1.07);box-shadow:0 0 34px 8px rgba(255,60,60,.75)}}
+@keyframes hShake{0%{translate:-3px 0}50%{translate:3px 0}100%{translate:0 0}}
+.badge.hurry{background:#7a1020;box-shadow:inset 0 0 0 4px #ff8a8a,0 0 22px 6px rgba(255,60,60,.8);animation:hurryB 1s steps(2) infinite}
+.badge.hurry .clk{color:#fff;text-shadow:2px 2px 0 #4a0000,0 0 14px #ff5a5a;font-size:clamp(28px,2.5vw,50px);animation:none}
+.badge.h10{animation:hurryB .5s steps(2) infinite,hShake .25s steps(2) infinite}
+.badge.h10 .clk{color:#ffec5c}
+@keyframes hurryB{0%{background:#7a1020}50%{background:#c8102e}}
 .tmB{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
 .tmPut{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;border-top:4px dashed #56688c;padding-top:10px;font-size:clamp(20px,1.35vw,27px)}
 .tmPut select{font-size:clamp(20px,1.4vw,28px);padding:.1em .3em;background:#0f1730;color:#fff;border:4px solid var(--ol)}
@@ -554,7 +564,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.54 (2026.12.16)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.16)
 </footer>
 
 <div id="modal"></div>
@@ -693,7 +703,12 @@ function triesText(a, t) {
   if (t.length >= N) return '기회를 모두 썼어요';
   return t ? '기회 ' + (N - t.length) + '번 남음' : '도전 기회 ' + N + '번';
 }
-function fmtVal(v, a) { if (v == null) return '—'; if (a.kind === 'pass') return v > 0 ? '성공' : '실패'; return a.kind === 'time' ? fmtTime(v) : trimNum(v) + (a.unit || ''); }
+/* 시간 기록의 0초 = 「실패」: 작을수록 1등이어도 늘 맨 아래 순위예요 */
+const failZ = a => !!a && a.kind === 'time';
+const isFail = (a, v) => failZ(a) && v === 0;
+// x가 y보다 좋은 기록인가 (실패는 늘 가장 나쁨)
+function betterV(a, x, y) { if (isFail(a, x)) return false; if (isFail(a, y)) return true; return a.dir === 'low' ? x < y : x > y; }
+function fmtVal(v, a) { if (v == null) return '—'; if (a.kind === 'pass') return v > 0 ? '성공' : '실패'; if (isFail(a, v)) return '실패'; return a.kind === 'time' ? fmtTime(v) : trimNum(v) + (a.unit || ''); }
 function parseVal(str, a) {
   str = String(str).trim().replace(/,/g, '.');
   if (!str) return NaN;
@@ -707,15 +722,16 @@ function parseVal(str, a) {
 const dirText = d => d === 'low' ? '작을수록 1등' : '클수록 1등';
 
 /* ---------- 순위 계산 ---------- */
-function rankList(items, dir) {
-  const rec = items.filter(x => x.has).sort((a, b) => dir === 'low' ? a.v - b.v : b.v - a.v);
+function rankList(items, dir, fz) {
+  const key = x => fz && x.v === 0 ? (dir === 'low' ? Infinity : -Infinity) : x.v;
+  const rec = items.filter(x => x.has).sort((a, b) => { const p = key(a), q = key(b); return p === q ? 0 : dir === 'low' ? (p < q ? -1 : 1) : (p > q ? -1 : 1); });
   rec.forEach((x, i) => { x.rank = (i > 0 && rec[i - 1].v === x.v) ? rec[i - 1].rank : i + 1; });
   const un = items.filter(x => !x.has); un.forEach(x => { x.rank = null; });
   return rec.concat(un);
 }
 function itemsOf(a, r) { return a.entrants.map(e => ({ id: e.id, e, v: r.records[e.id], has: r.records[e.id] != null })); }
 function bonusOK(a) { return a.scoring === 'rank' || (a.scoring === 'sum' && a.dir === 'high'); }
-function roundView(a, r) { return { list: rankList(itemsOf(a, r), a.dir), dir: a.dir, fmt: v => fmtVal(v, a) }; }
+function roundView(a, r) { return { list: rankList(itemsOf(a, r), a.dir, failZ(a)), dir: a.dir, fmt: v => fmtVal(v, a) }; }
 function totalView(a, n) {
   const rounds = a.rounds.slice(0, n == null ? a.rounds.length : n);
   const tot = {}, note = {};
@@ -723,7 +739,7 @@ function totalView(a, n) {
   if (a.scoring === 'rank') {
     dir = 'high'; fmt = v => trimNum(v) + '점';
     rounds.forEach(r => {
-      const rl = rankList(itemsOf(a, r), a.dir); const P = rl.filter(x => x.has).length;
+      const rl = rankList(itemsOf(a, r), a.dir, failZ(a)); const P = rl.filter(x => x.has).length;
       rl.forEach(x => { if (x.has) tot[x.id] = (tot[x.id] || 0) + (P - x.rank + 1) * (r.bonus ? 2 : 1); });
     });
   } else if (a.scoring === 'sum' && isPass(a)) {
@@ -733,17 +749,19 @@ function totalView(a, n) {
     const used = rounds.filter(r => a.entrants.some(e => r.records[e.id] != null));
     a.entrants.forEach(e => {
       let s = 0, k = 0;
-      used.forEach(r => { const v = r.records[e.id]; if (v != null) { s += v * (r.bonus && a.dir === 'high' ? 2 : 1); k++; } });
-      if (k && (a.dir === 'high' || k === used.length)) tot[e.id] = s; else if (k) note[e.id] = k + '/' + used.length + ' 라운드만 함';
+      let f = 0;
+      used.forEach(r => { const v = r.records[e.id]; if (v != null) { s += v * (r.bonus && a.dir === 'high' ? 2 : 1); k++; if (isFail(a, v)) f++; } });
+      if (f && a.dir === 'low') note[e.id] = '실패한 라운드가 있어요';
+      else if (k && (a.dir === 'high' || k === used.length)) tot[e.id] = s; else if (k) note[e.id] = k + '/' + used.length + ' 라운드만 함';
     });
   } else {
     a.entrants.forEach(e => rounds.forEach(r => {
       const v = r.records[e.id];
-      if (v != null && (tot[e.id] == null || (a.dir === 'low' ? v < tot[e.id] : v > tot[e.id]))) tot[e.id] = v;
+      if (v != null && (tot[e.id] == null || betterV(a, v, tot[e.id]))) tot[e.id] = v;
     }));
   }
   const items = a.entrants.map(e => ({ id: e.id, e, v: tot[e.id], has: tot[e.id] != null, note: note[e.id] }));
-  return { list: rankList(items, dir), dir, fmt };
+  return { list: rankList(items, dir, a.scoring === 'best' && failZ(a)), dir, fmt };
 }
 function curRound(a) {
   a = a || act(); if (!a) return null;
@@ -759,7 +777,7 @@ function hallBest(a, ex) {
     if (ex && b.id === ex.act) return; // 지금 하는 활동은 빼고, 지난 활동(다른 날·다른 반) 기록과 비교
     b.rounds.forEach(r => {
       for (const eid in r.records) {
-        const v = r.records[eid]; if (v == null) continue;
+        const v = r.records[eid]; if (v == null || isFail(b, v)) continue;
         const e = b.entrants.find(x => x.id === eid); if (!e) continue;
         if (!best || (a.dir === 'low' ? v < best.v : v > best.v)) best = { v, c, b, e };
       }
@@ -976,6 +994,20 @@ const sfx = {
   stop()  { whistle(0, .12); whistle(.17, .12); },
   tick(hi) { tone(hi ? 1760 : 1180, .06, { vol: hi ? .07 : .05, hold: 0 }); if (hi) drum.hat(0, .05); },
   warn()  { [0, .14, .28].forEach(t => tone(1568, .1, { vol: .05, t, hold: .7 })); },
+  // 타이머 마지막 5·4·3·2·1초: 크게 울리는 경보음 (숫자가 작을수록 높고 세게)
+  count(n) {
+    const k = 6 - n, f = 880 + k * 110, v = .16 + k * .025;
+    tone(f, .22, { type: 'square', vol: v, hold: .7 }); tone(f * 1.5, .22, { type: 'sawtooth', vol: v * .45, hold: .7 });
+    tone(f * 1.25, .16, { type: 'square', vol: v * .8, t: .26, hold: .7 });
+    drum.kick(0, .7); drum.snare(.26, .22); if (n <= 2) drum.crash(0, .1, .6);
+  },
+  // 시간 끝: 크고 길게 울리는 종료 경적 (약 3초)
+  timeUp() {
+    [0, .2, .4].forEach(t => { tone(1320, .16, { type: 'square', vol: .2, t, hold: .8 }); drum.kick(t, .7); });
+    [110, 138.6, 165, 220].forEach((f, i) => { tone(f, 2.6, { type: 'sawtooth', vol: i === 3 ? .1 : .16, t: .62, vib: 4, vibF: 6, hold: .85 }); tone(f * 1.006, 2.6, { type: 'square', vol: .06, t: .62, hold: .85 }); });
+    drum.kick(.62, .9); drum.crash(.62, .22, 2.8); noise(2.4, { vol: .08, t: .62, bp: 900, q: .6 });
+    tone(880, .9, { type: 'square', vol: .12, t: 2.4, slide: 220, hold: .2 }); drum.kick(3.2, .6);
+  },
   buzz()  { tone(147, 1.1, { type: 'sawtooth', vol: .09, hold: .8 }); tone(151, 1.1, { type: 'square', vol: .05, hold: .8 }); whistle(1.15, .9, .08); },
   victory() {
     const e = mel([[67, .13], [67, .13], [67, .13], [72, .5], [0, .06], [71, .13], [72, .13], [74, .13], [76, .65]], { vol: .06 });
@@ -1495,7 +1527,8 @@ function renderRows() {
   box.style.setProperty('--fs', L.fs + 'px'); box.style.setProperty('--rh', L.rh + 'px'); box.style.setProperty('--face', L.face + 'px');
   const hide = S.veil && !S.reveal;
   const order = S.reveal ? revealOrder(v) : hide ? a.entrants.map(e => v.list.find(x => x.id === e.id)) : v.list;
-  const rec = v.list.filter(x => x.has).map(x => x.v);
+  const fzV = failZ(a) && (S.tab !== 'total' || a.scoring === 'best');
+  const rec = v.list.filter(x => x.has && !(fzV && x.v === 0)).map(x => x.v);
   const mx = Math.max(0, ...rec), mn = rec.length ? Math.min(...rec) : 0;
   const rise = (S.tab === 'total' && !S.veil) ? riseInfo(a) : null;
   const seen = new Set();
@@ -1508,7 +1541,8 @@ function renderRows() {
     seen.add(x.id);
     const shown = !S.veil || (S.reveal && S.reveal.done.has(x.id));
     const rk = shown ? x.rank : null, pt = pass ? ptr[x.id] || '' : '';
-    nd.className = 'row' + (rk === 1 ? ' r1' : '') + (!x.has && !pt ? ' none' : '') + (pass && shown && x.has ? (x.v > 0 ? ' ok' : ' ng') : '') + (pass && shown && !x.has && pt ? ' ing' : '') + (!shown ? ' hid' : '') + ((S.inOpen && S.inWho === x.id) || (RM.on && S.rmSel === x.id) ? ' sel' : '');
+    const xf = fzV && x.has && x.v === 0;
+    nd.className = 'row' + (rk === 1 && !xf ? ' r1' : '') + (!x.has && !pt ? ' none' : '') + (pass && shown && x.has ? (x.v > 0 ? ' ok' : ' ng') : '') + (xf && shown ? ' ng' : '') + (pass && shown && !x.has && pt ? ' ing' : '') + (!shown ? ' hid' : '') + ((S.inOpen && S.inWho === x.id) || (RM.on && S.rmSel === x.id) ? ' sel' : '');
     nd.style.setProperty('--c', x.e.color); nd.style.setProperty('--cd', shade(x.e.color));
     nd.style.width = L.colW + 'px'; nd.style.height = (L.rh - L.gap) + 'px';
     nd.style.transform = `translate(${X}px,${Y}px)`;
@@ -1516,23 +1550,25 @@ function renderRows() {
     let chip = '', cc = 'dim', tag = '';
     if (!shown) chip = x.has ? '기록 완료 ✔' : '아직 기록 없음';
     else if (!x.has) chip = x.note || '아직 기록 없음';
+    else if (xf) { chip = '❌ 실패'; cc = 'dn'; }
     else if (rise) {
       const m = rise.mv[x.id], g = rise.gain[x.id];
       chip = [m > 0 ? '▲' + m : m < 0 ? '▼' + (-m) : '', g ? (g > 0 ? '+' : '') + v.fmt(g) : ''].filter(Boolean).join(' · ');
       cc = m > 0 ? 'up' : m < 0 ? 'dn' : '';
       if (rise.top > 0 && m === rise.top) tag = '<span class="tag">⬆ 상승왕</span>';
     } else if (x.rank > 1) {
-      const above = v.list.filter(y => y.has && y.rank < x.rank).pop();
+      const above = v.list.filter(y => y.has && y.rank < x.rank && !(fzV && y.v === 0)).pop();
       if (above && !(S.reveal && !S.reveal.done.has(above.id))) chip = `▲ ${above.rank}위까지 ${v.fmt(Math.abs(above.v - x.v))}`;
       cc = '';
     } else {
-      const next = v.list.find(y => y.has && y.rank > 1);
+      const next = v.list.find(y => y.has && y.rank > 1 && !(fzV && y.v === 0));
       chip = next ? `2위와 ${v.fmt(Math.abs(x.v - next.v))} 차이` : '1등!'; cc = '';
     }
     let chipH = '';
     if (pass && shown) { cc = x.has ? (x.v > 0 ? 'up' : 'dn') : 'dim'; chipH = triesHTML(a, pt) + `<span class="chip ${cc}">${esc(triesText(a, pt))}</span>`; }
     let pct = 0;
-    if (shown && x.has) pct = v.dir === 'high' ? (mx > 0 ? x.v / mx : .06) : (x.v > 0 ? mn / x.v : 1);
+    if (xf) pct = .06;
+    else if (shown && x.has) pct = v.dir === 'high' ? (mx > 0 ? x.v / mx : .06) : (x.v > 0 ? mn / x.v : 1);
     pct = shown && x.has ? Math.max(.06, Math.min(1, pct)) : 0;
     const [num, unit] = splitVal(shown ? (x.has ? v.fmt(x.v) + (pass && x.v > 0 ? '!' : '') : pt ? '도전 중' : '—') : (x.has ? '???' : '—'));
     nd.innerHTML = `<div class="rtag ${rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : ''}">${shown ? (rk || '–') : '?'}</div>
@@ -1577,7 +1613,7 @@ function commitRecord(eid, val) {
   const e = a.entrants.find(x => x.id === eid); if (!e) return;
   // 「가장 좋은 기록」 활동: 같은 라운드에 다시 넣어도 더 좋은 기록만 남겨요 (작을수록 1등이면 작은 기록, 클수록 1등이면 큰 기록)
   const old = r.records[eid];
-  if (keepBest(a) && old != null && !(a.dir === 'low' ? val < old : val > old)) {
+  if (keepBest(a) && old != null && !betterV(a, val, old)) {
     const rr = rowRect(eid); if (rr) floatText(rr, '기존 기록 유지', 'dim');
     toast(val === old ? `${e.label}: 기존 기록과 같아요 (${fmtVal(old, a)})` : `${e.label}: 기존 기록(${fmtVal(old, a)})이 이번 기록(${fmtVal(val, a)})보다 좋아서 그대로 둬요`);
     return false;
@@ -1602,7 +1638,7 @@ function commitRecord(eid, val) {
   S.leaders[key] = newL;
   const better = (x, y) => a.dir === 'low' ? x < y : x > y;
   const others = a.rounds.flatMap(rr => Object.entries(rr.records).filter(([id]) => !(rr === r && id === eid)).map(([, x]) => x)).filter(x => x != null);
-  const isRec = prevBest && better(val, prevBest.v) && others.every(x => better(val, x));
+  const isRec = !isFail(a, val) && prevBest && better(val, prevBest.v) && others.every(x => better(val, x));
   let big = false;
   if (isRec) {
     big = true;
@@ -1801,18 +1837,21 @@ function clockText() {
     const s = swNow(), m = Math.floor(s / 60), r = s - m * 60;
     return { big: m ? `${m}:${r.toFixed(2).padStart(5, '0')}` : r.toFixed(2), small: `${String(m).padStart(2, '0')}:${String(Math.floor(r)).padStart(2, '0')}`, c: 99 };
   }
-  const s = cdNow(), c = Math.ceil(s - 1e-6), t = `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`;
-  return { big: t, small: t, c };
+  const s = cdNow(), c = Math.ceil(s - 1e-6);
+  // 1분 아래로 남으면 「55.21초」처럼 소수 둘째 자리까지 보여 줘요
+  const t = s > 0 && s < 60 ? (Math.floor(s * 100) / 100).toFixed(2) + '초' : `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`;
+  return { big: t, small: t, c, s };
 }
 function updTimer() {
-  const t = clockText(), warn = T.mode === 'cd' && T.run && t.c <= 5;
-  const d = $('#tmD'); if (d && !$('#timer').hidden) { d.textContent = t.big; d.classList.toggle('warn', warn); }
+  const t = clockText(), cdRun = T.mode === 'cd' && T.run, warn = cdRun && t.c <= 5, hurry = cdRun && t.s < 60, h10 = cdRun && t.s <= 10;
+  const d = $('#tmD'); if (d && !$('#timer').hidden) { d.textContent = t.big; d.classList.toggle('warn', warn); d.classList.toggle('hurry', hurry); d.classList.toggle('h10', h10); }
   const b = $('#bClock'); $('#bClockT').textContent = t.small; $('#bClockL').textContent = T.mode === 'sw' ? '스톱워치' : '타이머';
-  b.classList.toggle('run', T.run); b.classList.toggle('warn', warn);
+  b.classList.toggle('run', T.run); b.classList.toggle('warn', warn); b.classList.toggle('hurry', hurry); b.classList.toggle('h10', h10);
   if (T.mode === 'cd' && T.run) {
-    if (t.c !== T.lastSec) { const was = T.lastSec; T.lastSec = t.c; if (t.c <= 5 && t.c > 0) { sfx.tick(t.c <= 3); if (S.scr === 'board') bigNum(String(t.c), t.c <= 3 ? 'red' : ''); } else if (t.c === 10 && was != null) { sfx.warn(); toast('⏳ 10초 남았어요!'); } }
+    if (t.c !== T.lastSec) { const was = T.lastSec; T.lastSec = t.c; if (t.c <= 5 && t.c > 0) { sfx.count(t.c); if (S.scr === 'board') bigNum(String(t.c), t.c <= 3 ? 'red' : ''); } else if (t.c === 10 && was != null) { sfx.warn(); toast('⏳ 10초 남았어요!'); } }
     if (cdNow() <= 0) {
-      T.run = false; T.cdLeft = 0; sfx.buzz(); b.classList.remove('run', 'warn');
+      T.run = false; T.cdLeft = 0; sfx.timeUp(); b.classList.remove('run', 'warn', 'hurry', 'h10');
+      if (d) d.classList.remove('warn', 'hurry', 'h10');
       const sd = $('#side'); sd.classList.remove('end'); void sd.offsetWidth; sd.classList.add('end');
       flashScreen('#ff5a5a'); shake(2); banner('<div class="bn1">⏰ 시간 끝!</div>', 2200, 'red'); remotePush();
     }
@@ -2191,6 +2230,7 @@ function phoneCtl(tv) {
       <button class="btn gold" data-c="end"><span class="nw">🏆 끝내기</span><span class="nw">(시상식)</span></button><button class="btn" data-c="home">🏠 처음 화면</button></div>`;
 }
 // 리모컨 탭: 스톱워치 시간을 바로 기록으로 넣기 (시간 기록 활동에서만)
+function pBetter(tv, x, y) { const fz = tv.kind === 'time'; if (fz && x === 0) return false; if (fz && y === 0) return true; return tv.kb === 'low' ? x < y : x > y; }
 function phoneSwPut(tv) {
   const tm = tv.tm || {};
   if (tv.kind !== 'time' || tm.m !== 'sw') return '';
@@ -2199,7 +2239,8 @@ function phoneSwPut(tv) {
   return `<div class="rmSec">⏱ 스톱워치 기록 넣기</div><div class="rmGrid">
     <div class="rmSwT w">${tm.r ? '⏱ 재는 중… 「기록으로 넣기」를 누르면 멈추고 바로 들어가요' : tm.a > 0 ? '멈춘 시간 <b>' + esc(fmtVal(tm.a, { kind: 'time', unit: '초' })) + '</b>' : '▶ 시작을 눌러 시간을 재세요'}</div>
     <label class="rmWho w">누구 기록? <select id="rmWho" onchange="P.swWho = this.value">${es.map(e => `<option value="${e.id}" ${e.id === P.swWho ? 'selected' : ''}>${esc(e.l)}${e.v != null ? ' ✔ ' + esc(e.f) : ''}</option>`).join('')}</select></label>
-    <button class="btn gold w" data-c="swput" ${go ? '' : 'disabled'}>⏱ 기록으로 넣기</button></div>`;
+    <button class="btn gold w" data-c="swput" ${go ? '' : 'disabled'}>⏱ 기록으로 넣기</button>
+    <button class="btn danger w" data-c="sw0">❌ 실패 (0초)</button></div>`;
 }
 function pnextEmpty(fromId) {
   const es = (P.tv.es || []), i0 = Math.max(0, es.findIndex(e => e.id === fromId));
@@ -2211,7 +2252,7 @@ function psendRec() {
   const tv = P.tv, e = (tv.es || []).find(x => x.id === P.sel); if (!e) return;
   const val = parseVal(P.buf.replace('−', '-'), { kind: tv.kind });
   if (!isFinite(val)) { const d = $('#pinD'); if (d) { d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); } pmsg('숫자를 넣어 주세요'); return; }
-  if (tv.kb && e.v != null && !(tv.kb === 'low' ? val < e.v : val > e.v)) { pmsg(`${e.l}: 기존 기록(${e.f})이 더 좋아서 그대로 둬요`); P.buf = ''; phoneRender(); return; }
+  if (tv.kb && e.v != null && !pBetter(tv, val, e.v)) { pmsg(`${e.l}: 기존 기록(${e.f})이 더 좋아서 그대로 둬요`); P.buf = ''; phoneRender(); return; }
   psend({ k: 'rec', rid: tv.rid, eid: e.id, v: val });
   P.pend[e.id] = val;
   pmsg(`✔ ${e.l} ${tv.kind === 'time' ? fmtTime(val) : trimNum(val) + (tv.unit || '')} 보냈어요`);
@@ -2250,6 +2291,15 @@ $('#remote').addEventListener('click', e => {
   }
   if (c === 'x') { pselect(null); return; }
   if (c === 'del') { if (confirm(`${(tv.es.find(x => x.id === P.sel) || {}).l} ${tv.kind === 'pass' ? '도전 기록' : '기록'}을 지울까요?`)) { psend({ k: 'rec', rid: tv.rid, eid: P.sel, del: 1 }); pmsg('기록을 지웠어요'); } return; }
+  if (c === 'sw0') {
+    const w = $('#rmWho'), eid = w && w.value, e = (tv.es || []).find(x => x.id === eid); if (!e) return;
+    if (e.v != null) {
+      if (tv.kb && !pBetter(tv, 0, e.v)) { pmsg(`${e.l}: 기존 기록(${e.f})이 더 좋아서 그대로 둬요`); return; }
+      if (!tv.kb && !confirm(`${e.l}은(는) 이미 기록(${e.f})이 있어요. 실패(0초)로 바꿀까요?`)) return;
+    }
+    psend({ k: 'rec', rid: tv.rid, eid, v: 0 }); P.pend[eid] = 0; pmsg(`❌ ${e.l} 실패(0초)로 넣었어요`);
+    P.swWho = pnextEmpty(eid) || eid; phoneRender(); return;
+  }
   if (c === 'swput') {
     const w = $('#rmWho'), eid = w && w.value, e = (tv.es || []).find(x => x.id === eid); if (!e) return;
     if (e.v != null && !tv.kb && !confirm(`${e.l}은(는) 이미 기록(${e.f})이 있어요. 새 시간으로 바꿀까요?`)) return;
