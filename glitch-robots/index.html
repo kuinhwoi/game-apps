@@ -199,7 +199,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.31 (2026.12.16)
   </footer>
 </section>
 
@@ -241,7 +241,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.31 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -266,7 +266,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.31 (2026.12.16)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -332,7 +332,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.3 (2026.12.16)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.31 (2026.12.16)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -357,8 +357,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #gdStep{font-family:'Galmuri14',sans-serif;color:var(--muted);font-size:.85em;white-space:nowrap}
 #gdTitle{flex:1;margin:0;font-family:'Galmuri14',sans-serif;font-size:1.45em;color:var(--ye);word-break:keep-all}
 .gdX{background:var(--panel2);border:0;border-radius:12px;font-size:1.1em;padding:.15em .55em}
-#guideCv{width:100%;height:auto;aspect-ratio:640/300;border-radius:12px;background:#121624;display:block}
-#gdText{display:grid;gap:.25em;align-content:start;line-height:1.45;word-break:keep-all;font-size:clamp(15px,1.4vw,27px);min-height:7.4em}
+#guideCv{width:100%;height:auto;aspect-ratio:640/300;border-radius:12px;background:#121624;display:block;margin:0 auto;flex:none}
+#gdText{display:grid;gap:.25em;align-content:start;line-height:1.45;word-break:keep-all;font-size:clamp(15px,1.4vw,27px)}
 #gdText div{padding-left:1.2em;text-indent:-1.2em}
 #gdText div::before{content:'▸ ';color:var(--muted)}
 #gdText b{color:var(--ye)}#gdText b.c{color:var(--cy)}#gdText b.o{color:var(--or)}#gdText b.r{color:var(--rd)}#gdText b.g{color:var(--gr)}
@@ -1989,6 +1989,15 @@ const GUIDE = [
       }
     } },
 ];
+function guideFit() {  // 창 전체(이전·다음 버튼까지)가 스크롤 없이 화면에 들어가도록 그림 크기를 줄임
+  const d = $('#guideDlg'); if (!d.open) return;
+  const tx = $('#gdText'), keep = GD.i; tx.style.minHeight = ''; gcv.style.width = '';
+  let th = 0; GUIDE.forEach(P => { tx.innerHTML = P.text.map(x => `<div>${x}</div>`).join(''); th = Math.max(th, tx.offsetHeight); });
+  tx.style.minHeight = th + 'px'; tx.innerHTML = GUIDE[keep].text.map(x => `<div>${x}</div>`).join('');
+  const over = d.scrollHeight - Math.floor(innerHeight * 0.97) + 14;
+  if (over > 0) gcv.style.width = Math.max(160, (gcv.offsetHeight - over) * 640 / 300) + 'px';
+}
+addEventListener('resize', guideFit);
 function guideShow(i) {
   GD.i = clamp(i, 0, GUIDE.length - 1); GD.t0 = performance.now(); GD.gauge = 30;
   const P = GUIDE[GD.i];
@@ -2004,7 +2013,7 @@ function guideLoop(now) {
   try { GUIDE[GD.i].draw(gg, (now - GD.t0) / 1000, dt); } catch (e) { console.error(e); }
   requestAnimationFrame(guideLoop);
 }
-function guideOpen() { const d = $('#guideDlg'); if (d.open) return; guideShow(0); d.showModal ? d.showModal() : d.setAttribute('open', ''); GD.on = true; GD.last = 0; requestAnimationFrame(guideLoop); }
+function guideOpen() { const d = $('#guideDlg'); if (d.open) return; guideShow(0); d.showModal ? d.showModal() : d.setAttribute('open', ''); guideFit(); GD.on = true; GD.last = 0; requestAnimationFrame(guideLoop); }
 function guideClose() { const d = $('#guideDlg'); GD.on = false; d.close ? d.close() : d.removeAttribute('open'); }
 $('#gdDots').innerHTML = GUIDE.map((_, k) => `<button type="button" aria-label="${k + 1}번째"></button>`).join('');
 [...$('#gdDots').children].forEach((b, k) => b.addEventListener('click', () => guideShow(k)));
