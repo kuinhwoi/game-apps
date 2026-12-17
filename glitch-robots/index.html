@@ -47,6 +47,11 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 .row .lbl{min-width:7em;color:var(--muted)}
 .seg button{font-size:inherit;padding:.3em .8em;border-radius:10px;border:2px solid var(--line);background:var(--panel2);margin:2px}
 .seg button.on{background:var(--cy);color:#00262b;border-color:var(--cy)}
+.advTog{display:block;width:100%;margin-top:.6em;padding:.45em .6em;font-size:inherit;text-align:left;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--muted)}
+.advTog.chg{color:var(--ye);border-color:var(--ye)}
+.advHead{margin:.9em 0 .2em;color:var(--ye);font-weight:700}
+#advBox{border-top:2px solid var(--line);margin-top:.5em;padding-top:.2em}
+.advSeg button.def{border-color:#fff8;border-width:3px}
 .num{display:inline-block;min-width:2.2em;text-align:center;font-size:1.3em;color:var(--ye)}
 .howto{display:grid;gap:.5em;line-height:1.45;word-break:keep-all}
 .howto b{color:var(--ye)}
@@ -201,7 +206,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)
   </footer>
 </section>
 
@@ -219,6 +224,20 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div class="row"><span class="lbl">🔧 퀴즈 상자</span><span class="seg" id="segQuiz"><button data-v="on">켜기</button><button data-v="off">끄기</button></span><span class="note">(고장 로봇이 부품 상자를 찾아 문제를 풀어요)</span></div>
     <div class="row" id="qzRow"><span class="lbl">문제 시트</span><input id="qzUrl" placeholder="구글 시트 주소 (비우면 예시 문제)" autocomplete="off"><span class="seg"><button id="qzLoad" type="button">불러오기</button></span></div>
     <div class="row note" id="qzStat" style="text-align:left"></div>
+    <button id="advTog" class="advTog" type="button" aria-expanded="false"></button>
+    <div id="advBox" class="hidden">
+      <div class="advHead">🔦 점검반 쪽</div>
+      <div class="row"><span class="lbl">배터리 칸 수</span><span class="seg advSeg" data-k="bat"><button data-v="3">3칸</button><button data-v="5">5칸</button><button data-v="7">7칸</button></span><span class="note">(적을수록 헛스캔이 무서워요)</span></div>
+      <div class="row"><span class="lbl">배터리 충전</span><span class="seg advSeg" data-k="rc"><button data-v="0">끄기</button><button data-v="20">20초</button><button data-v="30">30초</button><button data-v="45">45초</button></span><span class="note">(줄어든 배터리가 1칸씩 다시 차는 시간)</span></div>
+      <div class="row"><span class="lbl">점호 쉬는 시간</span><span class="seg advSeg" data-k="cd"><button data-v="15">15초</button><button data-v="20">20초</button><button data-v="30">30초</button></span><span class="note">(점검반장이 다음 점호까지 기다리는 시간)</span></div>
+      <div class="row"><span class="lbl">손전등 거리</span><span class="seg advSeg" data-k="cone"><button data-v="0.8">좁게</button><button data-v="1">보통</button><button data-v="1.25">넓게</button></span><span class="note">(넓을수록 점검반이 잘 찾아요)</span></div>
+      <div class="row"><span class="lbl">스캔 거리</span><span class="seg advSeg" data-k="scan"><button data-v="0.75">짧게</button><button data-v="1">보통</button><button data-v="1.3">길게</button></span><span class="note">(길수록 멀리서도 잡혀요)</span></div>
+      <div class="advHead">🤖 고장 로봇 쪽</div>
+      <div class="row"><span class="lbl">점호 자세 시간</span><span class="seg advSeg" data-k="win"><button data-v="1">1초</button><button data-v="1.5">1.5초</button><button data-v="2.5">2.5초</button></span><span class="note">(점호 때 자세 버튼을 누를 수 있는 시간)</span></div>
+      <div class="row"><span class="lbl">폭주 시간</span><span class="seg advSeg" data-k="burst"><button data-v="5">5초</button><button data-v="8">8초</button><button data-v="12">12초</button></span><span class="note">(길수록 폭주할 때 들키기 쉬워요)</span></div>
+      <div class="row"><span class="lbl">숨는 시간</span><span class="seg advSeg" data-k="hide"><button data-v="6">6초</button><button data-v="10">10초</button><button data-v="15">15초</button></span><span class="note">(시작할 때 점검반이 눈 감는 시간)</span></div>
+      <div class="row"><span class="seg"><button id="advReset" type="button">↺ 기본값으로 되돌리기</button></span><span class="note">(굵은 테두리 = 기본값)</span></div>
+    </div>
   </div>
   <div class="homeBtns">
     <button id="btnCreate" class="big or">방 만들기 ▶</button>
@@ -243,7 +262,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -268,7 +287,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -335,7 +354,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.41 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -479,6 +498,16 @@ const CONFIG = {
   flySec: 1.6,           // 잡혔을 때 날아가는 시간(초)
 };
 const SETTINGS_KEY = 'glitchRobots.settings.v1';
+// ⚙️ 고급 설정 (방 설정에서 고르면 판이 시작될 때 모든 휴대폰에 같은 값이 전해짐: meta.adv)
+const ADV_DEF = { bat: 5, rc: 30, cd: 20, cone: 1, scan: 1, win: 1.5, burst: 8, hide: 6 };
+const CFG0 = { infectBattery: CONFIG.infectBattery, coneRange: CONFIG.coneRange.slice(), scanRange: CONFIG.scanRange.slice() };
+const advOf = o => { const a = Object.assign({}, ADV_DEF); for (const k in ADV_DEF) if (o && typeof o[k] === 'number') a[k] = o[k]; return a; };
+function applyAdv(o) {
+  const a = advOf(o);
+  CONFIG.battery = a.bat; CONFIG.infectBattery = Math.min(CFG0.infectBattery, a.bat); CONFIG.batteryRecharge = a.rc; CONFIG.callCooldown = a.cd;
+  CONFIG.coneRange = CFG0.coneRange.map(x => x * a.cone); CONFIG.scanRange = CFG0.scanRange.map(x => x * a.scan);
+  CONFIG.callWindow = a.win; CONFIG.burstSec = a.burst; CONFIG.hideSec = a.hide;
+}
 
 /* ===================== 테마 (나중에 다른 캐릭터를 추가하는 곳) ===================== */
 const THEMES = {
@@ -838,10 +867,11 @@ const S = {
   npcs: [], seedBuilt: null, me: null, remote: {}, parts: [], seenOut: new Set(), seenFx: new Set(), seenCall: new Set(), annCall: new Set(), bursting: new Map(),
   input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], zoom: null, shakeUntil: 0, flashUntil: 0, mySeen: false, toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
 };
-const settings = Object.assign({ mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '', cls: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const settings = Object.assign({ adv: {}, mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '', cls: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
-const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}`;
+const advChanged = () => { const a = advOf(settings.adv); return Object.keys(ADV_DEF).filter(k => a[k] !== ADV_DEF[k]).length; };
+const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}${advChanged() ? ` · ⚙️ 고급 설정 ${advChanged()}개 바꿈` : ''}`;
 const clsName = c => { c = String(c || '').trim().replace(/반$/, ''); return c ? c + '반' : ''; };
 const roundTag = (m, next) => { const r = ((m && m.round) || 0) + (next ? 1 : 0), c = clsName(m && m.cls != null ? m.cls : settings.cls); return [c, r ? r + '판째' : ''].filter(Boolean).join(' · '); };
 const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
@@ -907,7 +937,7 @@ function onRoom(k) {
 }
 function newRound(m) {
   quizClose();
-  S.seedBuilt = m.seed; S.npcs = makeNPCs(m.seed, m.nn || 80);
+  S.seedBuilt = m.seed; applyAdv(m.adv); S.npcs = makeNPCs(m.seed, m.nn || 80);
   S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null; S.finalAnn = false; S.wasLd = null;
   for (const pid in S.remote) S.remote[pid].buf = [];
   if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random(), seenT: 0, thr: 0, thrX: 0, dist: 0 };
@@ -954,6 +984,7 @@ const Host = {
     const grp = (bot, was) => mix(all.filter(p => (p[0] === 'b') === bot && prev.has(N[p]) === was));
     const order = this.bots.length ? [...grp(false, false), ...grp(true, false), ...grp(false, true), ...grp(true, true)] : [...mix(all.filter(p => !prev.has(N[p]))), ...mix(all.filter(p => prev.has(N[p])))];
     const ns = clamp(settings.seekers, 1, Math.max(1, Math.floor(all.length / 2)));
+    const adv = advOf(settings.adv); applyAdv(adv);
     const roles = {}, bat = {}; let nh = 0;
     order.forEach((pid, i) => { if (i < ns) { roles[pid] = 's'; bat[pid] = CONFIG.battery; } else { roles[pid] = 'h' + ((Math.random() * TH.symptoms.length) | 0); nh++; } });
     this.processed = new Set(); this.lastCallEnd = -99; this.lastCallStart = -99;
@@ -962,7 +993,7 @@ const Host = {
     const ps = order.slice(0, ns).map(p => N[p]);
     Net.update('rooms/' + S.code, { roles, bat, bc: null, out: null, calls: null, fx: null, req: null, qa: null, aw: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null, 'ser/ps': ps });
     S.room.ser = Object.assign({}, S.room.ser, { ps });
-    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, cls: clsName(settings.cls), seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', ld: order[0] || null, gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
+    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, cls: clsName(settings.cls), seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', adv, ld: order[0] || null, gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
     Snd.init();
   },
   onRound(m) {
@@ -986,6 +1017,7 @@ const Host = {
     if (win) Net.update(S.base + 'meta', { st: 'end', win, te: Math.min(t, m.hide + m.dur) });
   },
   recharge(t) {  // 🔋 배터리: 줄어든 점검반은 CONFIG.batteryRecharge초마다 1칸씩 다시 참 (bc = 충전 시작 시각)
+    if (!CONFIG.batteryRecharge) return;  // 고급 설정에서 「끄기」
     const R = S.room.roles || {}, O = S.room.out || {}, B = S.room.bat || {}, C = S.room.bc || {}, upd = {};
     for (const pid in R) {
       if (R[pid] !== 's') continue;
@@ -1659,7 +1691,7 @@ function hud(t) {
   if (isS && me) {
     const b = (S.room.bat || {})[S.pid] || 0, max = me.converted ? CONFIG.infectBattery : CONFIG.battery, bc = (S.room.bc || {})[S.pid];
     $('#bat').textContent = '■'.repeat(b) + '□'.repeat(Math.max(0, max - b));
-    $('#batCd').textContent = b < max && bc != null ? `⚡ ${Math.max(1, Math.ceil(bc + CONFIG.batteryRecharge - t))}초` : '';
+    $('#batCd').textContent = CONFIG.batteryRecharge && b < max && bc != null ? `⚡ ${Math.max(1, Math.ceil(bc + CONFIG.batteryRecharge - t))}초` : '';
     const iLd = m.ld === S.pid; if (S.wasLd == null) S.wasLd = iLd; else if (iLd !== S.wasLd) { S.wasLd = iLd; if (iLd) { toast('👑 이제 내가 점검반장! 점호를 할 수 있어요', 3); buzz(80); } }
     $('#ldLine').innerHTML = !m.ld ? '' : iLd ? '<b style="color:var(--ye)">👑 나는 점검반장</b> · 점호(E)' : `📢 점호는 👑 반장 #${pad2((S.room.num || {})[m.ld] || 0)}`;
     const cd = Math.max(me.callCd, teamCallReady()) - t; const cb = $('#callBtn'); cb.disabled = cd > 0 || t < m.hide; cb.innerHTML = cd > 0 ? `📢<br>${Math.ceil(cd)}초` : '📢<br>점호';
@@ -1676,7 +1708,7 @@ function hud(t) {
 function showReveal(t) {
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
-  if (role === 's') { const ld = S.room.meta && S.room.meta.ld === S.pid; g.drawImage(workerSprite(0, 0, ld ? 1 : 0), 1, 0); $('#revealRole').innerHTML = ld ? '<span style="color:var(--ye)">👑 점검반장</span>' : '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요(' + CONFIG.batteryRecharge + '초마다 1칸씩 다시 차요)! ' + (ld ? '점호는 나만 할 수 있어요. 오른쪽 아래 [📢 점호]를 알맞은 때에 누르세요! ' : '점호는 👑 점검반장만 할 수 있어요. ') + '처음 몇 초는 눈을 감고 기다려요.'; }
+  if (role === 's') { const ld = S.room.meta && S.room.meta.ld === S.pid; g.drawImage(workerSprite(0, 0, ld ? 1 : 0), 1, 0); $('#revealRole').innerHTML = ld ? '<span style="color:var(--ye)">👑 점검반장</span>' : '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요' + (CONFIG.batteryRecharge ? '(' + CONFIG.batteryRecharge + '초마다 1칸씩 다시 차요)' : '') + '! ' + (ld ? '점호는 나만 할 수 있어요. 오른쪽 아래 [📢 점호]를 알맞은 때에 누르세요! ' : '점호는 👑 점검반장만 할 수 있어요. ') + '처음 몇 초는 눈을 감고 기다려요.'; }
   else if (role) { const k = +role[1]; g.drawImage(robotSprite(0, 0, 'dn', 0, 0, 0, 0), 1, 0); $('#revealRole').innerHTML = `<span style="color:var(--cy)">🤖 ${TH.hider}</span>`; $('#revealSym').textContent = '증상: ' + TH.symptoms[k]; $('#revealTip').textContent = S.room.meta && S.room.meta.qz ? '정상 로봇처럼 걸으면서 내 화면에만 보이는 🔧 부품 상자를 찾아 문제를 맞히세요. 푸는 동안은 쪼그려 앉아 렌치를 돌려요. 정상 로봇이 같은 동작을 할 때 함께 열면 안전해요! 맞히면 게이지가 내려가고, 30초 넘게 못 맞히면 게이지가 빨리 차요! 손전등에 비치면 2배로 빨리 차요.' : '정상 로봇처럼 걷고 멈추세요. 손전등에 비치면 게이지가 2배로 빨리 차요! 아무도 안 볼 때 [몰래 고치기]를 꾹! 100%가 되면 8초 동안 폭주해요.'; }
   $('#revealCount').textContent = Math.ceil(-t);
   $('#revealHead').textContent = (S.room.meta && S.room.meta.round ? S.room.meta.round + '판째 · ' : '') + '이번 판 나의 역할';
@@ -2133,6 +2165,10 @@ function openSetup() {
   show('setup');
   const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v], ['#segQuiz', 'quiz', v => v]];
   for (const [sel, key, conv] of segs) for (const b of document.querySelectorAll(sel + ' button')) { b.classList.toggle('on', String(settings[key]) === b.dataset.v); b.onclick = () => { settings[key] = conv(b.dataset.v); saveSettings(); openSetup(); }; }
+  const adv = advOf(settings.adv);
+  for (const sp of document.querySelectorAll('.advSeg')) { const k = sp.dataset.k; for (const b of sp.querySelectorAll('button')) { b.classList.toggle('on', String(adv[k]) === b.dataset.v); b.classList.toggle('def', String(ADV_DEF[k]) === b.dataset.v); b.onclick = () => { settings.adv = Object.assign(advOf(settings.adv), { [k]: Number(b.dataset.v) }); saveSettings(); openSetup(); }; } }
+  const nch = advChanged(), open = !$('#advBox').classList.contains('hidden');
+  $('#advTog').textContent = `⚙️ 고급 설정${nch ? ` · ${nch}개 바꿈` : ''} ${open ? '▾ 접기' : '▸ 펼치기'}`; $('#advTog').classList.toggle('chg', nch > 0); $('#advTog').setAttribute('aria-expanded', open);
   $('#nsVal').textContent = settings.seekers;
   $('#modeHelp').textContent = settings.mode === 'infect' ? '감염 모드: 잡힌 고장 로봇이 그 자리에서 점검반이 돼요. 점검반이 점점 늘어나요!' : '기본 모드: 잡힌 고장 로봇은 고철이 되어 구경해요.';
   $('#setupNet').textContent = netText();
@@ -2145,6 +2181,8 @@ function openSetup() {
 $('#nsDn').onclick = () => { settings.seekers = Math.max(1, settings.seekers - 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#nsUp').onclick = () => { settings.seekers = Math.min(8, settings.seekers + 1); saveSettings(); $('#nsVal').textContent = settings.seekers; };
 $('#btnTv').onclick = () => openSetup();
+$('#advTog').onclick = () => { $('#advBox').classList.toggle('hidden'); openSetup(); };
+$('#advReset').onclick = () => { settings.adv = {}; saveSettings(); openSetup(); };
 function qzStatus(txt, cls) { const el = $('#qzStat'); el.textContent = txt; el.classList.remove('ok', 'err'); if (cls) el.classList.add(cls); loadQuiz.msg = cls ? txt : ''; }
 async function loadQuiz(url) {
   loadQuiz.tried = true; url = (url || '').trim(); settings.quizUrl = url; saveSettings();
