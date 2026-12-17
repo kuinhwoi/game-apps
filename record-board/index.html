@@ -566,7 +566,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.61 (2026.12.17)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.62 (2026.12.17)
 </footer>
 
 <div id="modal"></div>
@@ -2084,6 +2084,7 @@ function remoteCmd(c) {
       }
       if (isPass(a)) return;
       const val = +c.v; if (!isFinite(val)) return;
+      if (c.sw0 && T.mode === 'sw') { if (T.run) sfx.stop(); T.run = false; T.acc = 0; if (S.timerOpen) drawTimer(); updTimer(); }
       commitRecord(c.eid, val);
       break;
     }
@@ -2309,7 +2310,7 @@ $('#remote').addEventListener('click', e => {
     const w = $('#rmWho'), eid = w && w.value, e = (tv.es || []).find(x => x.id === eid); if (!e) return;
     const keep = e.v != null && tv.kb && !pBetter(tv, 0, e.v);
     if (e.v != null && !tv.kb && !confirm(`${e.l}은(는) 이미 기록(${e.f})이 있어요. 실패(0초)로 바꿀까요?`)) return;
-    psend({ k: 'swfail', rid: tv.rid, eid }); P.pend[eid] = 0;
+    psend({ k: 'rec', rid: tv.rid, eid, v: 0, sw0: 1 }); P.pend[eid] = 0; // 예전 TV(v1.6)도 알아듣는 기록 명령 + 스톱워치 0 표시
     pmsg(keep ? `${e.l}: 기존 기록(${e.f})이 더 좋아서 그대로 둬요 · 스톱워치 0` : `❌ ${e.l} 실패(0초)로 넣었어요 · 스톱워치 0`);
     P.swWho = pnextEmpty(eid) || eid; phoneRender(); return;
   }
