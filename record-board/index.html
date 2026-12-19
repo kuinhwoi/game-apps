@@ -426,6 +426,12 @@ body.rmode #deco{display:none}
 .rmGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.rmGrid .btn{font-size:22px;padding:.6em .3em;white-space:normal;word-break:keep-all}
 .rmGrid .w{grid-column:span 2}
 .rmGrid .nw{white-space:nowrap;display:inline-block}
+.rmClk{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px;margin:4px 0 6px;padding:0 14px;background:#0f1730;border:3px solid var(--ol);border-radius:8px;box-sizing:border-box}
+.rmClk .l{font-size:20px;font-weight:700;color:#9fb0dd;white-space:nowrap}
+.rmClk .t{font-size:40px;font-weight:700;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:3px 3px 0 #6b4300;white-space:nowrap}
+.rmClk.run{border-color:#62e38f}.rmClk.run .l{color:#62e38f}
+.rmClk.hurry{border-color:#ff4d4d}.rmClk.hurry .t{animation:hurryD 1s ease-in-out infinite}
+.rmClk.end .t{color:#ff6b6b;text-shadow:3px 3px 0 #4a0000}
 .rmSwT{text-align:center;font-size:19px;font-weight:700;padding:4px 0;color:#dfe8ff}.rmSwT b{font-size:30px;color:var(--gold)}
 .rmWho{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;margin:4px}
 .rmWho select{flex:1;min-width:0;font-size:24px;font-weight:700;background:#0a1430;color:#fff;border:4px solid var(--ol);box-shadow:inset 0 0 0 3px #56688c;padding:.2em .3em;border-radius:0}
@@ -566,7 +572,7 @@ body.rmode #deco{display:none}
 
 <footer class="credit">
   <a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri, 이민서, SIL OFL) ·
-  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.62 (2026.12.17)
+  <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.63 (2026.12.19)
 </footer>
 
 <div id="modal"></div>
@@ -1880,7 +1886,7 @@ function cdAdd(d) {
   if (T.run && T.mode === 'cd') T.cdEnd = Math.max(performance.now() + 1000, T.cdEnd + d * 1000);
   else { T.cdLeft = Math.max(0, T.cdLeft + d); T.cdSet = T.cdLeft; }
   if (d > 0) $('#side').classList.remove('end');
-  updTimer();
+  updTimer(); remotePush();
 }
 function tmReset() { T.run = false; T.acc = 0; T.cdLeft = T.cdSet = 0; $('#side').classList.remove('end'); updTimer(); remotePush(); }
 function tmStop() { cancelAnimationFrame(T.raf); if (T.run) { if (T.mode === 'sw') T.acc = swNow(); else T.cdLeft = cdNow(); } T.run = false; }
@@ -2053,7 +2059,7 @@ function remoteSnap() {
     es: a.entrants.map(e => { const v = r.records[e.id], o = { id: e.id, l: e.label, c: e.color, k: rk[e.id] || 0 }; if (v != null) { o.v = v; o.f = fmtVal(v, a); } if (isPass(a) && r.tries && r.tries[e.id]) o.t = r.tries[e.id]; return o; }),
     nt: isPass(a) ? triesOf(a) : 0,
     veil: S.veil ? 1 : 0, rev: S.reveal ? 1 : 0,
-    tm: { o: S.timerOpen ? 1 : 0, m: T.mode, r: T.run ? 1 : 0, a: Math.round(swNow() * 100) / 100 },
+    tm: { o: S.timerOpen ? 1 : 0, m: T.mode, r: T.run ? 1 : 0, a: Math.round(swNow() * 100) / 100, c: Math.round(cdNow() * 100) / 100 },
   });
 }
 function remotePush() {
@@ -2129,7 +2135,7 @@ function remoteCmd(c) {
 
 /* ---------- 휴대폰 화면 (주소에 ?r=방번호) ---------- */
 const RQ = new URLSearchParams(location.search).get('r');
-const P = { path: '', tv: null, tab: 'rec', sel: null, buf: '', pend: {}, msg: '', msgT: 0 };
+const P = { tvAt: 0, path: '', tv: null, tab: 'rec', sel: null, buf: '', pend: {}, msg: '', msgT: 0 };
 function phoneInit() {
   document.body.classList.add('rmode');
   show('remote');
@@ -2148,7 +2154,7 @@ async function phoneJoin(code) {
     if (!s.exists()) { phoneAsk(`방 ${code}을(를) 찾을 수 없어요.<br>TV에서 「📱 리모컨」을 켰는지, 번호가 맞는지 확인해 주세요.`); return; }
     const me = fref(P.path + '/ph/' + uid()); D.set(me, true); D.onDisconnect(me).remove();
     D.onValue(fref(P.path + '/tv'), sn => {
-      P.tv = sn.exists() ? sn.val() : null;
+      P.tv = sn.exists() ? sn.val() : null; P.tvAt = performance.now();
       if (P.tv) { rmStatus('연결됨', 'ok'); P.pend = {}; } else rmStatus('연결 끊김', 'bad');
       phoneRender(); rmFullBtn();
     });
@@ -2201,7 +2207,7 @@ function phoneRender() {
   if (tv.rev) { body.innerHTML = head + `<div class="rmMsg">🥁 TV에서 순위를 공개하는 중이에요…</div>`; return; }
   if (P.tab === 'ctl') { body.innerHTML = head + tabs + phoneCtl(tv) + `<div class="rmLine" id="rmMsgLine">${esc(P.msg)}</div>`; return; }
   const done = es.filter(e => e.v != null || P.pend[e.id] != null).length;
-  let h = head + tabs;
+  let h = head + tabs + phoneClock(tv, true);
   h += `<div class="rmRound"><button class="btn" data-c="prev">◀</button><div class="rr">${tv.tot ? `종합 · 기록은 ${tv.ri + 1}R에` : `${tv.ri + 1}R${tv.bonus ? ' ×2' : ''}`} <small>${done}/${es.length}</small></div><button class="btn" data-c="next">▶</button></div>`;
   h += `<div class="pgrid ${tv.mode === 'team' ? '' : 'solo'}">` + es.map(e => {
     const pv = P.pend[e.id], has = e.v != null || pv != null;
@@ -2234,7 +2240,7 @@ function phoneCtl(tv) {
       <button class="btn pri" data-c="add">＋ 라운드 추가</button><button class="btn ${tv.tot ? 'on' : ''}" data-c="total">🏆 종합 보기</button>
       ${tv.bok && !tv.tot ? `<button class="btn ${tv.bonus ? 'on' : ''} w" data-c="bonus">⚡ ×2 보너스 ${tv.bonus ? '끄기' : '켜기'}</button>` : ''}
       <button class="btn ${tv.veil ? 'gold' : ''} w" data-c="veil">${tv.veil ? '🎉 순위 공개!' : '🙈 순위 가리기'}</button></div>
-    <div class="rmSec">시계 ${tm.o ? '(TV에 열림)' : ''}</div><div class="rmGrid">
+    <div class="rmSec">시계 ${tm.o ? '(TV에 열림)' : ''}</div>${phoneClock(tv)}<div class="rmGrid">
       <button class="btn ${cd ? 'on' : ''}" data-c="cd">⏳ 타이머</button><button class="btn ${!cd ? 'on' : ''}" data-c="sw">⏱ 스톱워치</button>
       <button class="btn pri" data-c="go">${tm.r ? '⏸ 멈춤' : '▶ 시작'}</button><button class="btn" data-c="reset">↺ 처음으로</button>
       ${cd ? CONFIG.timerPresets.map(s => `<button class="btn" data-pre="${s}">＋${s >= 60 ? s / 60 + '분' : s + '초'}</button>`).join('') + '<button class="btn" data-pre="-10">−10초</button>' : ''}
@@ -2244,6 +2250,27 @@ function phoneCtl(tv) {
       <button class="btn" data-c="undo">↶ 되돌리기</button><button class="btn" data-c="snd">${tv.snd ? '<span class="nw">🔊 TV</span> <span class="nw">소리</span> <span class="nw">끄기</span>' : '<span class="nw">🔇 TV</span> <span class="nw">소리</span> <span class="nw">켜기</span>'}</button>
       <button class="btn gold" data-c="end"><span class="nw">🏆 끝내기</span><span class="nw">(시상식)</span></button><button class="btn" data-c="home">🏠 처음 화면</button></div>`;
 }
+// 리모컨 시계 표시창: TV가 보낸 시간에서 휴대폰이 스스로 이어서 세요(TV와 같은 모양으로 표시)
+function pClockNow(tv) {
+  const tm = tv.tm || {}, dt = tm.r ? (performance.now() - P.tvAt) / 1000 : 0;
+  if (tm.m === 'sw') { const s = tm.a + dt, m = Math.floor(s / 60), r = s - m * 60; return { t: m ? `${m}:${r.toFixed(2).padStart(5, '0')}` : r.toFixed(2), s }; }
+  if (tm.c == null) return null; // 예전 TV(새로고침 전)는 타이머 남은 시간을 보내지 않아요
+  const s = Math.max(0, tm.c - dt), c = Math.ceil(s - 1e-6);
+  return { t: s > 0 && s < 60 ? (Math.floor(s * 100) / 100).toFixed(2) + '초' : `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`, s, cd: 1 };
+}
+function phoneClock(tv, onlyUsed) {
+  const tm = tv.tm || {}, n = pClockNow(tv);
+  if (!n || (onlyUsed && !tm.r && !(n.s > 0))) return '';
+  return `<div class="rmClk" id="rmClk"><span class="l">${tm.m === 'sw' ? '⏱ 스톱워치' : '⏳ 타이머'}</span><span class="t" id="rmClkT">${n.t}</span></div>`;
+}
+function phoneClockTick() {
+  const el = $('#rmClk'), tv = P.tv; if (!el || !tv) return;
+  const tm = tv.tm || {}, n = pClockNow(tv); if (!n) return;
+  const run = tm.r && !(n.cd && n.s <= 0);
+  $('#rmClkT').textContent = n.cd && tm.r && n.s <= 0 ? '시간 끝!' : n.t;
+  el.classList.toggle('run', !!run); el.classList.toggle('hurry', !!(run && n.cd && n.s < 60)); el.classList.toggle('end', !!(n.cd && tm.r && n.s <= 0));
+}
+setInterval(() => { if (P.tv) phoneClockTick(); }, 50);
 // 리모컨 탭: 스톱워치 시간을 바로 기록으로 넣기 (시간 기록 활동에서만)
 function pBetter(tv, x, y) { const fz = tv.kind === 'time'; if (fz && x === 0) return false; if (fz && y === 0) return true; return tv.kb === 'low' ? x < y : x > y; }
 function phoneSwPut(tv) {
