@@ -311,6 +311,52 @@
     padding: 3px 10px; border-radius: 999px;
     background: #2c3147; color: var(--muted);
   }
+  .src-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .src-tab {
+    flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    background: var(--panel2); border: 2px solid var(--line); color: var(--muted);
+    font-size: 16px; font-weight: 800;
+  }
+  .src-tab.on { border-color: var(--accent); color: var(--accent); background: rgba(255,183,3,.08); }
+  .drop-zone {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 22px 16px; border: 3px dashed var(--line); border-radius: 14px;
+    background: rgba(255,255,255,.02); transition: border-color .15s, background .15s; outline: none;
+  }
+  .drop-zone b { font-size: 18px; }
+  .drop-zone span { color: var(--muted); font-size: 14px; }
+  .drop-zone:focus { border-color: var(--accent2); }
+  .drop-zone.over, body.dragging .drop-zone { border-color: var(--accent); background: rgba(255,183,3,.1); }
+  .mine-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; max-height: 460px; overflow-y: auto; }
+  .mine-row {
+    display: grid; grid-template-columns: 30px 84px 1fr 1fr auto; gap: 8px; align-items: center;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px;
+  }
+  .mine-row .n { color: var(--muted); font-weight: 800; text-align: center; }
+  .mine-row img { width: 84px; height: 60px; object-fit: cover; border-radius: 6px; background: #000; }
+  .mine-row input {
+    min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; color: var(--text); font-size: 15px; outline: none;
+  }
+  .mine-row input:focus { border-color: var(--accent2); }
+  .mine-row input.empty { border-color: var(--danger); }
+  .mine-row .acts { display: flex; gap: 4px; }
+  .mine-row .acts button {
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: 14px;
+  }
+  .mine-row .acts button:hover { border-color: var(--accent2); }
+  .mine-row .acts button.del:hover { border-color: var(--danger); color: var(--danger); }
+  .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+  @media (max-width: 620px) {
+    .mine-row { grid-template-columns: 64px 1fr auto; }
+    .mine-row .n { display: none; }
+    .mine-row img { width: 64px; height: 48px; grid-column: 1; grid-row: 1 / 3; }
+    .mine-row .ans { grid-column: 2; grid-row: 1; }
+    .mine-row .top { grid-column: 2; grid-row: 2; }
+    .mine-row .acts { grid-column: 3; grid-row: 1 / 3; flex-direction: column; }
+    .mine-row .acts button { width: 28px; height: 26px; font-size: 12px; }
+  }
   .src-chip.ready { background: rgba(82,214,138,.15); color: var(--good); }
   .ctrl-group { display: contents; }
   .mini-field {
@@ -405,6 +451,36 @@
 
     <div class="card">
       <h2><span class="num">2</span> <span id="loadTitle">문제 불러오기</span></h2>
+      <div class="src-tabs">
+        <button class="src-tab" data-kind="sheet">🌐 구글 시트 · CSV</button>
+        <button class="src-tab" data-kind="mine">🖼️ 내 그림으로 만들기</button>
+      </div>
+      <div id="minePane" class="hidden">
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <b>그림 파일을 여기에 끌어다 놓으세요</b>
+          <span>여러 개를 한 번에 넣을 수 있고, 캡처한 그림은 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣으면 됩니다.</span>
+          <label class="btn primary" style="cursor:pointer">
+            그림 파일 고르기
+            <input id="imgFiles" type="file" accept="image/*" multiple class="hidden">
+          </label>
+        </div>
+        <div id="mineStatus" class="status"></div>
+        <div id="mineList" class="mine-list"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="mineSave" class="btn small">💾 문제 파일로 저장</button>
+          <label class="btn small" style="cursor:pointer">
+            📂 문제 파일 열기
+            <input id="mineOpen" type="file" accept=".json,application/json" class="hidden">
+          </label>
+          <button id="mineClear" class="btn small danger">모두 지우기</button>
+        </div>
+        <div class="hint">
+          파일 이름이 정답 칸에 먼저 들어갑니다(예: <code>고양이.jpg</code> → 고양이). 정답과 주제는 목록에서 고쳐 쓰세요.
+          넣은 그림은 <b>이 컴퓨터의 이 브라우저에만</b> 저장되고 인터넷에 올라가지 않습니다.
+          다른 컴퓨터에서 쓰려면 <b>💾 문제 파일로 저장</b>한 파일을 USB나 메일로 옮긴 뒤 그 컴퓨터에서 <b>📂 문제 파일 열기</b>를 누르세요.
+        </div>
+      </div>
+      <div id="sheetPane">
       <div class="row">
         <input id="sheetUrl" class="field" type="text"
                placeholder="구글 시트 주소를 붙여 넣으세요 (https://docs.google.com/spreadsheets/d/...)">
@@ -433,6 +509,7 @@
         이미지 주소는 인터넷에서 바로 열리는 그림 주소(.jpg, .png 등)나 <b>구글 드라이브 공유 링크</b>를 쓸 수 있습니다.
         드라이브 사진도 "링크가 있는 모든 사용자"로 공유해야 보입니다.
         한 시트에 두 방식의 문제를 탭으로 나눠 두었다면, 쓰려는 탭을 연 상태의 주소를 각각 붙여 넣으세요.
+      </div>
       </div>
     </div>
 
@@ -511,7 +588,7 @@
     <footer class="credit">
       <a href="../">← 수업 게임 앱</a> ·
       제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
-      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.02)
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.19)
     </footer>
   </div>
 </section>
@@ -644,7 +721,9 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   const settings = Object.assign({
     sheetUrls: { tile: '', zoom: '' }, cols: 4, rows: 4, mode: 'select', shuffle: false, sound: true, showTopic: true,
     game: 'tile', zoomStart: 8, zoomSteps: 6, zoomFocus: 'random',
+    srcKind: { tile: 'sheet', zoom: 'sheet' },
   }, loadSettings());
+  settings.srcKind = Object.assign({ tile: 'sheet', zoom: 'sheet' }, settings.srcKind);
   // 예전 버전(두 방식이 시트 주소 하나를 같이 씀) → 타일 뒤집기 주소로 옮긴다
   settings.sheetUrls = Object.assign({ tile: '', zoom: '' }, settings.sheetUrls);
   if (settings.sheetUrl) {
@@ -659,6 +738,12 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     tile: { list: [], label: '', status: ['', ''], loading: false },
     zoom: { list: [], label: '', status: ['', ''], loading: false },
   };
+
+  // 「내 그림으로 만들기」로 직접 넣은 그림 (방식마다 따로)
+  const MINE_MAX_SIDE = 2000;   // 큰 사진은 가로·세로 중 긴 쪽을 이만큼으로 줄여 저장
+  const mine = { tile: [], zoom: [] };          // { id, topic, answer, blob, url }
+  const mineStatus = { tile: ['', ''], zoom: ['', ''] };
+  let renderedMine = null, mineDirty = true, mineSeq = 0;
 
   let zoomStep = 0;           // 현재 확대 단계 (0 = 시작 배율)
   let zoomFocusPt = [0.5, 0.5];
@@ -845,24 +930,246 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   }
 
   // 지금 고른 방식의 시트 주소·상태·문제 수를 화면에 보여 준다
+  // 지금 문제로 쓸 목록: 「내 그림」 탭이면 직접 넣은 그림, 아니면 시트·CSV·샘플
+  function activeList(g) {
+    if (settings.srcKind[g] === 'mine') return mine[g].map(m => ({ topic: m.topic, answer: m.answer, image: m.url }));
+    return sources[g].list;
+  }
+  function activeLabel(g) { return settings.srcKind[g] === 'mine' ? '내 그림' : sources[g].label; }
+
   function renderSource() {
     const g = settings.game, s = sources[g];
-    $('loadTitle').textContent = `${GAME_NAMES[g]} 문제 불러오기`;
+    const kind = settings.srcKind[g];
+    document.querySelectorAll('.src-tab').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+    $('sheetPane').classList.toggle('hidden', kind === 'mine');
+    $('minePane').classList.toggle('hidden', kind !== 'mine');
+    $('loadTitle').textContent = `${GAME_NAMES[g]} 문제 ${kind === 'mine' ? '만들기' : '불러오기'}`;
     if (document.activeElement !== $('sheetUrl')) $('sheetUrl').value = settings.sheetUrls[g] || '';
     const st = $('loadStatus');
     st.textContent = s.status[0];
     st.className = 'status' + (s.status[1] ? ' ' + s.status[1] : '');
     $('loadSheet').disabled = s.loading;
-    $('startBtn').disabled = s.list.length === 0;
-    $('quizInfo').textContent = s.list.length
-      ? `${GAME_NAMES[g]} · ${s.label} · 문제 ${s.list.length}개 준비됨`
-      : `${GAME_NAMES[g]} 문제를 아직 불러오지 않았습니다.`;
+    const n = activeList(g).length;
+    $('startBtn').disabled = n === 0;
+    $('quizInfo').textContent = n
+      ? `${GAME_NAMES[g]} · ${activeLabel(g)} · 문제 ${n}개 준비됨`
+      : kind === 'mine'
+        ? `${GAME_NAMES[g]} · 내 그림을 아직 넣지 않았습니다.`
+        : `${GAME_NAMES[g]} 문제를 아직 불러오지 않았습니다.`;
     document.querySelectorAll('.src-chip').forEach(c => {
-      const n = sources[c.dataset.chip].list.length;
-      c.textContent = n ? `✓ 문제 ${n}개` : '문제 없음';
-      c.classList.toggle('ready', n > 0);
+      const cg = c.dataset.chip, cn = activeList(cg).length;
+      const tag = settings.srcKind[cg] === 'mine' ? '내 그림 ' : '';
+      c.textContent = cn ? `✓ ${tag}문제 ${cn}개` : `${tag}문제 없음`;
+      c.classList.toggle('ready', cn > 0);
+    });
+    const ms = $('mineStatus');
+    ms.textContent = mineStatus[g][0];
+    ms.className = 'status' + (mineStatus[g][1] ? ' ' + mineStatus[g][1] : '');
+    if (renderedMine !== g || mineDirty) renderMineList();
+  }
+
+  // ---------- 내 그림으로 만들기 ----------
+  // 그림은 이 컴퓨터 브라우저의 저장 공간(IndexedDB)에 방식마다 따로 저장한다. 인터넷에 올리지 않는다.
+
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('pictureQuiz', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('mine');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     });
   }
+  async function idbGet(key) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const q = db.transaction('mine').objectStore('mine').get(key);
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  }
+  async function idbPut(key, val) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const t = db.transaction('mine', 'readwrite');
+      t.objectStore('mine').put(val, key);
+      t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  }
+  const saveTimers = {};
+  function saveMine(g, now) {
+    clearTimeout(saveTimers[g]);
+    const run = () => idbPut(g, mine[g].map(({ topic, answer, blob }) => ({ topic, answer, blob })))
+      .catch(err => setMineStatus('⚠️ 이 브라우저에 저장하지 못했습니다(저장 공간 부족일 수 있어요). 💾 문제 파일로 저장해 두세요.', 'err', g));
+    if (now) run(); else saveTimers[g] = setTimeout(run, 400);
+  }
+  async function loadMine() {
+    for (const g of ['tile', 'zoom']) {
+      try {
+        const arr = (await idbGet(g)) || [];
+        mine[g] = arr.filter(x => x && x.blob).map(x => makeItem(x.blob, x.answer, x.topic));
+      } catch { /* 저장 공간을 못 쓰는 브라우저: 이번 창에서만 쓴다 */ }
+    }
+    mineDirty = true; renderSource();
+  }
+  function makeItem(blob, answer = '', topic = '') {
+    return { id: ++mineSeq, blob, answer, topic, url: URL.createObjectURL(blob) };
+  }
+  function setMineStatus(msg, type, g = settings.game) { mineStatus[g] = [msg, type || '']; renderSource(); }
+
+  // 파일 이름 → 정답 (확장자, 앞 번호 "01_", 밑줄 정리)
+  function nameToAnswer(name) {
+    return (name || '').replace(/\.[^.]+$/, '').replace(/^\d+[\s._)-]+(?=\S)/, '').replace(/_+/g, ' ').trim();
+  }
+
+  // 큰 사진은 줄이고 JPEG로 바꿔 저장 공간을 아낀다 (작은 PNG·GIF는 그대로)
+  async function shrinkImage(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch { throw new Error('그림 파일로 열 수 없습니다'); }
+    const w = bmp.width, h = bmp.height, k = Math.min(1, MINE_MAX_SIDE / Math.max(w, h));
+    if (k === 1 && file.size < 1.5e6 && /png|gif|webp|jpeg/.test(file.type)) { bmp.close && bmp.close(); return file; }
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close && bmp.close();
+    return new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', 0.9));
+  }
+
+  async function addImageFiles(files, g = settings.game) {
+    files = [...files].filter(f => f && (f.type || '').startsWith('image/'));
+    if (!files.length) { setMineStatus('그림 파일(.jpg, .png 등)만 넣을 수 있습니다.', 'err', g); return; }
+    if (settings.srcKind[g] !== 'mine') { settings.srcKind[g] = 'mine'; saveSettings(); }
+    setMineStatus(`그림 ${files.length}개를 넣는 중…`, '', g);
+    let ok = 0, bad = 0;
+    for (const f of files) {
+      try {
+        const blob = await shrinkImage(f);
+        const pasted = !f.name || /^image\.(png|jpe?g|gif|webp)$/i.test(f.name);
+        mine[g].push(makeItem(blob, pasted ? '' : nameToAnswer(f.name)));
+        ok++;
+      } catch { bad++; }
+    }
+    mineDirty = true; saveMine(g, true);
+    setMineStatus(`그림 ${ok}개를 넣었습니다.` + (bad ? ` (${bad}개는 열지 못했습니다)` : '') + emptyNote(g), bad ? 'err' : 'ok', g);
+    setTimeout(() => { const l = $('mineList'); l.scrollTop = l.scrollHeight; }, 0);
+  }
+  function emptyNote(g) {
+    const e = mine[g].filter(m => !m.answer.trim()).length;
+    return e ? ` 정답이 빈 문제가 ${e}개 있어요(빨간 칸).` : '';
+  }
+
+  function renderMineList() {
+    const g = settings.game, list = $('mineList');
+    renderedMine = g; mineDirty = false;
+    list.innerHTML = '';
+    mine[g].forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'mine-row';
+      row.innerHTML = `<span class="n">${i + 1}</span><img alt="">
+        <input class="ans" type="text" placeholder="정답을 쓰세요">
+        <input class="top" type="text" placeholder="주제 (없어도 됨)">
+        <span class="acts"><button class="up" title="위로">▲</button><button class="down" title="아래로">▼</button><button class="del" title="지우기">✕</button></span>`;
+      row.querySelector('img').src = m.url;
+      const ans = row.querySelector('.ans'), top = row.querySelector('.top');
+      ans.value = m.answer; top.value = m.topic;
+      ans.classList.toggle('empty', !m.answer.trim());
+      ans.oninput = () => { m.answer = ans.value; ans.classList.toggle('empty', !m.answer.trim()); saveMine(g); };
+      top.oninput = () => { m.topic = top.value; saveMine(g); };
+      const move = d => {
+        const j = i + d; if (j < 0 || j >= mine[g].length) return;
+        [mine[g][i], mine[g][j]] = [mine[g][j], mine[g][i]];
+        mineDirty = true; saveMine(g, true); renderSource();
+      };
+      row.querySelector('.up').onclick = () => move(-1);
+      row.querySelector('.down').onclick = () => move(1);
+      row.querySelector('.del').onclick = () => {
+        URL.revokeObjectURL(m.url); mine[g].splice(i, 1);
+        mineDirty = true; saveMine(g, true);
+        setMineStatus(`${i + 1}번 그림을 지웠습니다.`, '', g);
+      };
+      list.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('.src-tab').forEach(b => b.onclick = () => {
+    settings.srcKind[settings.game] = b.dataset.kind; saveSettings(); renderSource();
+  });
+  $('imgFiles').addEventListener('change', e => { addImageFiles(e.target.files); e.target.value = ''; });
+
+  // 설정 화면 어디에 끌어다 놓아도 「내 그림」에 들어간다
+  let dragDepth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', e => {
+    if (!hasFiles(e) || $('setup').classList.contains('hidden')) return;
+    dragDepth++; document.body.classList.add('dragging');
+    if (settings.srcKind[settings.game] !== 'mine') { settings.srcKind[settings.game] = 'mine'; saveSettings(); renderSource(); }
+  });
+  window.addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+    if ($('setup').classList.contains('hidden')) return;
+    addImageFiles(e.dataTransfer.files);
+  });
+  // Ctrl+V: 캡처한 그림 붙여넣기
+  document.addEventListener('paste', e => {
+    if ($('setup').classList.contains('hidden')) return;
+    const imgs = [...(e.clipboardData?.items || [])].filter(it => it.kind === 'file' && it.type.startsWith('image/')).map(it => it.getAsFile());
+    if (!imgs.length) return;
+    e.preventDefault();
+    addImageFiles(imgs);
+  });
+
+  $('mineClear').onclick = () => {
+    const g = settings.game;
+    if (!mine[g].length) return;
+    if (!confirm(`${GAME_NAMES[g]}에 넣은 그림 ${mine[g].length}개를 모두 지울까요?\n(먼저 💾 문제 파일로 저장해 두면 나중에 다시 열 수 있어요)`)) return;
+    mine[g].forEach(m => URL.revokeObjectURL(m.url));
+    mine[g] = []; mineDirty = true; saveMine(g, true);
+    setMineStatus('모두 지웠습니다.', '', g);
+  };
+
+  // 💾 문제 파일: 그림과 정답·주제를 파일 하나(.json)에 담는다
+  const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  $('mineSave').onclick = async () => {
+    const g = settings.game;
+    if (!mine[g].length) { setMineStatus('저장할 그림이 없습니다. 먼저 그림을 넣어 주세요.', 'err', g); return; }
+    setMineStatus('문제 파일을 만드는 중…', '', g);
+    const items = [];
+    for (const m of mine[g]) items.push({ topic: m.topic, answer: m.answer, image: await blobToDataUrl(m.blob) });
+    const data = { app: 'pictureQuiz', version: 1, game: g, items };
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const name = `그림퀴즈_${g === 'zoom' ? '확대' : '타일'}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setMineStatus(`"${name}" 파일로 저장했습니다(다운로드 폴더). 다른 컴퓨터에서 📂 문제 파일 열기로 불러오세요.`, 'ok', g);
+  };
+  $('mineOpen').addEventListener('change', async e => {
+    const f = e.target.files[0], g = settings.game;
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const items = Array.isArray(data) ? data : data.items;
+      if (!Array.isArray(items)) throw new Error('그림 맞추기 퀴즈 문제 파일이 아닙니다.');
+      let n = 0;
+      for (const it of items) {
+        if (!it || typeof it.image !== 'string' || !it.image.startsWith('data:image/')) continue;
+        const blob = await (await fetch(it.image)).blob();
+        mine[g].push(makeItem(blob, String(it.answer || ''), String(it.topic || '')));
+        n++;
+      }
+      if (!n) throw new Error('파일 안에 그림이 없습니다.');
+      mineDirty = true; saveMine(g, true);
+      setMineStatus(`"${f.name}"에서 그림 문제 ${n}개를 목록 뒤에 넣었습니다.` + emptyNote(g), 'ok', g);
+    } catch (err) {
+      setMineStatus('문제 파일을 열지 못했습니다: ' + err.message, 'err', g);
+    }
+  });
 
   $('loadSample').onclick = () => {
     setQuiz(SAMPLE.slice(), '샘플 퀴즈');
@@ -1024,7 +1331,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   };
 
   function startGame() {
-    quiz = sources[settings.game].list;
+    quiz = activeList(settings.game);
     if (!quiz.length) return;
     order = quiz.map((_, i) => i);
     if (settings.shuffle) shuffleArr(order);
@@ -1463,6 +1770,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     if (url) loadFromSheet(url, g);
   });
   renderSource();
+  loadMine();
 })();
 </script>
 </body>
