@@ -206,7 +206,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)
   </footer>
 </section>
 
@@ -262,7 +262,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -287,7 +287,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -354,7 +354,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.5 (2026.12.17)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -1252,10 +1252,12 @@ function sendMe(t) {
   Net.set(S.base + 'p/' + S.pid, `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.a},${d},${t.toFixed(2)},${role === 's' ? 0 : Math.min(9, (me.gauge / 10) | 0)}`);
 }
 /* ---- 🔧 부품 상자(퀴즈) ---- */
+// 고르게 섞기: 학생마다 문제 순서가 다르고, 보기 순서도 열 때마다 다름
+function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quizInit(me, m) {
   me.boxes = []; me.bseq = 0; me.lastGood = m.hide; me.slowUntil = 0; me.qPos = 0;
   const n = S.room.qz.length, r = mulberry32((m.seed ^ hashStr(S.pid) ^ 0x5bd1) >>> 0);
-  me.qOrder = [...Array(n).keys()].sort(() => r() - 0.5);
+  me.qOrder = shuffle([...Array(n).keys()], r); me.qRng = r;
   for (let i = 0; i < CONFIG.quiz.perPlayer; i++) me.boxes.push(quizNewBox(me));
 }
 function quizNewBox(me) {
@@ -1274,8 +1276,12 @@ function quizOpen() {
   const me = S.me, t = gameT(), m = S.room.meta; if (!me || !m || !m.qz || me.quiz || me.burstUntil > t || activeCall(t)) return;
   const role = myRole(); if (!role || role[0] !== 'h' || (S.room.out || {})[S.pid]) return;
   const bi = quizNear(me); if (bi < 0 || !S.room.qz.length) return;
-  const qi = me.qOrder[me.qPos++ % me.qOrder.length], q = S.room.qz[qi]; if (!q) return;
-  const opts = q.slice(1).map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - 0.5);
+  if (me.qPos >= me.qOrder.length) {  // 문제를 한 바퀴 다 풀면 순서를 새로 섞음 (방금 푼 문제가 바로 다시 나오지 않게)
+    const last = me.qOrder[me.qOrder.length - 1]; me.qOrder = shuffle(me.qOrder.slice(), me.qRng || Math.random); me.qPos = 0;
+    if (me.qOrder.length > 1 && me.qOrder[0] === last) [me.qOrder[0], me.qOrder[1]] = [me.qOrder[1], me.qOrder[0]];
+  }
+  const qi = me.qOrder[me.qPos++], q = S.room.qz[qi]; if (!q) return;
+  const opts = shuffle(q.slice(1).map((txt, i) => ({ txt, ok: i === 0 })));  // 보기 순서는 열 때마다 새로 섞음
   me.quiz = { bi, qi, opts }; S.input.release = false; $('#relBtn').classList.remove('on');
   $('#quizQ').textContent = q[0]; const box = $('#quizOpts'); box.innerHTML = '';
   opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${o.txt}`; b.addEventListener('pointerdown', e => { e.preventDefault(); quizAnswer(i); }); box.append(b); });
