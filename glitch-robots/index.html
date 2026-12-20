@@ -554,7 +554,7 @@ async function sheetTabs(id) {
     const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`, { cache: 'no-store' }); if (!res.ok) return [];
     const t = await res.text(), out = [];
     for (const m of t.matchAll(/items\.push\(\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*?gid=(\d+)/g)) { let name = m[1]; try { name = JSON.parse('"' + m[1] + '"'); } catch (e) { } if (!out.some(x => x.gid === m[2])) out.push({ name, gid: m[2] }); }
-    return out;
+    return out.filter(x => !/사용\s*법|사용\s*방법/.test(x.name));  // 「사용법」 탭은 문제가 아니므로 뺌
   } catch (e) { return []; }
 }
 function sheetCsvUrl(url, gidOver) {
@@ -2219,7 +2219,7 @@ async function loadQuiz(url, pickGid) {
   const tabs = id ? loadQuiz.tabs || [] : [], has = g => g != null && tabs.some(x => x.gid === String(g));
   let gid = pickGid;
   if (gid == null && id && url === prevUrl && settings.quizTabSheet === id && (has(settings.quizTab) || !tabs.length)) gid = settings.quizTab;  // 지난번에 고른 탭
-  if (gid == null && urlGid != null) gid = urlGid;  // 주소에 든 탭
+  if (gid == null && urlGid != null && (has(urlGid) || !tabs.length)) gid = urlGid;  // 주소에 든 탭 (사용법 탭이면 건너뜀)
   if (gid == null && tabs.length) gid = tabs[0].gid;  // 첫 번째 탭
   const tabName = (tabs.find(x => x.gid === String(gid)) || {}).name;
   qzTabsRender(tabs, gid);
