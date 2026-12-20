@@ -38,6 +38,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #homeArt{width:min(92vw,960px);height:auto}
 #joinBox{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #qzUrl{font-size:inherit;flex:1;min-width:min(100%,16em);padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
+#qzTabs:empty{display:none}#qzTabs .seg button{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qzStat.err{color:var(--rd)}#qzStat.ok{color:var(--gr)}
 #codeIn{font-size:clamp(30px,3vw,56px);width:7em;text-align:center;padding:.3em;border-radius:12px;border:3px solid var(--cy);background:#0f1320;letter-spacing:.2em}
 .note{color:var(--muted);text-align:center;margin:0;word-break:keep-all;line-height:1.5;max-width:60em}
@@ -206,7 +207,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.52 (2026.12.20)
   </footer>
 </section>
 
@@ -223,6 +224,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
     <div class="row"><span class="lbl">게이지 속도</span><span class="seg" id="segGauge"><button data-v="slow">느리게</button><button data-v="normal">보통</button><button data-v="fast">빠르게</button></span><span class="note">(보통: 처음 30초 → 끝 무렵 20초에 가득)</span></div>
     <div class="row"><span class="lbl">🔧 퀴즈 상자</span><span class="seg" id="segQuiz"><button data-v="on">켜기</button><button data-v="off">끄기</button></span><span class="note">(고장 로봇이 부품 상자를 찾아 문제를 풀어요)</span></div>
     <div class="row" id="qzRow"><span class="lbl">문제 시트</span><input id="qzUrl" placeholder="구글 시트 주소 (비우면 예시 문제)" autocomplete="off"><span class="seg"><button id="qzLoad" type="button">불러오기</button></span></div>
+    <div class="row" id="qzTabs"></div>
     <div class="row note" id="qzStat" style="text-align:left"></div>
     <button id="advTog" class="advTog" type="button" aria-expanded="false"></button>
     <div id="advBox" class="hidden">
@@ -262,7 +264,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.52 (2026.12.20)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -287,7 +289,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.52 (2026.12.20)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -354,7 +356,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.51 (2026.12.19)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.52 (2026.12.20)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -545,8 +547,19 @@ const SAMPLE_Q = [
   ['지구가 자전하는 방향은?', '서쪽 → 동쪽', '동쪽 → 서쪽', '북쪽 → 남쪽'],
   ['산성 용액에 푸른색 리트머스 종이를 넣으면?', '붉은색으로 변함', '그대로 푸른색', '노란색으로 변함'],
 ];
-function sheetCsvUrl(url) {
+// 📑 시트 안의 탭 목록: 공개 화면(htmlview)에서 탭 이름과 번호(gid)를 읽음. 못 읽으면 [] → 주소에 든 탭을 그대로 씀
+const sheetId = url => { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); return m && m[1] !== 'e' ? m[1] : null; };
+async function sheetTabs(id) {
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`, { cache: 'no-store' }); if (!res.ok) return [];
+    const t = await res.text(), out = [];
+    for (const m of t.matchAll(/items\.push\(\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*?gid=(\d+)/g)) { let name = m[1]; try { name = JSON.parse('"' + m[1] + '"'); } catch (e) { } if (!out.some(x => x.gid === m[2])) out.push({ name, gid: m[2] }); }
+    return out;
+  } catch (e) { return []; }
+}
+function sheetCsvUrl(url, gidOver) {
   url = (url || '').trim(); if (!url) throw new Error('구글 시트 주소를 넣어 주세요.');
+  if (gidOver != null) url = url.replace(/[#&?]gid=\d+/g, '') + '#gid=' + gidOver;
   let m = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
   if (m) { const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1]; return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${gid ? '&gid=' + gid : ''}`; }
   m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -2178,7 +2191,7 @@ function openSetup() {
   $('#nsVal').textContent = settings.seekers;
   $('#modeHelp').textContent = settings.mode === 'infect' ? '감염 모드: 잡힌 고장 로봇이 그 자리에서 점검반이 돼요. 점검반이 점점 늘어나요!' : '기본 모드: 잡힌 고장 로봇은 고철이 되어 구경해요.';
   $('#setupNet').textContent = netText();
-  $('#qzRow').classList.toggle('hidden', settings.quiz !== 'on'); $('#qzStat').classList.toggle('hidden', settings.quiz !== 'on');
+  $('#qzRow').classList.toggle('hidden', settings.quiz !== 'on'); $('#qzTabs').classList.toggle('hidden', settings.quiz !== 'on'); $('#qzStat').classList.toggle('hidden', settings.quiz !== 'on');
   if (document.activeElement !== $('#qzUrl')) $('#qzUrl').value = settings.quizUrl || '';
   if (document.activeElement !== $('#clsIn')) $('#clsIn').value = settings.cls || '';
   if (settings.quiz === 'on' && settings.quizUrl && !loadQuiz.tried) loadQuiz(settings.quizUrl); else if (!loadQuiz.busy && !loadQuiz.msg) qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요. 내 문제를 쓰려면 구글 시트(열: 문제, 정답, 오답1, 오답2)를 "링크가 있는 모든 사용자"로 공유하고 주소를 넣으세요.`, '');
@@ -2190,17 +2203,34 @@ $('#btnTv').onclick = () => openSetup();
 $('#advTog').onclick = () => { $('#advBox').classList.toggle('hidden'); openSetup(); };
 $('#advReset').onclick = () => { settings.adv = {}; saveSettings(); openSetup(); };
 function qzStatus(txt, cls) { const el = $('#qzStat'); el.textContent = txt; el.classList.remove('ok', 'err'); if (cls) el.classList.add(cls); loadQuiz.msg = cls ? txt : ''; }
-async function loadQuiz(url) {
-  loadQuiz.tried = true; url = (url || '').trim(); settings.quizUrl = url; saveSettings();
-  if (!url) { Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; loadQuiz.msg = ''; qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요.`, 'ok'); return; }
-  let csv; try { csv = sheetCsvUrl(url); } catch (e) { qzStatus(e.message, 'err'); return; }
+function qzTabsRender(tabs, gid) {
+  const box = $('#qzTabs'); box.innerHTML = ''; if (tabs.length < 2) return;
+  const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = '📑 시트 탭'; box.append(lb);
+  const sg = document.createElement('span'); sg.className = 'seg';
+  for (const tb of tabs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = tb.name; b.title = tb.name; b.classList.toggle('on', tb.gid === String(gid)); b.onclick = () => loadQuiz(settings.quizUrl, tb.gid); sg.append(b); }
+  box.append(sg);
+}
+async function loadQuiz(url, pickGid) {
+  loadQuiz.tried = true; url = (url || '').trim(); const prevUrl = settings.quizUrl; settings.quizUrl = url; saveSettings();
+  if (!url) { $('#qzTabs').innerHTML = ''; Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; loadQuiz.msg = ''; qzStatus(`예시 과학 문제 ${SAMPLE_Q.length}개를 써요.`, 'ok'); return; }
   loadQuiz.busy = true; qzStatus('불러오는 중…', '');
+  const id = sheetId(url), urlGid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
+  if (id && loadQuiz.tabsFor !== id) { loadQuiz.tabs = await sheetTabs(id); loadQuiz.tabsFor = id; }
+  const tabs = id ? loadQuiz.tabs || [] : [], has = g => g != null && tabs.some(x => x.gid === String(g));
+  let gid = pickGid;
+  if (gid == null && id && url === prevUrl && settings.quizTabSheet === id && (has(settings.quizTab) || !tabs.length)) gid = settings.quizTab;  // 지난번에 고른 탭
+  if (gid == null && urlGid != null) gid = urlGid;  // 주소에 든 탭
+  if (gid == null && tabs.length) gid = tabs[0].gid;  // 첫 번째 탭
+  const tabName = (tabs.find(x => x.gid === String(gid)) || {}).name;
+  qzTabsRender(tabs, gid);
+  let csv; try { csv = sheetCsvUrl(url, id && gid != null ? gid : null); } catch (e) { loadQuiz.busy = false; qzStatus(e.message, 'err'); return; }
   try {
     const res = await fetch(csv, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
     const text = await res.text(); if (/^\s*<!DOCTYPE|<html/i.test(text)) throw new Error('시트가 공개되어 있지 않아요. 공유를 "링크가 있는 모든 사용자"로 바꿔 주세요.');
     const list = rowsToQuiz(parseCSV(text.replace(/^\uFEFF/, '')));
-    if (!list.length) throw new Error('문제를 찾지 못했어요. 첫 줄에 문제, 정답, 오답1, 오답2 열이 있는지 확인해 주세요.');
-    Host.quizList = list; Host.quizFromSheet = true; qzStatus(`✅ 구글 시트에서 문제 ${list.length}개를 불러왔어요.`, 'ok');
+    if (!list.length) throw new Error(`${tabName ? `「${tabName}」 탭에서 ` : ''}문제를 찾지 못했어요. 첫 줄에 문제, 정답, 오답1, 오답2 열이 있는지 확인해 주세요.`);
+    Host.quizList = list; Host.quizFromSheet = true; qzStatus(`✅ ${tabName ? `「${tabName}」 탭에서` : '구글 시트에서'} 문제 ${list.length}개를 불러왔어요.`, 'ok');
+    if (id && gid != null) { settings.quizTab = String(gid); settings.quizTabSheet = id; saveSettings(); }
   } catch (e) { Host.quizList = SAMPLE_Q; Host.quizFromSheet = false; qzStatus((e instanceof TypeError ? '시트를 불러오지 못했어요. 인터넷 연결과 공유 설정을 확인해 주세요.' : e.message) + ' (지금은 예시 문제를 써요)', 'err'); }
   loadQuiz.busy = false;
 }
