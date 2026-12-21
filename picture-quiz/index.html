@@ -463,6 +463,68 @@
     .bottombar { justify-content: center; }
     .bottombar .grow { display: none; }
   }
+
+  /* ---------- 📱 교사용 휴대폰 리모컨 ---------- */
+  .icon-btn.rm-on { border-color: var(--good); color: var(--good); width: auto; padding: 0 10px; }
+  .rm-modal { position: fixed; inset: 0; background: #000b; z-index: 45; display: grid; place-items: center; }
+  .rm-modal .box {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px 28px; width: min(860px, 94vw); max-height: 94vh; overflow: auto;
+  }
+  .rm-modal h3 { margin: 0 0 14px; font-size: 26px; }
+  .rm-q { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+  .rm-q .qr { background: #fff; border-radius: 12px; padding: 10px; width: 300px; height: 300px; flex: none; }
+  .rm-q .qr svg { width: 100%; height: 100%; display: block; }
+  .rm-q .info { flex: 1; min-width: 260px; font-size: 18px; line-height: 1.6; }
+  .rm-q ol { margin: 6px 0 10px; padding-left: 1.3em; }
+  .rm-code { font-size: 15px; color: var(--muted); word-break: break-all; }
+  .rm-code b { color: var(--accent2); font-size: 20px; letter-spacing: 1px; }
+  .rm-warn { background: #3a2a12; border: 1px solid #7a5a1e; color: #ffd98a; border-radius: 10px; padding: 10px 12px; font-size: 15px; margin-top: 10px; }
+  .rm-acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .rm-acts .left { margin-right: auto; }
+  .btn.danger { border-color: var(--danger); color: var(--danger); }
+
+  /* 휴대폰 화면 (주소에 ?r=방번호) */
+  #remote { display: none; }
+  body.rmode { overflow: auto; }
+  body.rmode #setup, body.rmode #game { display: none !important; }
+  body.rmode #remote { display: block; max-width: 560px; margin: 0 auto; padding: 10px 12px 40px; }
+  .pr-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+  .pr-top b { flex: 1; text-align: center; font-size: 16px; }
+  .pr-st { color: var(--muted); }
+  .pr-st.ok { color: var(--good); } .pr-st.bad { color: var(--danger); }
+  .pr-top .btn { padding: 8px 12px; font-size: 15px; }
+  .pr-msg { text-align: center; color: var(--muted); font-size: 17px; line-height: 1.7; padding: 26px 8px; }
+  .pr-join { display: flex; gap: 8px; }
+  .pr-join input { flex: 1; min-width: 0; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 20px; }
+  .pr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 6px; }
+  .pr-head b { color: var(--text); font-size: 20px; }
+  .pr-ans {
+    background: var(--panel); border: 2px solid var(--accent); border-radius: 16px;
+    padding: 12px 14px; text-align: center; margin-bottom: 10px; cursor: pointer; user-select: none;
+  }
+  .pr-ans .lab { color: var(--muted); font-size: 14px; }
+  .pr-ans .a { color: var(--accent); font-size: 40px; font-weight: 900; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; margin: 2px 0 6px; }
+  .pr-ans img { max-width: 100%; max-height: 26vh; border-radius: 10px; display: block; margin: 0 auto; }
+  .pr-ans.hid { border-style: dashed; border-color: var(--line); }
+  .pr-ans.hid .a { color: var(--muted); font-size: 22px; padding: 18px 0; }
+  .pr-next { color: var(--muted); font-size: 15px; text-align: center; margin: -2px 0 10px; }
+  .pr-next b { color: var(--text); }
+  .pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .pr-grid .w { grid-column: 1 / -1; }
+  .pr-grid .btn, .pr-big { font-size: 19px; padding: 15px 8px; white-space: normal; word-break: keep-all; min-height: 58px; }
+  .btn.good { background: var(--good); border-color: var(--good); color: #10331f; }
+  .pr-sec { color: var(--muted); font-size: 14px; margin: 14px 0 6px; display: flex; justify-content: space-between; }
+  .pr-tiles { display: grid; gap: 4px; margin-bottom: 8px; }
+  .pr-tiles button { border: 1px solid var(--line); background: var(--panel2); border-radius: 7px; padding: 0; aspect-ratio: 1.25; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .pr-tiles button.op { background: transparent; color: #555b72; border-style: dashed; }
+  .pr-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .pr-pad .btn { font-size: 22px; padding: 12px 0; }
+  .pr-buf { grid-column: 1 / -1; text-align: center; font-size: 28px; font-weight: 900; color: var(--accent2); min-height: 40px; background: var(--panel2); border-radius: 10px; padding: 4px; }
+  .pr-list { display: flex; flex-direction: column; gap: 4px; }
+  .pr-list button { text-align: left; border: 1px solid var(--line); background: var(--panel2); border-radius: 9px; padding: 9px 12px; font-size: 16px; cursor: pointer; }
+  .pr-list button.cur { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+  .pr-line { text-align: center; color: var(--accent2); min-height: 22px; font-size: 15px; margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -624,13 +686,14 @@
 
     <div class="start-bar">
       <span class="info" id="quizInfo">불러온 퀴즈가 없습니다.</span>
+      <button id="rmSetupBtn" class="btn" type="button" title="휴대폰에 정답을 띄우고 퀴즈를 넘겨요">📱 교사용 리모컨</button>
       <button id="printBtn" class="btn" disabled>🖨️ 문제·정답 표</button>
       <button id="startBtn" class="btn primary" disabled>퀴즈 시작 ▶</button>
     </div>
     <footer class="credit">
       <a href="../">← 수업 게임 앱</a> ·
       제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
-      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.19)
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.21)
     </footer>
   </div>
 </section>
@@ -670,6 +733,7 @@
 <p><b>「그림 맞추기 퀴즈」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
 <p class="cpy-s">화면 디자인, 문구, 퀴즈 진행 방식, 프로그램 코드는 제작자가 만들었습니다.</p>
 <p class="cpy-s">샘플 퀴즈의 사진(고양이, 에펠탑, 모나리자, 해바라기)은 Wikimedia Commons에서 불러오며, 각 사진의 사용 조건을 따릅니다. 선생님이 구글 시트에 넣은 사진은 그 사진의 사용 조건을 따릅니다.</p>
+<p class="cpy-s">교사용 휴대폰 리모컨: QR 코드 만들기 qrcode-generator(MIT 라이선스), 휴대폰 연결 Google Firebase.</p>
 <h4 class="cpy-ok">✅ 자유롭게 할 수 있어요</h4>
 <ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li><li>이 앱의 주소(링크)를 나누기</li><li>화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)</li></ul>
 <h4 class="cpy-no">⛔ 허락 없이 할 수 없어요</h4>
@@ -687,6 +751,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     <div class="q-count" id="qCount">1 / 1</div>
     <div class="topic" id="topic"></div>
     <div class="tools">
+      <button class="icon-btn" id="rmGameBtn" title="교사용 휴대폰 리모컨">📱</button>
       <button class="icon-btn" id="helpBtn" title="단축키 (H)">⌨️</button>
       <button class="icon-btn" id="fsBtn" title="전체 화면 (F)">⛶</button>
       <button class="icon-btn" id="setupBtn" title="설정으로">⚙️</button>
@@ -754,6 +819,18 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     <div style="text-align:right;margin-top:14px"><button class="btn" id="helpClose">닫기</button></div>
   </div>
 </div>
+
+<div class="rm-modal hidden" id="rmModal"><div class="box" id="rmBox"></div></div>
+
+<!-- 휴대폰 리모컨 화면 (주소에 ?r=방번호 를 붙여 열면 이 화면만 보여요) -->
+<section id="remote">
+  <div class="pr-top">
+    <span class="pr-st" id="prSt">● 연결 중…</span>
+    <b id="prRoom">📱 교사용 리모컨</b>
+    <button class="btn" id="prHide" type="button">🙈 정답 가리기</button>
+  </div>
+  <div id="prBody"></div>
+</section>
 
 <div class="toast hidden" id="toast"></div>
 
@@ -1876,6 +1953,313 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       if (type === 'tada') { tone(523, 0, 0.2); tone(659, 0.12, 0.2); tone(784, 0.24, 0.35); tone(1047, 0.36, 0.5); }
     } catch {}
   }
+
+  /* ---------- 📱 교사용 휴대폰 리모컨 ----------
+     「도전! 기록판」과 같은 방식: TV가 Firebase에 방(rooms/pq+번호4자리+비밀글자6자리)을 열고
+     지금 화면 상태(정답 포함)를 tv에 올리면, 휴대폰이 그걸 보고 cmd에 명령을 보내요.
+     · 정답이 오가므로 방 이름 끝에 비밀 글자를 붙여 QR을 찍은 휴대폰만 들어오게 해요(방 번호만으로는 못 들어옴).
+     · 휴대폰이 연결되면 QR 창은 저절로 닫혀요. TV 창을 닫거나 「리모컨 끄기」를 누르면 방을 지워요.
+     · TV가 새로고침 전 옛 버전일 수 있으니, 명령 이름을 새로 만들 때는 옛 TV가 무시해도 문제없게 할 것. */
+  const FB_CONFIG = {               // 「고장 로봇」·「도전! 기록판」과 같은 Firebase (rooms/pq… 아래만 씀)
+    apiKey: "AIzaSyDyobBR-22mLA02pKFiyNnfcHOIK2kJpi0",
+    authDomain: "glitch-robots.firebaseapp.com",
+    databaseURL: "https://glitch-robots-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "glitch-robots",
+    storageBucket: "glitch-robots.firebasestorage.app",
+    messagingSenderId: "169707546801",
+    appId: "1:169707546801:web:ef8e5d0d9d42182df59a90",
+  };
+  const RM = { on: false, id: '', path: '', offs: [], last: '', poll: 0, phones: 0 };
+  let FB = null;
+  async function fbInit() {
+    if (FB) return FB;
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A, D, U] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js'), import(base + 'firebase-auth.js')]);
+    const app = A.initializeApp(FB_CONFIG);
+    await U.signInAnonymously(U.getAuth(app));
+    FB = { D, db: D.getDatabase(app) };
+    return FB;
+  }
+  const fref = p => FB.D.ref(FB.db, p);
+  function loadQR() {
+    if (window.qrcode) return Promise.resolve();
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  const RM_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const rmKey = () => { let k = ''; const a = new Uint32Array(6); crypto.getRandomValues(a); a.forEach(v => { k += RM_CHARS[v % RM_CHARS.length]; }); return k; };
+  const remoteURL = () => location.origin + location.pathname + '?r=' + RM.id;
+
+  function openRmModal(html) { $('rmBox').innerHTML = html; $('rmModal').classList.remove('hidden'); }
+  function closeRmModal() { $('rmModal').classList.add('hidden'); }
+  $('rmModal').addEventListener('click', e => { if (e.target === $('rmModal')) closeRmModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rmModal').classList.contains('hidden')) closeRmModal(); }, true);
+
+  async function remoteOpen() {
+    if (RM.on) { remoteModal(); return; }
+    openRmModal('<h3>📱 교사용 리모컨</h3><p>연결하는 중이에요…</p>');
+    try {
+      const { D } = await fbInit();
+      let code = '';
+      for (let k = 0; k < 8; k++) {
+        code = String(1000 + Math.floor(Math.random() * 9000)) + '-' + rmKey();
+        const s = await D.get(fref('rooms/pq' + code.replace('-', '')));
+        if (!s.exists()) break;
+      }
+      RM.id = code; RM.path = 'rooms/pq' + code.replace('-', ''); RM.phones = 0;
+      const snap = remoteSnap(); RM.last = JSON.stringify(snap);
+      await D.set(fref(RM.path), { tv: snap, t: D.serverTimestamp() });
+      D.onDisconnect(fref(RM.path)).remove();
+      RM.on = true;
+      RM.offs.push(D.onChildAdded(fref(RM.path + '/cmd'), s => { const c = s.val(); D.remove(s.ref); try { remoteCmd(c); } catch (err) { console.warn(err); } }));
+      RM.offs.push(D.onValue(fref(RM.path + '/ph'), s => {
+        const n = s.exists() ? Object.keys(s.val()).length : 0;
+        if (n > RM.phones) {
+          sfx('tada');
+          toast(n > 1 ? `📱 휴대폰이 하나 더 연결됐어요 (모두 ${n}대)` : '📱 휴대폰이 연결됐어요');
+          if ($('rmQR')) closeRmModal();
+        }
+        RM.phones = n; rmChip();
+      }));
+      // 화면 상태가 바뀌면 0.25초 안에 휴대폰으로 보냄
+      RM.poll = setInterval(remotePush, 250);
+      await loadQR().catch(() => {});
+      remoteModal(); rmChip();
+    } catch (err) {
+      console.warn(err);
+      openRmModal('<h3>📱 교사용 리모컨</h3><p>인터넷에 연결하지 못해서 리모컨을 켤 수 없어요. 인터넷을 확인하고 다시 눌러 주세요.</p><div class="rm-acts"><button class="btn primary" data-x>닫기</button></div>');
+      $('rmBox').querySelector('[data-x]').onclick = closeRmModal;
+    }
+  }
+  function remoteModal() {
+    let qr = '';
+    try { const q = qrcode(0, 'M'); q.addData(remoteURL()); q.make(); qr = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+    catch { qr = '<p style="color:#000;padding:20px">QR을 만들지 못했어요. 아래 주소를 휴대폰에 입력하세요.</p>'; }
+    openRmModal(`<h3>📱 교사용 리모컨</h3>
+      <div class="rm-q"><div class="qr" id="rmQR">${qr}</div>
+        <div class="info"><ol><li>선생님 휴대폰 카메라로 QR을 찍어요</li><li>휴대폰에 <b>정답과 그림</b>이 나와요</li><li>휴대폰으로 타일 열기·축소·다음 문제·정답 공개를 해요</li></ol>
+          <div class="rm-code">휴대폰에 직접 넣을 때 방 번호: <b>${RM.id}</b></div>
+          <div class="rm-warn">⚠️ 이 QR을 찍으면 정답이 보여요. 학생이 찍지 않도록 잠깐만 띄우세요.<br>휴대폰이 연결되면 이 창은 저절로 닫혀요.</div>
+          <p class="hint" style="margin-top:8px">지금 연결된 휴대폰: <b>${RM.phones}대</b> · 리모컨을 켜 둔 동안만 지금 퀴즈의 정답·그림이 인터넷(Firebase)을 거쳐 휴대폰에 보이고, 끄거나 이 창(TV 브라우저)을 닫으면 지워져요.</p></div></div>
+      <div class="rm-acts"><button class="btn danger left" data-off>리모컨 끄기</button><button class="btn" data-new title="모르는 휴대폰이 들어왔을 때: 새 QR을 만들고 지금 연결된 휴대폰은 모두 끊어요">🔄 새 QR로 바꾸기</button><button class="btn primary" data-x>닫기</button></div>`);
+    const b = $('rmBox');
+    b.querySelector('[data-x]').onclick = closeRmModal;
+    b.querySelector('[data-off]').onclick = () => { remoteOff(); closeRmModal(); };
+    b.querySelector('[data-new]').onclick = () => { remoteOff(true); remoteOpen(); };
+  }
+  function remoteOff(quiet) {
+    if (!RM.on) return;
+    RM.offs.forEach(f => f()); RM.offs = [];
+    clearInterval(RM.poll);
+    FB.D.onDisconnect(fref(RM.path)).cancel(); FB.D.remove(fref(RM.path));
+    RM.on = false; RM.phones = 0; rmChip();
+    if (!quiet) toast('📱 리모컨을 껐어요');
+  }
+  function rmChip() {
+    ['rmGameBtn', 'rmSetupBtn'].forEach(id => {
+      const b = $(id); b.classList.toggle('rm-on', RM.on);
+      if (id === 'rmGameBtn') b.textContent = RM.on ? `📱 ${RM.phones}` : '📱';
+      else b.textContent = RM.on ? `📱 리모컨 켜짐 (휴대폰 ${RM.phones}대)` : '📱 교사용 리모컨';
+    });
+  }
+  $('rmSetupBtn').onclick = remoteOpen;
+  $('rmGameBtn').onclick = remoteOpen;
+
+  // 「내 그림」은 이 컴퓨터에만 있으니 작게 줄인 그림을 만들어 보냄
+  const thumbs = new Map(), thumbBusy = new Set();
+  function thumbOf(src) {
+    if (!src || /^https?:/i.test(src)) return src || '';
+    if (thumbs.has(src)) return thumbs.get(src);
+    if (!thumbBusy.has(src)) {
+      thumbBusy.add(src);
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 420 / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        try { thumbs.set(src, c.toDataURL('image/jpeg', 0.7)); } catch { thumbs.set(src, ''); }
+      };
+      im.onerror = () => thumbs.set(src, '');
+      im.src = src;
+    }
+    return '';
+  }
+
+  const inGame = () => !$('game').classList.contains('hidden');
+  function remoteSnap() {
+    const base = { scr: inGame() ? 'game' : 'setup', g: settings.game, snd: settings.sound ? 1 : 0, fs: document.fullscreenElement ? 1 : 0 };
+    if (!inGame() || !quiz.length) {
+      const list = activeList(settings.game);
+      return Object.assign(base, { n: list.length, can: !$('startBtn').disabled ? 1 : 0 });
+    }
+    const q = cur();
+    const s = Object.assign(base, {
+      qi, n: order.length, tp: q.topic || '', a: q.answer || '', img: thumbOf(q.image),
+      list: order.map(i => quiz[i].answer || ''), ans: answered ? 1 : 0, bn: $('answerBanner').classList.contains('show') ? 1 : 0,
+    });
+    if (isZoom()) Object.assign(s, { zs: zoomStep, zn: zoomLevels().length, zx: fmtX(zoomLevels()[zoomStep] || 1) });
+    else Object.assign(s, { c: settings.cols, r: settings.rows, md: settings.mode, op: [...opened].sort((x, y) => x - y), bz: busy ? 1 : 0, hl: history.length });
+    return s;
+  }
+  function remotePush() {
+    if (!RM.on) return;
+    const s = remoteSnap(), j = JSON.stringify(s);
+    if (j === RM.last) return;
+    RM.last = j; FB.D.set(fref(RM.path + '/tv'), s);
+  }
+  function remoteCmd(c) {
+    if (!c || !c.k) return;
+    if (c.k === 'snd') { settings.sound = !settings.sound; $('sound').checked = settings.sound; saveSettings(); toast(settings.sound ? '🔊 효과음 켬' : '🔇 효과음 끔'); return; }
+    if (c.k === 'fs') { if (document.fullscreenElement) document.exitFullscreen?.(); return; }
+    if (c.k === 'start') { if (!inGame() && !$('startBtn').disabled) { closeRmModal(); startGame(); } return; }
+    if (!inGame()) return;
+    if (c.k === 'setup') { $('setupBtn').click(); return; }
+    if (!$('helpPanel').classList.contains('hidden')) $('helpPanel').classList.add('hidden');
+    switch (c.k) {
+      case 'go': go(c.d > 0 ? 1 : -1); break;
+      case 'jump': if (c.i >= 0 && c.i < order.length && c.i !== qi) { qi = c.i; showQuestion(); } break;
+      case 'rand': if (!isZoom()) openRandom(); break;
+      case 'open': if (!isZoom()) openByNumber(+c.n); break;
+      case 'mode': if (!isZoom() && (c.m === 'select' || c.m === 'random')) setMode(c.m); break;
+      case 'zoom': zoomOut(); break;
+      case 'refocus': resetZoom(true); break;
+      case 'undo': undo(); break;
+      case 'reveal': revealAll(); break;
+      case 'cover': coverAll(); break;
+    }
+  }
+
+  /* ---------- 휴대폰 화면 (주소에 ?r=방번호-비밀글자) ---------- */
+  const RQ = new URLSearchParams(location.search).get('r');
+  const HIDE_KEY = 'pictureQuiz.remoteHide';
+  const P = { path: '', tv: null, buf: '', peek: -1, list: false, msg: '', msgT: 0, hide: false };
+  try { P.hide = localStorage.getItem(HIDE_KEY) === '1'; } catch {}
+  function phoneInit() {
+    document.body.classList.add('rmode');
+    $('prHide').onclick = () => { P.hide = !P.hide; P.peek = -1; try { localStorage.setItem(HIDE_KEY, P.hide ? '1' : '0'); } catch {} phoneRender(); };
+    const m = String(RQ || '').toLowerCase().replace(/\s/g, '').match(/^(\d{4})-?([a-z0-9]{6})$/);
+    if (!m) { phoneAsk(''); return; }
+    phoneJoin(m[1] + '-' + m[2]);
+  }
+  async function phoneJoin(id) {
+    $('prRoom').textContent = '📱 방 ' + id.slice(0, 4); prStatus('연결 중…', '');
+    $('prBody').innerHTML = '<div class="pr-msg">TV에 연결하는 중이에요…</div>';
+    try {
+      const { D } = await fbInit();
+      P.path = 'rooms/pq' + id.replace('-', '');
+      const s = await D.get(fref(P.path + '/tv'));
+      if (!s.exists()) { phoneAsk('방을 찾을 수 없어요.<br>TV에서 「📱 교사용 리모컨」을 켰는지 확인하고 QR을 다시 찍어 주세요.'); return; }
+      const me = fref(P.path + '/ph/' + Math.random().toString(36).slice(2, 10));
+      D.set(me, true); D.onDisconnect(me).remove();
+      D.onValue(fref(P.path + '/tv'), sn => {
+        const old = P.tv;
+        P.tv = sn.exists() ? sn.val() : null;
+        if (P.tv) prStatus('연결됨', 'ok'); else prStatus('연결 끊김', 'bad');
+        if (!old || !P.tv || old.qi !== P.tv.qi) { P.peek = -1; P.buf = ''; }
+        phoneRender();
+      });
+    } catch (err) { console.warn(err); phoneAsk('인터넷에 연결하지 못했어요. 인터넷을 확인하고 다시 들어와 주세요.'); }
+  }
+  function prStatus(t, c) { const s = $('prSt'); s.textContent = '● ' + t; s.className = 'pr-st ' + c; }
+  function phoneAsk(msg) {
+    prStatus('연결 안 됨', 'bad');
+    $('prBody').innerHTML = `<div class="pr-msg">${msg ? msg + '<br><br>' : ''}TV의 QR을 찍거나, QR 아래에 나온 <b>방 번호</b>(예: 1234-abc234)를 넣어 주세요.</div>
+      <div class="pr-join"><input id="prCode" autocapitalize="off" autocomplete="off" placeholder="1234-abc234"><button class="btn primary" id="prGo">들어가기</button></div>`;
+    const goIn = () => { const v = $('prCode').value.trim().toLowerCase().replace(/\s/g, ''); if (/^\d{4}-?[a-z0-9]{6}$/.test(v)) location.search = '?r=' + v; else pmsg('방 번호를 다시 확인해 주세요'); };
+    $('prGo').onclick = goIn; $('prCode').onkeydown = e => { if (e.key === 'Enter') goIn(); };
+  }
+  function psend(cmd) {
+    if (!FB || !P.path) return;
+    FB.D.push(fref(P.path + '/cmd'), Object.assign({ t: Date.now() }, cmd));
+    if (navigator.vibrate) navigator.vibrate(25);
+  }
+  function pmsg(t) {
+    P.msg = t; clearTimeout(P.msgT);
+    P.msgT = setTimeout(() => { P.msg = ''; const m = $('prLine'); if (m) m.textContent = ''; }, 2200);
+    const m = $('prLine'); if (m) m.textContent = t; else toast(t);
+  }
+  function phoneRender() {
+    const tv = P.tv, body = $('prBody');
+    $('prHide').textContent = P.hide ? '👀 정답 늘 보이기' : '🙈 정답 가리기';
+    if (!tv) { body.innerHTML = '<div class="pr-msg">TV와 연결이 끊겼어요.<br>TV에서 리모컨을 다시 켜고 QR을 찍어 주세요.</div>'; return; }
+    const line = `<div class="pr-line" id="prLine">${escapeHtml(P.msg)}</div>`;
+    const extra = `<div class="pr-sec">그 밖에</div><div class="pr-grid">
+      <button class="btn" data-c="snd">${tv.snd ? '🔇 효과음 끄기' : '🔊 효과음 켜기'}</button>
+      ${tv.fs ? '<button class="btn" data-c="fs">🗗 TV 전체 화면 끄기</button>' : '<button class="btn" disabled title="TV에서 ⛶ 버튼이나 F 키로 켜요">⛶ 전체 화면은 TV에서</button>'}
+      ${tv.scr === 'game' ? '<button class="btn w" data-c="setup">⚙️ TV를 설정 화면으로</button>' : ''}</div>`;
+    if (tv.scr !== 'game') {
+      body.innerHTML = `<div class="pr-msg">TV가 <b>설정 화면</b>이에요.<br>${GAME_NAMES[tv.g] || ''} · 문제 ${tv.n || 0}개</div>
+        <div class="pr-grid"><button class="btn primary w pr-big" data-c="start" ${tv.can ? '' : 'disabled'}>▶ 퀴즈 시작</button></div>
+        ${tv.can ? '' : '<div class="pr-msg" style="padding:6px">TV에서 문제를 먼저 불러와 주세요.</div>'}${line}${extra}`;
+      return;
+    }
+    const zoom = tv.g === 'zoom', list = tv.list || [];
+    const hid = P.hide && P.peek !== tv.qi;
+    let h = `<div class="pr-head"><span><b>${tv.qi + 1}</b> / ${tv.n} 문제</span><span>${tv.tp ? '주제: ' + escapeHtml(tv.tp) : ''}</span></div>`;
+    h += hid
+      ? `<div class="pr-ans hid" data-peek="1"><div class="a">👆 눌러서 정답 보기</div></div>`
+      : `<div class="pr-ans" ${P.hide ? 'data-peek="0"' : ''}><div class="lab">정답</div><div class="a">${escapeHtml(tv.a || '(정답 없음)')}</div>${tv.img ? `<img src="${escapeHtml(tv.img)}" alt="">` : ''}</div>`;
+    if (tv.qi + 1 < list.length) h += `<div class="pr-next">다음 문제 정답: <b>${hid ? '●●●' : escapeHtml(list[tv.qi + 1])}</b></div>`;
+    h += line;
+    h += `<div class="pr-grid"><button class="btn pr-big" data-c="prev" ${tv.qi === 0 ? 'disabled' : ''}>◀ 이전</button><button class="btn pr-big" data-c="next" ${tv.qi >= tv.n - 1 ? 'disabled' : ''}>다음 ▶</button>
+      <button class="btn good w pr-big" data-c="reveal">${tv.ans ? (tv.bn ? '정답 글자 숨기기' : '정답 글자 다시 보이기') : '🎉 TV에 정답 공개'}</button></div>`;
+    if (zoom) {
+      h += `<div class="pr-sec"><span>🔍 확대 → 축소</span><span>단계 ${tv.zs + 1} / ${tv.zn} · ${escapeHtml(tv.zx || '')}</span></div>
+        <div class="pr-grid"><button class="btn primary w pr-big" data-c="zoom" ${tv.ans || tv.zs >= tv.zn - 1 ? 'disabled' : ''}>🔍 한 단계 축소</button>
+        <button class="btn" data-c="undo" ${tv.ans || tv.zs === 0 ? 'disabled' : ''}>↶ 한 단계 확대</button><button class="btn" data-c="refocus">🎯 위치 바꾸기</button>
+        <button class="btn w" data-c="cover">처음 배율로</button></div>`;
+    } else {
+      const total = tv.c * tv.r, op = new Set(tv.op || []), random = tv.md === 'random';
+      h += `<div class="pr-sec"><span>🧩 타일 뒤집기</span><span>공개 ${op.size} / ${total}</span></div>
+        <div class="pr-grid"><button class="btn ${random ? '' : 'primary'}" data-c="mode" data-m="select">🔢 번호로 열기</button><button class="btn ${random ? 'primary' : ''}" data-c="mode" data-m="random">🎲 랜덤</button></div>`;
+      if (random) {
+        h += `<div class="pr-grid"><button class="btn primary w pr-big" data-c="rand" ${tv.ans || tv.bz || op.size >= total ? 'disabled' : ''}>🎲 랜덤 열기</button></div>`;
+      } else if (tv.c <= 10 && total <= 100) {
+        h += `<div class="pr-tiles" style="grid-template-columns:repeat(${tv.c},1fr)">`;
+        for (let n = 1; n <= total; n++) h += `<button data-tile="${n}" class="${op.has(n) ? 'op' : ''}" ${op.has(n) || tv.ans ? 'disabled' : ''}>${n}</button>`;
+        h += '</div>';
+      } else {
+        h += `<div class="pr-pad"><div class="pr-buf">${P.buf || '<span style="color:var(--muted);font-size:18px">열 번호 (1~' + total + ')</span>'}</div>`;
+        for (let d = 1; d <= 9; d++) h += `<button class="btn" data-d="${d}">${d}</button>`;
+        h += `<button class="btn" data-d="del">⌫</button><button class="btn" data-d="0">0</button><button class="btn primary" data-d="go">열기</button></div>`;
+      }
+      h += `<div class="pr-grid"><button class="btn" data-c="undo" ${tv.ans || !tv.hl ? 'disabled' : ''}>↶ 되돌리기</button><button class="btn" data-c="cover">다시 덮기</button></div>`;
+    }
+    h += `<div class="pr-sec"><span>📋 문제 목록 (누르면 그 문제로)</span><button class="btn small" data-c="list">${P.list ? '접기' : '펼치기'}</button></div>`;
+    if (P.list) h += `<div class="pr-list">${list.map((a, i) => `<button data-jump="${i}" class="${i === tv.qi ? 'cur' : ''}">${i + 1}. ${hid ? '●●●' : escapeHtml(a || '(정답 없음)')}</button>`).join('')}</div>`;
+    body.innerHTML = h + extra;
+  }
+  $('prBody').addEventListener('click', e => {
+    const tv = P.tv;
+    const peek = e.target.closest('[data-peek]');
+    if (peek) { P.peek = peek.dataset.peek === '1' ? tv.qi : -1; phoneRender(); return; }
+    const b = e.target.closest('button'); if (!b || b.disabled || !tv) return;
+    if (b.dataset.tile) { psend({ k: 'open', n: +b.dataset.tile }); return; }
+    if (b.dataset.jump != null) { psend({ k: 'jump', i: +b.dataset.jump }); return; }
+    if (b.dataset.d) {
+      const d = b.dataset.d, total = tv.c * tv.r;
+      if (d === 'del') P.buf = P.buf.slice(0, -1);
+      else if (d === 'go') {
+        const n = +P.buf; P.buf = '';
+        if (!(n >= 1 && n <= total)) pmsg(`1 ~ ${total} 사이의 번호를 눌러 주세요`);
+        else if ((tv.op || []).includes(n)) pmsg(`${n}번은 이미 열려 있어요`);
+        else psend({ k: 'open', n });
+      } else if (P.buf.length < String(total).length) P.buf += d;
+      phoneRender(); return;
+    }
+    switch (b.dataset.c) {
+      case 'prev': psend({ k: 'go', d: -1 }); break;
+      case 'next': psend({ k: 'go', d: 1 }); break;
+      case 'list': P.list = !P.list; phoneRender(); break;
+      case 'mode': psend({ k: 'mode', m: b.dataset.m }); break;
+      case 'fs': psend({ k: 'fs' }); pmsg('🗗 TV 전체 화면을 껐어요'); break;
+      case 'snd': case 'start': case 'setup': case 'reveal': case 'zoom': case 'refocus': case 'undo': case 'cover': case 'rand':
+        psend({ k: b.dataset.c }); break;
+    }
+  });
+
+  if (RQ != null) { phoneInit(); return; }
+  window.addEventListener('beforeunload', () => { if (RM.on) try { FB.D.remove(fref(RM.path)); } catch {} });
 
   // ---------- 시작할 때 문제 불러오기 ----------
   // 주소 뒤에 ?tile=시트주소 / ?zoom=시트주소 / ?mode=zoom 을 붙일 수 있다.
