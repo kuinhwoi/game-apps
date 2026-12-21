@@ -693,7 +693,7 @@
     <footer class="credit">
       <a href="../">← 수업 게임 앱</a> ·
       제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
-      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.21)
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.21)
     </footer>
   </div>
 </section>
@@ -781,6 +781,12 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
         <button class="btn" id="numGo">열기</button>
       </div>
       <button class="btn big-random hidden" id="randomBtn" title="스페이스바">🎲 랜덤 열기</button>
+      <label class="mini-field" title="타일 가로 개수 (바꾸면 이 문제 타일을 다시 덮어요)">가로
+        <select id="gCols"></select>
+      </label>
+      <label class="mini-field" title="타일 세로 개수 (바꾸면 이 문제 타일을 다시 덮어요)">세로
+        <select id="gRows"></select>
+      </label>
     </span>
     <span class="ctrl-group hidden" id="zoomCtrls">
       <button class="btn big-random" id="zoomOutBtn" title="스페이스바">🔍 한 단계 축소</button>
@@ -917,6 +923,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     return Math.max(lo, Math.min(hi, v));
   }
   function syncGridUI() {
+    syncTileSelects();
     $('cols').value = settings.cols;
     $('rows').value = settings.rows;
     $('tileTotal').textContent = settings.cols * settings.rows;
@@ -934,6 +941,37 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       saveSettings();
     });
     $(k).addEventListener('change', syncGridUI);
+  });
+
+  // 퀴즈 화면 아래쪽 「가로·세로」 고르기 (확대 모드의 시작·단계처럼)
+  function syncTileSelects() {
+    let h = '';
+    for (let n = 1; n <= 20; n++) h += `<option value="${n}">${n}칸</option>`;
+    ['gCols', 'gRows'].forEach(id => { if (!$(id).options.length) $(id).innerHTML = h; });
+    $('gCols').value = settings.cols; $('gRows').value = settings.rows;
+  }
+  // 퀴즈 중에 타일 수를 바꾸면 지금 문제의 타일을 새 개수로 다시 덮는다
+  function regrid() {
+    if ($('game').classList.contains('hidden') || isZoom() || !quiz.length) return;
+    opened = new Set(); history = []; answered = false; busy = false;
+    clearNumBuf();
+    $('answerBanner').classList.remove('show');
+    const tilesEl = $('tiles');
+    tilesEl.classList.add('no-anim');
+    buildTiles();
+    void tilesEl.offsetWidth;
+    tilesEl.classList.remove('no-anim');
+    $('numInput').max = total();
+    updateProgress();
+    fitBoard();
+    toast(`🧩 타일 ${settings.cols}×${settings.rows} (${total()}개)`);
+  }
+  [['gCols', 'cols'], ['gRows', 'rows']].forEach(([id, k]) => {
+    $(id).addEventListener('change', () => {
+      settings[k] = clampInt($(id).value, 1, 20, settings[k]);
+      saveSettings(); syncGridUI(); regrid();
+      $(id).blur();
+    });
   });
 
   function syncModeUI() {
@@ -1540,6 +1578,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     $('game').classList.remove('hidden');
     syncModeUI();
     syncGameUI();
+    syncTileSelects();
     showQuestion();
   }
 
@@ -2196,34 +2235,35 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     const zoom = tv.g === 'zoom', list = tv.list || [];
     const hid = P.hide && P.peek !== tv.qi;
     let h = `<div class="pr-head"><span><b>${tv.qi + 1}</b> / ${tv.n} 문제</span><span>${tv.tp ? '주제: ' + escapeHtml(tv.tp) : ''}</span></div>`;
+    h += `<div class="pr-grid"><button class="btn pr-big" data-c="prev" ${tv.qi === 0 ? 'disabled' : ''}>⏮ 이전 문제</button><button class="btn pr-big" data-c="next" ${tv.qi >= tv.n - 1 ? 'disabled' : ''}>다음 문제 ⏭</button></div>`;
     h += hid
       ? `<div class="pr-ans hid" data-peek="1"><div class="a">👆 눌러서 정답 보기</div></div>`
       : `<div class="pr-ans" ${P.hide ? 'data-peek="0"' : ''}><div class="lab">정답</div><div class="a">${escapeHtml(tv.a || '(정답 없음)')}</div>${tv.img ? `<img src="${escapeHtml(tv.img)}" alt="">` : ''}</div>`;
     if (tv.qi + 1 < list.length) h += `<div class="pr-next">다음 문제 정답: <b>${hid ? '●●●' : escapeHtml(list[tv.qi + 1])}</b></div>`;
     h += line;
-    h += `<div class="pr-grid"><button class="btn pr-big" data-c="prev" ${tv.qi === 0 ? 'disabled' : ''}>◀ 이전</button><button class="btn pr-big" data-c="next" ${tv.qi >= tv.n - 1 ? 'disabled' : ''}>다음 ▶</button>
-      <button class="btn good w pr-big" data-c="reveal">${tv.ans ? (tv.bn ? '정답 글자 숨기기' : '정답 글자 다시 보이기') : '🎉 TV에 정답 공개'}</button></div>`;
+    // 정답 칸 바로 아래: 한 걸음씩 (타일 하나 덮기·열기 / 한 단계 확대·축소)
+    const total = zoom ? 0 : tv.c * tv.r, op = new Set(tv.op || []);
+    h += zoom
+      ? `<div class="pr-grid"><button class="btn pr-big" data-c="undo" ${tv.ans || tv.zs === 0 ? 'disabled' : ''}>◀ 한 단계 확대</button><button class="btn primary pr-big" data-c="zoom" ${tv.ans || tv.zs >= tv.zn - 1 ? 'disabled' : ''}>한 단계 축소 ▶</button>`
+      : `<div class="pr-grid"><button class="btn pr-big" data-c="undo" ${tv.ans || tv.bz || !tv.hl ? 'disabled' : ''}>◀ 타일 하나 덮기</button><button class="btn primary pr-big" data-c="rand" ${tv.ans || tv.bz || op.size >= total ? 'disabled' : ''}>타일 하나 열기 ▶</button>`;
+    h += `<button class="btn good w pr-big" data-c="reveal">${tv.ans ? (tv.bn ? '정답 글자 숨기기' : '정답 글자 다시 보이기') : '🎉 TV에 정답 공개'}</button></div>`;
     if (zoom) {
       h += `<div class="pr-sec"><span>🔍 확대 → 축소</span><span>단계 ${tv.zs + 1} / ${tv.zn} · ${escapeHtml(tv.zx || '')}</span></div>
-        <div class="pr-grid"><button class="btn primary w pr-big" data-c="zoom" ${tv.ans || tv.zs >= tv.zn - 1 ? 'disabled' : ''}>🔍 한 단계 축소</button>
-        <button class="btn" data-c="undo" ${tv.ans || tv.zs === 0 ? 'disabled' : ''}>↶ 한 단계 확대</button><button class="btn" data-c="refocus">🎯 위치 바꾸기</button>
-        <button class="btn w" data-c="cover">처음 배율로</button></div>`;
+        <div class="pr-grid"><button class="btn" data-c="refocus">🎯 위치 바꾸기</button><button class="btn" data-c="cover">처음 배율로</button></div>`;
     } else {
-      const total = tv.c * tv.r, op = new Set(tv.op || []), random = tv.md === 'random';
+      const random = tv.md === 'random';
       h += `<div class="pr-sec"><span>🧩 타일 뒤집기</span><span>공개 ${op.size} / ${total}</span></div>
-        <div class="pr-grid"><button class="btn ${random ? '' : 'primary'}" data-c="mode" data-m="select">🔢 번호로 열기</button><button class="btn ${random ? 'primary' : ''}" data-c="mode" data-m="random">🎲 랜덤</button></div>`;
-      if (random) {
-        h += `<div class="pr-grid"><button class="btn primary w pr-big" data-c="rand" ${tv.ans || tv.bz || op.size >= total ? 'disabled' : ''}>🎲 랜덤 열기</button></div>`;
-      } else if (tv.c <= 10 && total <= 100) {
+        <div class="pr-grid"><button class="btn ${random ? '' : 'primary'}" data-c="mode" data-m="select">🔢 번호 골라 열기</button><button class="btn ${random ? 'primary' : ''}" data-c="mode" data-m="random">🎲 랜덤으로만</button></div>`;
+      if (!random && tv.c <= 10 && total <= 100) {
         h += `<div class="pr-tiles" style="grid-template-columns:repeat(${tv.c},1fr)">`;
         for (let n = 1; n <= total; n++) h += `<button data-tile="${n}" class="${op.has(n) ? 'op' : ''}" ${op.has(n) || tv.ans ? 'disabled' : ''}>${n}</button>`;
         h += '</div>';
-      } else {
+      } else if (!random) {
         h += `<div class="pr-pad"><div class="pr-buf">${P.buf || '<span style="color:var(--muted);font-size:18px">열 번호 (1~' + total + ')</span>'}</div>`;
         for (let d = 1; d <= 9; d++) h += `<button class="btn" data-d="${d}">${d}</button>`;
         h += `<button class="btn" data-d="del">⌫</button><button class="btn" data-d="0">0</button><button class="btn primary" data-d="go">열기</button></div>`;
       }
-      h += `<div class="pr-grid"><button class="btn" data-c="undo" ${tv.ans || !tv.hl ? 'disabled' : ''}>↶ 되돌리기</button><button class="btn" data-c="cover">다시 덮기</button></div>`;
+      h += `<div class="pr-grid"><button class="btn w" data-c="cover">타일 모두 다시 덮기</button></div>`;
     }
     h += `<div class="pr-sec"><span>📋 문제 목록 (누르면 그 문제로)</span><button class="btn small" data-c="list">${P.list ? '접기' : '펼치기'}</button></div>`;
     if (P.list) h += `<div class="pr-list">${list.map((a, i) => `<button data-jump="${i}" class="${i === tv.qi ? 'cur' : ''}">${i + 1}. ${hid ? '●●●' : escapeHtml(a || '(정답 없음)')}</button>`).join('')}</div>`;
