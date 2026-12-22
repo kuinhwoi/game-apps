@@ -693,7 +693,7 @@
     <footer class="credit">
       <a href="../">← 수업 게임 앱</a> ·
       제작: 과학교사 구인회 · 샘플 사진: Wikimedia Commons ·
-      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.21)
+      <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.51 (2026.12.22)
     </footer>
   </div>
 </section>
@@ -953,9 +953,10 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   // 퀴즈 중에 타일 수를 바꾸면 지금 문제의 타일을 새 개수로 다시 덮는다
   function regrid() {
     if ($('game').classList.contains('hidden') || isZoom() || !quiz.length) return;
+    qTok++;
     opened = new Set(); history = []; answered = false; busy = false;
     clearNumBuf();
-    $('answerBanner').classList.remove('show');
+    hideBanner();
     const tilesEl = $('tiles');
     tilesEl.classList.add('no-anim');
     buildTiles();
@@ -1564,9 +1565,15 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   // ---------- 게임 ----------
   $('startBtn').onclick = startGame;
   $('setupBtn').onclick = () => {
+    if (settings.srcKind[settings.game] === 'mine' && mine[settings.game].length &&
+        !confirm('설정 화면에는 그림과 정답 목록이 보여요.\n학생들이 TV를 보고 있다면 「취소」를 누르세요.\n\n설정 화면으로 갈까요?')) return;
+    goSetup();
+  };
+  function goSetup() {
+    qTok++; busy = false; hideBanner();
     $('game').classList.add('hidden');
     $('setup').classList.remove('hidden');
-  };
+  }
 
   function startGame() {
     quiz = activeList(settings.game);
@@ -1628,8 +1635,9 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
   function resetZoom(newFocus) {
     if (!isZoom() || $('game').classList.contains('hidden')) return;
+    qTok++;
     answered = false;
-    $('answerBanner').classList.remove('show');
+    hideBanner();
     zoomStep = 0;
     if (newFocus) pickFocus();
     applyZoom(!newFocus);
@@ -1671,8 +1679,29 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
   function tileEl(n) { return $('tiles').querySelector(`.tile[data-n="${n}"]`); }
 
+  /* ---------- 정답이 미리 새지 않게 ----------
+     · qTok: 문제를 바꾸거나 다시 덮을 때마다 1씩 늘림. 늦게 실행되는 연출(정답 공개·룰렛)은
+       시작할 때의 qTok과 지금 qTok이 다르면 아무것도 하지 않음 → 다음 문제에서 타일이 열리거나 정답이 뜨지 않음.
+     · 정답 배너 글자는 보여 줄 때만 넣고, 숨길 때는 사라지는 효과 없이 바로 지움
+       (예전에는 글자를 다음 정답으로 바꾼 채 0.3초 동안 흐려지며 사라져서 다음 정답이 잠깐 보였음). */
+  let qTok = 0;
+  function later(fn, ms) { const t = qTok; return setTimeout(() => { if (t === qTok) fn(); }, ms); }
+  function showBanner() {
+    const a = cur() && cur().answer;
+    if (!a) return;
+    const b = $('answerBanner'); b.textContent = a; b.classList.add('show');
+  }
+  function hideBanner() {
+    const b = $('answerBanner');
+    b.style.transition = 'none';
+    b.classList.remove('show'); b.textContent = '';
+    void b.offsetWidth;
+    b.style.transition = '';
+  }
+
   function showQuestion() {
     const q = cur();
+    qTok++;
     opened = new Set(); history = []; answered = false; busy = false;
     clearNumBuf();
 
@@ -1683,8 +1712,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     void tilesEl.offsetWidth;
     tilesEl.classList.remove('no-anim');
 
-    $('answerBanner').classList.remove('show');
-    $('answerBanner').textContent = q.answer || '';
+    hideBanner();
 
     // 2) 그 다음에 이미지 교체
     const img = $('quizImg');
@@ -1697,7 +1725,9 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       img.style.visibility = 'visible';
     };
     img.onerror = () => {
-      msg.innerHTML = `⚠️ 이미지를 불러올 수 없습니다.<br><small style="word-break:break-all">${escapeHtml(q.image)}</small>`;
+      // 주소(파일 이름)에 정답이 들어 있을 수 있어서 TV에는 보여 주지 않음
+      console.warn('이미지를 불러올 수 없음:', q.image);
+      msg.innerHTML = `⚠️ ${qi + 1}번 문제의 이미지를 불러올 수 없습니다.<br><small>설정 화면에서 그림 주소나 파일을 확인해 주세요.</small>`;
       msg.classList.remove('hidden');
     };
     // 확대 모드: 이미지가 보이기 전에 시작 배율로 맞춰 둔다
@@ -1805,7 +1835,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
         const el = tileEl(target);
         el.classList.add('spot');
         sfx('tick', 1.6);
-        setTimeout(() => {
+        later(() => {
           el.classList.remove('spot');
           busy = false;
           openTile(target);
@@ -1820,7 +1850,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       sfx('tick');
       i++;
       delay *= 1.12;
-      setTimeout(tick, delay);
+      later(tick, delay);
     };
     tick();
   }
@@ -1835,25 +1865,23 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   function revealAll() {
     if (busy) return;
     if (answered) { // 다시 누르면 정답 배너만 토글
-      $('answerBanner').classList.toggle('show');
+      if ($('answerBanner').classList.contains('show')) $('answerBanner').classList.remove('show');
+      else showBanner();
       return;
     }
     answered = true;
     if (isZoom()) {
       zoomStep = zoomLevels().length - 1;
       applyZoom(true);
-      setTimeout(() => {
-        if (cur().answer) $('answerBanner').classList.add('show');
-        sfx('tada');
-      }, 950);
+      later(() => { showBanner(); sfx('tada'); }, 950);
       return;
     }
     const remain = [];
     for (let n = 1; n <= total(); n++) if (!opened.has(n)) remain.push(n);
     const gap = Math.max(2, Math.min(70, 1200 / Math.max(1, remain.length)));
-    remain.forEach((n, k) => setTimeout(() => openTile(n, { silent: true, noHistory: true }), k * gap));
-    setTimeout(() => {
-      if (cur().answer) $('answerBanner').classList.add('show');
+    remain.forEach((n, k) => later(() => openTile(n, { silent: true, noHistory: true }), k * gap));
+    later(() => {
+      showBanner();
       sfx('tada');
       updateProgress();
     }, remain.length * gap + 350);
@@ -1863,8 +1891,9 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
   function coverAll() {
     if (busy) return;
     if (isZoom()) { resetZoom(false); return; }
+    qTok++;
     answered = false;
-    $('answerBanner').classList.remove('show');
+    hideBanner();
     [...opened].forEach(n => tileEl(n).classList.remove('open'));
     opened.clear(); history = [];
     updateProgress();
@@ -2152,7 +2181,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
     if (c.k === 'fs') { if (document.fullscreenElement) document.exitFullscreen?.(); return; }
     if (c.k === 'start') { if (!inGame() && !$('startBtn').disabled) { closeRmModal(); startGame(); } return; }
     if (!inGame()) return;
-    if (c.k === 'setup') { $('setupBtn').click(); return; }
+    if (c.k === 'setup') { goSetup(); return; }  // 휴대폰에서 이미 확인을 받음
     if (!$('helpPanel').classList.contains('hidden')) $('helpPanel').classList.add('hidden');
     switch (c.k) {
       case 'go': go(c.d > 0 ? 1 : -1); break;
@@ -2291,9 +2320,10 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
       case 'prev': psend({ k: 'go', d: -1 }); break;
       case 'next': psend({ k: 'go', d: 1 }); break;
       case 'list': P.list = !P.list; phoneRender(); break;
+      case 'setup': if (confirm('TV가 설정 화면으로 바뀌어요.\n「내 그림」 문제라면 TV에 그림과 정답 목록이 보여요.\n학생들이 TV를 보고 있으면 「취소」를 누르세요.')) psend({ k: 'setup' }); break;
       case 'mode': psend({ k: 'mode', m: b.dataset.m }); break;
       case 'fs': psend({ k: 'fs' }); pmsg('🗗 TV 전체 화면을 껐어요'); break;
-      case 'snd': case 'start': case 'setup': case 'reveal': case 'zoom': case 'refocus': case 'undo': case 'cover': case 'rand':
+      case 'snd': case 'start': case 'reveal': case 'zoom': case 'refocus': case 'undo': case 'cover': case 'rand':
         psend({ k: b.dataset.c }); break;
     }
   });
