@@ -138,7 +138,7 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
   <div class="games" id="games"></div>
   <div class="stat"><button class="ib" id="rnd">🎁 놀이도 랜덤으로 (0)</button><div class="hist" id="hist"></div>
     <button class="ib" id="bLast">지난 결과 보기</button><button class="ib" id="bHist">기록 고치기</button></div>
-  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4 (2026.12.24)</footer>
+  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.24)</footer>
 </main>
 
 <section id="stage" hidden>
@@ -472,25 +472,26 @@ PLAY.cap=class{
         q.hx=W/2+(m===1?0:(i-(m-1)/2)*(m>3?Math.min(W*.19,330):wide?Math.min(W*.27,560):W*.31));q.hy=cy;const x0=o.x,y0=o.y,p=tw(.75*D,u=>{q.x=lerp(x0,q.hx,u);q.y=lerp(y0,q.hy,u)-Math.sin(u*Math.PI)*120;q.r=lerp(this.br*.8,fr,u);q.a=u*TAU;this.dark=Math.max(this.dark||0,u*.72)});p.then(()=>{sfx.thud();shake(8)});if(i===m-1)await p;else await wait((quick?.22:.1)*D)}this.st=0};
       const die=(q,dx)=>{hot(`${nm(q.id)} 탈락!`,1.1*D);tw(.8*D,u=>{q.o=u*1.5;q.al=1-u;q.y=q.hy+u*u*260;q.x=q.hx+dx*u*140;q.a=dx*u*.8},lin).then(()=>q.on=false)};
       // 하트 대결: win이 끝까지 남도록 맞는 차례를 짜고, 나머지는 무작위
-      const fight=async(win,life)=>{const A=F.slice();for(const q of A)q.hp=life;this.hp=true;const wh=rnd(4)?life-1:rnd(life),hs_=shuf(A.flatMap(q=>Array(q===win?wh:life).fill(q)));if(hs_.at(-1)===win){const i=hs_.findLastIndex(q=>q!==win);[hs_[i],hs_[hs_.length-1]]=[win,hs_[i]]}
-        for(const q of hs_){const al=A.filter(o=>o.hp>0&&o!==q),at=al[rnd(al.length)],d=CONFIG.capsuleHit*D,ax=at.x,ay=at.y,fr=q.fr,dx=Math.sign(q.hx-at.hx)||1,tx=q.hx-dx*fr*1.7,fin=q.hp===1;at.z=1;q.z=0;
+      const fight=async(win,life,stop)=>{const A=F.slice();for(const q of A)q.hp=life;this.hp=true;const wh=rnd(4)?life-1:rnd(life),hs_=shuf(A.flatMap(q=>Array(q===win?wh:life).fill(q)));if(hs_.at(-1)===win){const i=hs_.findLastIndex(q=>q!==win);[hs_[i],hs_[hs_.length-1]]=[win,hs_[i]]}
+        for(const q of hs_){if(stop&&q.hp===1)break;const al=A.filter(o=>o.hp>0&&o!==q),at=al[rnd(al.length)],d=CONFIG.capsuleHit*D,ax=at.x,ay=at.y,fr=q.fr,dx=Math.sign(q.hx-at.hx)||1,tx=q.hx-dx*fr*1.7,fin=q.hp===1;at.z=1;q.z=0;
           if(fin){hot(`${nm(q.id)} 위기!`,d*1.4);sfx.beat()}
           await tw(d*(fin?.62:.42),u=>{at.x=lerp(ax,tx,u)-dx*Math.sin(Math.min(1,u*2)*Math.PI)*50;at.y=ay-Math.sin(u*Math.PI)*fr*.8;at.a=dx*u*TAU},inn);
           q.hp--;sfx.thud();sfx.zap();shake(fin?30:16);burst(q.x-dx*fr*.8,q.y,fin?60:26,{v:fin?1100:700,s:11,cols:['#fff','#ffe14d',hs(q.h,100,65)]});ring(q.x-dx*fr*.8,q.y,fr*(fin?2.4:1.4),'#fff',.4);
           const back_=tw(d*.45,u=>{at.x=lerp(tx,at.hx,u);at.y=at.hy-Math.sin(u*Math.PI)*40;at.a=0},out);
-          if(q.hp<=0){die(q,dx);await back_;await wait(.3*D)}
+          if(q.hp<=0){die(q,dx);await back_;if(A.filter(o=>o.hp>0).length>1)await wait(.3*D)}
           else{await Promise.all([back_,tw(d*.5,u=>{q.x=q.hx+dx*Math.sin(u*Math.PI)*90;q.a=Math.sin(u*Math.PI*4)*.3*(1-u)},lin)]);if(q.hp===1&&rnd(2)){hot(`${nm(q.id)} 하트가 하나뿐!`,.9*D)}}}
-        this.hp=false;hot(`${nm(win.id)} 살아남았다!`,1.6*D);sfx.turn()};
+        if(!stop)this.hp=false};
+      const over=async q=>{sfx.zap();pow(q.x,q.y,'#ff7ac0',90);await wait(.35)}; // 하나만 남으면 바로 결과로
       // 가운데로 와서 흔들리다 열리기
       const center=async(W1,sh)=>{const q=this.big={x:W1.x,y:W1.y,r:W1.r,h:W1.h,a:0,o:0,leak:0,id:W1.id},a=q.x,b=q.y,r0=q.r;F.length=0;await tw(.6*D,u=>{q.x=lerp(a,W/2,u);q.y=lerp(b,H*.5,u);q.r=lerp(r0,Math.min(W,H)*.2,u);q.a=u*TAU;this.dark=Math.max(this.dark||0,u*.72)});
         for(let i=0;i<sh;i++){sfx.tick(.6+i*.25);sfx.thud();const m=.14+i*.08;await tw(.36*D,u=>{q.a=Math.sin(u*Math.PI*4)*m;q.leak=(i+u)/sh},lin);burst(q.x,q.y,8+i*8,{v:500+i*200,s:10,cols:['#fff',hs(q.h,100,70)]});await wait((sh>2?.3:.12)*D)}return q};
       const fr=Math.min(W,H)*(wide?.135:.125);let W1,sh=CONFIG.capsuleShake;
-      if(k==='duel'){await spawn(shuf([w,...ot.slice(0,2)]),fr);W1=F.find(q=>q.id===w);hot('캡슐 대결! 끝까지 남으면 당첨!',1.8*D);this.hp=true;await beats(2,.55*D);await fight(W1,L)}
-      else if(k==='intrude'){await spawn(ot.slice(0,2),fr);hot('일대일 대결!',1.4*D);this.hp=true;await beats(2,.5*D);const X=F[rnd(2)];await fight(X,L);await wait(.9*D);hot('잠깐! 위에서 뭔가 온다!',1.3*D);await beats(2,.45*D);
-        W1=mk(w,fr*1.25);W1.r=fr*1.25;W1.hx=X.hx;W1.hy=cy;W1.x=X.hx;W1.y=-300;W1.on=true;W1.z=2;F.push(W1);sfx.slip();await tw(.45*D,u=>{W1.y=lerp(-300,cy,u);W1.a=u*TAU},inn);W1.a=0;sfx.boom();shake(34);flash=.3;flashC='#fff';burst(X.hx,cy,70,{v:1200,s:12});die(X,X.hx<W/2?-1:1);await wait(.5*D);hot(`${nm(w)} 난입!`,1.4*D);sfx.turn();await wait(1*D)}
+      if(k==='duel'){await spawn(shuf([w,...ot.slice(0,2)]),fr);W1=F.find(q=>q.id===w);hot('캡슐 대결! 끝까지 남으면 당첨!',1.8*D);this.hp=true;await beats(2,.55*D);await fight(W1,L);return over(W1)}
+      else if(k==='intrude'){const si=rnd(2),two=si?[w,ot[0]]:ot.slice(0,2);await spawn(shuf(two),fr);hot('일대일 대결!',1.4*D);this.hp=true;await beats(2,.5*D);await fight(F[0],L,true);await wait(.3*D);hot('잠깐! 위에서 뭔가 온다!',1.3*D);await beats(2,.45*D); // 난입한 쪽이 당첨일 때도, 버틴 쪽이 당첨일 때도 있다
+        const X=si?F.find(q=>q.id!==w):F[rnd(2)],Z=mk(si?ot[1]:w,fr);Z.r=fr;Z.hx=X.hx;Z.hy=cy;Z.x=X.hx;Z.y=-300;Z.on=true;Z.z=2;F.push(Z);sfx.slip();await tw(.45*D,u=>{Z.y=lerp(-300,cy,u);Z.a=u*TAU},inn);Z.a=0;X.hp=0;sfx.boom();shake(34);flash=.3;flashC='#fff';burst(X.hx,cy,70,{v:1200,s:12});die(X,X.hx<W/2?-1:1);await wait(.5*D);hot(`${nm(Z.id)} 난입!`,1.4*D);sfx.turn();await wait(1*D);
+        F.splice(F.indexOf(X),1);W1=F.find(q=>q.id===w);await fight(W1,2);return over(W1)}
       else if(k==='bomb'){const m=Math.min(5,n);await spawn(shuf([w,...ot.slice(0,m-1)]),Math.min(W*.085,fr*.85));hot('폭탄 돌리기! 불꽃을 피해라!',1.8*D);await beats(2,.5*D);W1=F.find(q=>q.id===w);const kill=shuf(F.filter(q=>q!==W1));let at=null;
-        for(const v of kill){const al=F.filter(q=>q.hp>0),h=4+rnd(4);for(let i=0;i<h;i++){let q=v;if(i<h-1){do q=al[rnd(al.length)];while(q===at||(i===h-2&&q===v&&al.length>2))}at=q;this.sp=q;sfx.tick(1+i*.12);tw(.12,u=>q.y=q.hy-Math.sin(u*Math.PI)*26);await wait((.12+i*i*.012)*D)}sfx.beat();await wait(.35*D);v.hp=0;this.sp=null;sfx.boom();shake(24);burst(v.x,v.y,50,{v:1000,s:12,cols:['#ff9a3c','#ffe14d','#fff']});ring(v.x,v.y,v.r*2.6,'#ff9a3c',.4);die(v,R()<.5?-1:1);await wait(.55*D)}
-        hot(`${nm(w)} 살아남았다!`,1.5*D);sfx.turn();await wait(.4*D)}
+        for(const v of kill){const al=F.filter(q=>q.hp>0),h=4+rnd(4);for(let i=0;i<h;i++){let q=v;if(i<h-1){do q=al[rnd(al.length)];while(q===at||(i===h-2&&q===v&&al.length>2))}at=q;this.sp=q;sfx.tick(1+i*.12);tw(.12,u=>q.y=q.hy-Math.sin(u*Math.PI)*26);await wait((.12+i*i*.012)*D)}sfx.beat();await wait(.35*D);v.hp=0;this.sp=null;sfx.boom();shake(24);burst(v.x,v.y,50,{v:1000,s:12,cols:['#ff9a3c','#ffe14d','#fff']});ring(v.x,v.y,v.r*2.6,'#ff9a3c',.4);die(v,R()<.5?-1:1);await wait(v===kill.at(-1)?.25:.55*D)}return over(W1)}
       else if(k==='blank'){const m=1+rnd(2);for(let i=0;i<m;i++){await spawn([null],fr);const q=await center(F[0],3);sfx.slip();await tw(.35,u=>{q.o=u;q.leak=1-u},out);hot(['꽝! 비어 있다!','어? 아무것도 없다!'][i],1.3*D);burst(q.x,q.y,40,{v:420,s:44,l:1.2,cols:['#8a7fa8','#5c5378'],g:-80});await wait(.9*D);this.big=null;await tw(.25,u=>this.dark=.72*(1-u));this.dark=0}
         await spawn([null],fr);W1=F[0];W1.id=w;W1.h=hue(w);W1.no=true;sh=3}
       else{await spawn([null],fr);W1=F[0];W1.id=w;W1.h=hue(w);W1.no=true;hot('열릴 듯… 말 듯…',2.6*D);sh=9}
@@ -590,7 +591,7 @@ PLAY.marb=class{
 /* ---- ④ 운명의 카드 ---- */
 function card(x,px,py,w,f,o){const h=w*1.38,cs=Math.cos(f*Math.PI),fr=cs<0;x.save();x.translate(px,py);if(o.a)x.rotate(o.a);x.scale(Math.max(.02,Math.abs(cs)),1);
   if(o.hot)gl(x,0,0,w*1.3,'#ffd257',.9);rr(x,-w/2,-h/2,w,h,w*.1);
-  if(fr){x.fillStyle=o.win?'#ffe38a':'#fffaf0';x.fill();x.lineWidth=w*.045;x.strokeStyle=o.win?'#ff9a3c':hs(hue(o.id),70,50);x.stroke();{const nn=inName(o.id);if(nn){txt(x,o.id,0,-h*.12,w*.5,'#2a1240');txt(x,nn,0,h*.2,fitS(nn,w*.29,w*.88),'#2a1240')}else txt(x,o.id,0,0,w*((''+o.id).length>1?.62:.72),'#2a1240')}x.fillStyle=hs(hue(o.id),80,50);star(x,-w*.34,-h*.38,w*.09);x.fill();star(x,w*.34,h*.38,w*.09);x.fill()}
+  if(fr){x.fillStyle=o.win?'#ffe38a':'#fffaf0';x.fill();x.lineWidth=w*.045;x.strokeStyle=o.win?'#ff9a3c':o.hid?'#ffb92e':hs(hue(o.id),70,50);x.stroke();{const nn=inName(o.id);if(nn&&o.sq){txt(x,o.id,0,-h*.3,w*.34,'#2a1240');x.save();x.scale(1,1.5);txt(x,nn,0,0,fitS(nn,w*.36,w*.9),'#2a1240');x.restore()}else if(nn){txt(x,o.id,0,-h*.12,w*.5,'#2a1240');txt(x,nn,0,h*.2,fitS(nn,w*.29,w*.88),'#2a1240')}else txt(x,o.id,0,0,w*((''+o.id).length>1?.62:.72),'#2a1240')}x.fillStyle=o.hid?'#ffb92e':hs(hue(o.id),80,50);star(x,-w*.34,-h*.38,w*.09);x.fill();star(x,w*.34,h*.38,w*.09);x.fill()}
   else{const g=x.createLinearGradient(-w/2,-h/2,w/2,h/2);g.addColorStop(0,'#c21f3f');g.addColorStop(1,'#5b0a2c');x.fillStyle=g;x.fill();x.lineWidth=w*.045;x.strokeStyle='#ffd257';x.stroke();x.lineWidth=w*.018;rr(x,-w*.4,-h*.42,w*.8,h*.84,w*.06);x.stroke();x.fillStyle='rgba(255,210,87,.22)';star(x,0,0,w*.38,8);x.fill();if(o.no!==undefined)txt(x,o.no,0,0,w*.46,'#ffe9a8',{st:'#5b0a2c'})}
   x.restore()}
 PLAY.card=class{
@@ -615,7 +616,7 @@ PLAY.card=class{
           await tw(.45*D,u=>{e.y=H*.5+u*u*H;e.a=u},lin);e.z=0;e.x=-9999;L=L.filter(v=>v!==e);await put(L,.45*D);hot(`${nm(Math.min(q.id,rv[0].id))} 아니면 ${nm(Math.max(q.id,rv[0].id))}!`,2.6*D);await peek(rnd(2)?q:rv[0],.36);await peek(q,.46);o=rv[0]}}
       else{await Promise.all([put([q],.7*D),dim(.7*D)]);
         if(k==='direct'){const m=2+rnd(3);for(let i=0;i<m;i++){hot(['보일 듯…','말 듯…','아직 아니야!','한 번 더…'][i],.9*D);await peek(q,.3+i*.05);await wait((.2+R(.35))*D)}}
-        else{hot('아래부터 살살 열어 보자…',2*D);q.cov=1;q.f=1;let c0=1;for(const c1 of[.72,.62,.5,.4]){sfx.beat();const a=c0;await tw(.8*D,u=>{q.cov=lerp(a,c1,u);q.a=Math.sin(u*18)*.012});c0=c1;await wait((.25+R(.3))*D)}hot('이 번호는…!',1.2*D)}}
+        else{hot('아래부터 살살 열어 보자…',2*D);q.cov=1;q.f=1;const nn=inName(q.id);q.sq=!!nn;let c0=1;for(const c1 of nn?[.7,.61,.57,.53]:[.72,.62,.5,.4]){sfx.beat();const a=c0;await tw(.8*D,u=>{q.cov=lerp(a,c1,u);q.a=Math.sin(u*18)*.012});c0=c1;await wait((.25+R(.3))*D)}hot(nn?'이 사람은…!':'이 번호는…!',1.2*D)}}
       this.sel=q;sfx.drum(1*D);await tw(1*D,u=>{q.a=Math.sin(u*40)*.05*u;q.gl=u;cam.z=1+u*.12},lin);say('');sfx.zap();q.win=true;if(q.cov){const a=q.cov;await tw(.25,u=>q.cov=a*(1-u));q.cov=0}else await tw(.45,u=>{q.f=u*3;if(o)o.f=u},io);q.f=1;q.a=0;pow(q.x,q.y,'#ff6464',120);burst(q.x,q.y,40,{k:'star',v:1000,s:30,l:1.6});if(!o)C.forEach((v,i)=>{if(v!==q&&v.f<.5)wait(.15+i*.012).then(()=>tw(.3,u=>v.f=u))});await wait(1.1)}
     else{const tt=twist(r.res);C.forEach((q,i)=>q.id=tt.a[i]);const dt=clamp(CONFIG.orderTime*.85*D/C.length,.15,1);await wait(.3);const ps=[],od=seq(C.length);for(const i of od){const q=C[i];if(i<3&&C.length>3&&od[0]===C.length-1){await wait(.4*D);sfx.beat()}q.z=1;ps.push(tw(.42,u=>{q.f=u;q.s=1+Math.sin(u*Math.PI)*.4},io).then(()=>{q.z=0}));wait(.2).then(()=>{sfx.pop(i);burst(q.x,q.y,16,{v:560,s:9,l:.7,cols:['#ffd257',hs(hue(q.id),100,70)]});ring(q.x,q.y,this.w*.9,'#ffd257',.4);shake(i<3?9:4)});await wait(dt)}await Promise.all(ps);
       let at=C.slice();await twists(tt,D,async(L,cur,d)=>{const m=L.map(([i,j],k)=>({q:at[i],j,x0:at[i].tx,y0:at[i].ty,x1:at[j].tx,y1:at[j].ty,h:arc(k,L.length)}));for(const o of m)o.q.z=1;await tw(d,u=>{const v=Math.sin(u*Math.PI);for(const o of m){o.q.x=lerp(o.x0,o.x1,u);o.q.y=lerp(o.y0,o.y1,u)-v*o.h;o.q.s=1+v*(m.length>6?.12:.5);o.q.a=v*.3*Math.sign(o.h)}});const nx=at.slice();for(const o of m){o.q.z=0;o.q.a=0;o.q.tx=o.x1;o.q.ty=o.y1;nx[o.j]=o.q;burst(o.x1,o.y1,m.length>6?6:20,{v:560,s:10,l:.7})}at=nx});await wait(1)}}
@@ -625,7 +626,7 @@ PLAY.card=class{
   any(){if(!this.can)return;this.can=false;this.res(this.C[rnd(this.C.length)])}
   cover(x,q){const w=this.w*q.s,h=w*1.38;x.save();x.beginPath();x.rect(q.x-w,q.y-h*.6,w*2,h*.1+h*q.cov);x.clip();card(x,q.x,q.y,w,0,{a:q.a});x.restore();x.fillStyle='#ffe9a8';x.fillRect(q.x-w*.5,q.y-h*.5+h*q.cov-3,w,6)}
   update(){}
-  draw(x){const C=this.C,D=q=>card(x,q.x,q.y-(C[this.hov]===q?14:0)+(this.can?Math.sin(T*2+q.no)*4:0),this.w*q.s*(C[this.hov]===q?1.1:1),q.f%2,{id:q.id,no:q.no,a:q.a,hot:C[this.hov]===q||(q.hot&&!q.win),win:q.win})+(q.cov?this.cover(x,q):0);
+  draw(x){const C=this.C,D=q=>card(x,q.x,q.y-(C[this.hov]===q?14:0)+(this.can?Math.sin(T*2+q.no)*4:0),this.w*q.s*(C[this.hov]===q?1.1:1),q.f%2,{id:q.id,no:q.no,a:q.a,sq:q.sq,hid:q.cov>0,hot:C[this.hov]===q||(q.hot&&!q.win),win:q.win})+(q.cov?this.cover(x,q):0);
     for(const q of C)if(!q.z)D(q);if(this.dark){x.fillStyle=`rgba(8,3,18,${this.dark})`;x.fillRect(-W,-H,W*3,H*3)}for(const q of C)if(q.z){if(q===this.sel){rays(x,q.x,q.y,this.w*q.s*(1+(q.gl||0)*1.4),q.win?46:0,.4+(q.gl||0)*.6,T*.6);gl(x,q.x,q.y,this.w*q.s*1.5,q.win?'#ffd257':'#ff6464',.8)}D(q)}}
 };
 /* ---- ⑤ 우당탕 달리기 ---- */
@@ -666,7 +667,7 @@ PLAY.race=class{
     for(const q of this.by){const X=q.p*this.L-cx;if(X<-200||X>W+200)continue;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(X,q.y,this.s*.34,this.s*.08,0,0,TAU);x.fill();if(this.rk&&this.rk[0]===q&&this.t>0)gl(x,X,q.y-this.s*.5,this.s*1.2,'#ffd257',.7);if(q.dn){const u=(this.t-q.trip.t)/q.trip.d,a=Math.sin(Math.min(1,u*1.15)*Math.PI);x.save();x.translate(X,q.y);x.rotate(-1.35*Math.min(1,a*1.4));buddy(x,0,-Math.sin(Math.min(1,u*3)*Math.PI)*this.s*.4,this.s,q.k,q.h,0,{num:q.id,wow:true});x.restore()}else buddy(x,X,q.y,this.s,q.k,q.h,q.ph,{num:q.id})}
     for(const q of this.P)if(q.trip&&this.t>0){const X=q.trip.p*this.L-cx+this.s*.1,z=this.s*.13;if(X<-100||X>W+100)continue;x.save();x.translate(X,q.y+4);x.fillStyle='#ffe14d';x.strokeStyle='#8a5a00';x.lineWidth=3;x.beginPath();x.moveTo(0,-z*1.5);x.quadraticCurveTo(-z*1.7,-z,-z*1.9,z*.4);x.quadraticCurveTo(-z*.8,-z*.4,-z*.3,z*.5);x.quadraticCurveTo(0,-z*.2,z*.4,z*.5);x.quadraticCurveTo(z*.8,-z*.4,z*1.9,z*.4);x.quadraticCurveTo(z*1.7,-z,0,-z*1.5);x.fill();x.stroke();x.restore()}
     if(this.fa>.02){x.save();for(let i=0;i<26;i++){const px=((i*397+T*(40+i%5*22))%(W*1.4))-W*.2,py=lerp(gt-120,gb+60,(i*.618)%1),q=this.s*(1.7+i%4*.5);x.globalAlpha=Math.min(1,this.fa)*.85;const g=x.createRadialGradient(px,py,0,px,py,q);g.addColorStop(0,'rgba(120,112,158,1)');g.addColorStop(.55,'rgba(98,90,136,.85)');g.addColorStop(1,'rgba(98,90,136,0)');x.fillStyle=g;x.fillRect(px-q,py-q,q*2,q*2)}x.globalAlpha=Math.min(1,this.fa)*.86;x.fillStyle='#5d5588';x.fillRect(-W,gt-60,W*3,gb-gt+H*.2);x.restore()}
-    if(this.rk&&this.t>.4){const m=Math.min(wide?5:4,this.P.length),y=wide?150:350,s=92,w=m*(s+14)+190,x0=W/2-w/2;rr(x,x0,y-s/2-12,w,s+24,24);x.fillStyle='rgba(12,7,24,.82)';x.fill();x.lineWidth=4;x.strokeStyle='#ff9a3c';x.stroke();txt(x,'지금 순위',x0+100,y,38,'#ffd257');for(let i=0;i<m;i++)ball(x,x0+240+i*(s+14),y,(i?.42:.52)*s,this.fg?260:this.rk[i].h,this.fg?'?':this.rk[i].id)}}
+  }
 };
 /* ---- ⑥ 번개 사다리 ---- */
 PLAY.lad=class{
