@@ -131,7 +131,7 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
   <div class="games" id="games"></div>
   <div class="stat"><button class="ib" id="rnd">🎁 놀이도 랜덤으로 (0)</button><div class="hist" id="hist"></div>
     <button class="ib" id="bLast">지난 결과 보기</button><button class="ib" id="bHist">기록 고치기</button></div>
-  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.24)</footer>
+  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.24)</footer>
 </main>
 
 <section id="stage" hidden>
@@ -151,10 +151,11 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
     <h3>자리표 (스포트라이트 놀이)</h3><div class="row">가로 <button id="cM" aria-label="가로 줄이기">−</button><b id="cN"></b><button id="cP" aria-label="가로 늘리기">＋</button>칸 <span id="oFill" class="row"></span></div>
     <p>빈자리를 누르면 그 자리를 비우고 번호가 뒤로 밀려요. 위쪽이 칠판이에요.</p><div class="cells" id="seatG"></div></div>
   <div id="pGrp"><h3>모둠 수</h3><div class="row" id="oGrp"></div></div>
+  <h3>뽑힌 사람 (한 명 뽑기)</h3><div class="row" id="oEx"></div><p id="exP"></p>
   <h3>연출 길이</h3><div class="row" id="oSpd"></div>
   <p>단축키: 1~6 놀이 · 0 랜덤 · 스페이스 다음 뽑기 · S 바로 결과 · Esc 처음 화면 · F 전체 화면 · M 소리</p>
   <div class="end"><button data-close>다 됐어요</button></div></dialog>
-<dialog class="dlg" id="dHist"><h2>뽑힌 기록</h2><p>번호를 누르면 다시 뽑힐 수 있게 돌아가요.</p><div class="cells" id="hG"></div>
+<dialog class="dlg" id="dHist"><h2>뽑힌 기록</h2><p id="hP">번호를 누르면 다시 뽑힐 수 있게 돌아가요.</p><div class="cells" id="hG"></div>
   <div class="end"><button class="del" id="hClr">기록 모두 지우기 (새 반)</button><button data-close>닫기</button></div></dialog>
 
 <script>
@@ -194,10 +195,10 @@ function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 /* ================= 저장 (번호와 설정만, 이름 없음) ================= */
 const KEY='luckyShow.v1';
-const DEF={kind:'num',from:1,to:30,abs:[],grp:6,cols:6,fill:'h',empty:[],mode:'one',k:0,spd:'fast',snd:true,used:{num:[],grp:[]},last:null};
+const DEF={kind:'num',from:1,to:30,abs:[],grp:6,cols:6,fill:'h',empty:[],mode:'one',k:0,spd:'fast',snd:true,ex:true,used:{num:[],grp:[]},last:null};
 let S;
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-  S={...DEF,...o};const ints=a=>Array.isArray(a)?a.filter(Number.isInteger):[];
+  S={...DEF,...o};S.ex=S.ex!==false;const ints=a=>Array.isArray(a)?a.filter(Number.isInteger):[];
   S.abs=ints(S.abs);S.empty=ints(S.empty);S.used={num:ints(S.used&&S.used.num),grp:ints(S.used&&S.used.grp)};
   S.from=clamp(S.from|0,1,CONFIG.maxNum);S.to=clamp(S.to|0,S.from,CONFIG.maxNum);S.grp=clamp(S.grp|0,2,8);S.cols=clamp(S.cols|0,3,10)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -324,17 +325,17 @@ function pow(x,y,col,n=70){flash=.55;flashC=col;shake(26);burst(x,y,n,{v:1200,co
 /* ================= 진행 ================= */
 let run=null,G=null,skip=[],lockT=0,busy=false;
 const box=()=>({x:wide?W*.085:30,y:wide?130:270,w:wide?W*.83:W-60,h:H-(wide?245:435)}); // 놀이가 쓰는 자리
-function pool1(){const h=here();let p=h.filter(n=>!S.used[S.kind].includes(n)&&!skip.includes(n));
-  if(!p.length&&!skip.length&&used().length){S.used[S.kind]=[];p=h;toast('모두 한 번씩 뽑혔어요! 처음부터 다시 뽑아요.')}return p}
+function pool1(){const h=here();let p=h.filter(n=>!(S.ex&&S.used[S.kind].includes(n))&&!skip.includes(n));
+  if(S.ex&&!p.length&&!skip.length&&used().length){S.used[S.kind]=[];p=h;toast('모두 한 번씩 뽑혔어요! 처음부터 다시 뽑아요.')}return p}
 function start(k,redo){if(busy&&!redo)return;load();if(!redo)skip=[];const g=GAMES.find(q=>q.k===k),one=S.mode==='one';
   const pool=one?pool1():here();if(!pool.length){toast(here().length?'남은 '+(S.kind==='grp'?'모둠을':'번호를')+' 모두 취소했어요.':'뽑을 번호가 없어요. 설정에서 결석을 확인하세요.');if(run)home();return}
   const mix=shuf(pool),K_=one?1:S.kind==='grp'||!S.k?pool.length:Math.min(S.k,pool.length);
-  run={g,one,kind:S.kind,pool,mix,n:pool.length,k:K_,res:mix.slice(0,K_),D:S.spd==='long'?CONFIG.long:1,spd:S.spd,done:false,pick:one&&k==='card'};
+  run={g,one,ex:S.ex,kind:S.kind,pool,mix,n:pool.length,k:K_,res:mix.slice(0,K_),D:S.spd==='long'?CONFIG.long:1,spd:S.spd,done:false,pick:one&&k==='card'};
   if(!run.pick)commit();play()}
-function commit(){if(run.saved)return;run.saved=true;if(run.one)S.used[run.kind].push(run.res[0]);S.last={one:run.one,kind:run.kind,res:run.res,g:run.g.k};save()}
+function commit(){if(run.saved)return;run.saved=true;if(run.one){const u=S.used[run.kind],i=u.indexOf(run.res[0]);run.add=i<0;if(i>=0)u.splice(i,1);u.push(run.res[0])}S.last={one:run.one,kind:run.kind,res:run.res,g:run.g.k};save()}
 function clear(){tasks=[];PT=[];slow=1;cam={z:1,x:0,y:0,sh:0};flash=0;finT=-1;G=null;cv.style.cursor=''}
 function play(){clear();busy=true;run.W=W;run.H=H;run.done=false;const g=run.g;document.documentElement.style.setProperty('--c',g.c);$('#home').hidden=true;$('#fin').hidden=true;$('#ctl').hidden=true;$('#stage').hidden=false;$('#bSkip').hidden=run.pick;
-  $('#sT').textContent=g.n;$('#sS').textContent=run.one?`한 ${run.kind==='grp'?'모둠':'명'} 뽑기 · 남은 ${people(run.n)}`:`순서 정하기 · ${people(run.n)}${run.k<run.n?` 가운데 ${run.k}명`:''}`;say('');
+  $('#sT').textContent=g.n;$('#sS').textContent=run.one?`한 ${run.kind==='grp'?'모둠':'명'} 뽑기 · ${run.ex?'남은':'참여'} ${people(run.n)}`:`순서 정하기 · ${people(run.n)}${run.k<run.n?` 가운데 ${run.k}명`:''}`;say('');
   G=new PLAY[g.k](run);const me=run;sfx.whoosh(.7);G.go().then(()=>{if(run===me&&!run.done)finale()})}
 function replay(){if(!run)return;if(run.pick&&run.saved){finale();return}play()}
 const nm=id=>id+(run.kind==='grp'?'모둠':'번');
@@ -370,13 +371,13 @@ function board(res,one,kind){const b=$('#fB');b.innerHTML='';const u=kind==='grp
 function finale(quiet){tasks=[];slow=1;cam={z:1,x:0,y:0,sh:0};run.done=true;busy=false;cv.style.cursor='';say('');$('#bSkip').hidden=true;$('#stage').hidden=false;
   board(run.res,run.one,run.kind);$('#fin').hidden=false;$('#ctl').hidden=false;
   $('#bNext').textContent=run.one?'다음 뽑기 (스페이스)':'순서 다시 정하기 (스페이스)';$('#bRedo').hidden=!run.one||!!quiet;$('#bRedo').textContent='취소하고 다시';$('#bNext').hidden=!!quiet;
-  if(run.one){const left=here().filter(n=>!S.used[S.kind].includes(n)).length;$('#sS').textContent=`한 ${run.kind==='grp'?'모둠':'명'} 뽑기 · 남은 ${people(left)}`}
+  if(run.one){const left=here().filter(n=>!(S.ex&&S.used[S.kind].includes(n))).length;$('#sS').textContent=`한 ${run.kind==='grp'?'모둠':'명'} 뽑기 · ${S.ex?'남은':'참여'} ${people(left)}`}
   lockT=performance.now()+700;if(quiet)return;finT=0;const x=W/2,y=H*.47;pow(x,y,run.g.c,140);sfx.fanfare();
   confetti(90,0,H,-1.05,1900);confetti(90,W,H,-Math.PI+1.05,1900);
   const kd={cap:'bub',spot:'star',card:'star'}[run.g.k];if(kd)burst(x,y,50,{k:kd,v:1100,s:34,l:2.2,g:kd==='bub'?-160:200,cols:[run.g.c,'#fff','#ffd257']})}
 function home(){clear();busy=false;run=null;$('#home').hidden=false;$('#stage').hidden=true;$('#fin').hidden=true;$('#ctl').hidden=true;$('#bSkip').hidden=true;paint()}
 function next(){if(!run||!run.done||performance.now()<lockT||$('#bNext').hidden)return;start(run.g.k)}
-function redo(){if(!run||!run.done||!run.one||performance.now()<lockT||$('#bRedo').hidden)return;const id=run.res[0],kd=run.kind;load();const i=S.used[kd].lastIndexOf(id);if(i>=0)S.used[kd].splice(i,1);S.last=null;save();skip.push(id);start(run.g.k,true)}
+function redo(){if(!run||!run.done||!run.one||performance.now()<lockT||$('#bRedo').hidden)return;const id=run.res[0],kd=run.kind;load();const i=S.used[kd].lastIndexOf(id);if(i>=0&&run.add)S.used[kd].splice(i,1);S.last=null;save();skip.push(id);start(run.g.k,true)}
 function skipIt(){if(run&&!run.done&&!run.pick)finale()}
 /* ================= 놀이 6가지 ================= */
 const PLAY={};
@@ -723,7 +724,7 @@ function opts(el,list,cur,fn){el=$(el);el.innerHTML='';for(const[v,t]of list){co
 function paint(){document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));document.querySelector('.mode').textContent=S.kind==='grp'?'한 모둠 뽑기':'한 명 뽑기';
   $('#ks').hidden=S.mode!=='order'||S.kind==='grp';opts('#ks',[[3,'3명'],[5,'5명'],[10,'10명'],[0,'전체']],S.k,v=>{S.k=v;save();paint()});
   const u=used(),h=here();const who=S.kind==='grp'?`${S.grp}모둠`:`${S.from}~${S.to}번${all().length-h.length?` · 결석 ${all().length-h.length}명`:''}`;
-  $('#hist').innerHTML=S.mode==='one'?`${who} · 남은 ${people(h.length-u.length)}${u.length?` · 뽑힘: <em>${u.slice(-14).reverse().join(', ')}${u.length>14?' …':''}</em>`:''}`:`${who} · ${people(h.length)}의 순서를 정해요`;
+  $('#hist').innerHTML=S.mode==='one'?`${who} · ${S.ex?`남은 ${people(h.length-u.length)}`:`${S.kind==='grp'?'':people(h.length)+' '}모두 참여 (뽑힌 ${S.kind==='grp'?'모둠':'사람'}도 다시)`}${u.length?` · 뽑힘: <em>${u.slice(-14).reverse().join(', ')}${u.length>14?' …':''}</em>`:''}`:`${who} · ${people(h.length)}의 순서를 정해요`;
   $('#bLast').hidden=!S.last;$('#bHist').hidden=S.mode!=='one'||!u.length;document.querySelectorAll('.snd').forEach(b=>b.textContent=S.snd?'🔊 소리 켜짐':'🔇 소리 꺼짐')}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();paint();sfx.tick()});
 document.querySelectorAll('.snd').forEach(b=>b.onclick=sound);function sound(){S.snd=!S.snd;save();if(AC)MG.gain.value=S.snd?CONFIG.volume:0;paint();if(S.snd)sfx.pop(3)}
@@ -733,7 +734,7 @@ async function randomGame(){if(busy||run)return;busy=true;const t=rnd(6),n=12+t;
 $('#rnd').onclick=randomGame;$('#bHome').onclick=home;$('#bHome2').onclick=home;$('#bNext').onclick=next;$('#bRedo').onclick=redo;$('#bSkip').onclick=skipIt;
 $('#bLast').onclick=()=>{if(busy)return;load();if(!S.last)return;const l=S.last,g=GAMES.find(q=>q.k===l.g)||GAMES[0];document.documentElement.style.setProperty('--c',g.c);run={g,one:l.one,kind:l.kind,res:l.res,k:l.res.length,n:l.res.length,done:true,saved:true};G=null;$('#home').hidden=true;$('#sT').textContent='지난 결과';finale(true);$('#sS').textContent=g.n};
 function setUI(){opts('#oKind',[['num','출석번호'],['grp','모둠']],S.kind,v=>{S.kind=v;up()});$('#pNum').hidden=S.kind!=='num';$('#pGrp').hidden=S.kind!=='grp';
-  opts('#oGrp',[2,3,4,5,6,7,8].map(n=>[n,n+'모둠']),S.grp,v=>{S.grp=v;S.used.grp=[];up()});opts('#oSpd',[['fast','빠르게'],['long','길게']],S.spd,v=>{S.spd=v;up()});opts('#oFill',[['h','번호를 가로로'],['v','번호를 세로로']],S.fill,v=>{S.fill=v;up()});
+  opts('#oGrp',[2,3,4,5,6,7,8].map(n=>[n,n+'모둠']),S.grp,v=>{S.grp=v;S.used.grp=[];up()});opts('#oEx',[[true,'제외하기'],[false,'다시 넣기']],S.ex,v=>{S.ex=v;up()});$('#exP').textContent=S.ex?'한 번 뽑히면 모두 뽑힐 때까지 빠져요. 다 뽑히면 처음부터 다시 시작해요.':'뽑힌 사람도 다음에 또 뽑힐 수 있어요. 늘 모두 참여해요.';opts('#oSpd',[['fast','빠르게'],['long','길게']],S.spd,v=>{S.spd=v;up()});opts('#oFill',[['h','번호를 가로로'],['v','번호를 세로로']],S.fill,v=>{S.fill=v;up()});
   $('#iFrom').value=S.from;$('#iTo').value=S.to;$('#nInfo').textContent=`→ 참여 ${here().length}명`;$('#cN').textContent=S.cols;
   const g=$('#absG');g.innerHTML='';if(S.kind==='num')for(const n of all()){const b=document.createElement('button');b.type='button';b.textContent=n;b.className=S.abs.includes(n)?'off':'';b.setAttribute('aria-label',n+'번'+(S.abs.includes(n)?' 결석':''));b.onclick=()=>{S.abs=S.abs.includes(n)?S.abs.filter(v=>v!==n):[...S.abs,n];up()};g.append(b)}
   const e=$('#seatG');e.innerHTML='';if(S.kind==='num'){const m=seatMap();e.style.setProperty('--n',m.co);m.m.forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.textContent=id??'빈자리';if(id==null){b.className='off';b.style.textDecoration='none';b.style.fontSize='.75em'}b.onclick=()=>{S.empty=S.empty.includes(i)?S.empty.filter(v=>v!==i):S.empty.length<40?[...S.empty,i]:S.empty;up()};e.append(b)})}}
@@ -741,7 +742,7 @@ function up(){save();setUI();paint()}
 function rng(){const f=Math.round(+$('#iFrom').value),t=Math.round(+$('#iTo').value);if(!(f>=1)||!(t>=1)||f>CONFIG.maxNum||t>CONFIG.maxNum){toast(`번호는 1~${CONFIG.maxNum} 사이로 넣어 주세요.`)}else{S.from=Math.min(f,t);S.to=Math.max(f,t)}up()}
 $('#iFrom').onchange=$('#iTo').onchange=rng;$('#cM').onclick=()=>{S.cols=clamp(S.cols-1,3,10);S.empty=[];up()};$('#cP').onclick=()=>{S.cols=clamp(S.cols+1,3,10);S.empty=[];up()};
 $('#bSet').onclick=()=>{if(busy)return;load();setUI();$('#dSet').showModal()};
-function histUI(){const g=$('#hG');g.innerHTML='';for(const n of used()){const b=document.createElement('button');b.type='button';b.textContent=n+unit();b.onclick=()=>{S.used[S.kind]=S.used[S.kind].filter(v=>v!==n);save();histUI();paint()};g.append(b)}if(!used().length)g.textContent='없음'}
+function histUI(){$('#hP').textContent=S.ex?'번호를 누르면 다시 뽑힐 수 있게 돌아가요.':'번호를 누르면 뽑힌 기록에서 지워요.';const g=$('#hG');g.innerHTML='';for(const n of used()){const b=document.createElement('button');b.type='button';b.textContent=n+unit();b.onclick=()=>{S.used[S.kind]=S.used[S.kind].filter(v=>v!==n);save();histUI();paint()};g.append(b)}if(!used().length)g.textContent='없음'}
 $('#bHist').onclick=()=>{if(busy)return;load();histUI();$('#dHist').showModal()};$('#hClr').onclick=()=>{S.used={num:[],grp:[]};S.last=null;save();paint();$('#dHist').close();toast('기록을 지웠어요.')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 /* 누르기·단축키 */
