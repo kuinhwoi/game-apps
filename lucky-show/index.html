@@ -138,7 +138,7 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
   <div class="games" id="games"></div>
   <div class="stat"><button class="ib" id="rnd">🎁 놀이도 랜덤으로 (0)</button><div class="hist" id="hist"></div>
     <button class="ib" id="bLast">지난 결과 보기</button><button class="ib" id="bHist">기록 고치기</button></div>
-  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.24)</footer>
+  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6 (2026.12.25)</footer>
 </main>
 
 <section id="stage" hidden>
@@ -773,7 +773,7 @@ function setNames(text){const old=S.names,had=Object.keys(old).length;if(!text.t
   if(JSON.stringify(m)===JSON.stringify(old)){$('#iNames').value=nmText();return}
   const same=ids.filter(n=>old[n]===m[n]).length,fresh=had&&same<Math.min(had,ids.length)/2; // 명단이 반 넘게 다르면 새 반으로 본다
   S.names=m;S.from=ids[0];S.to=ids.at(-1);const gap=all_num().filter(n=>!m[n]);S.abs=[...gap,...(fresh?[]:S.abs.filter(n=>m[n]&&(!had||old[n])))];
-  if(fresh){S.used.num=[];S.last=null;S.empty=[]}up();fontNames();$('#iNames').value=nmText();
+  if(fresh){S.used.num=[];S.last=null;S.empty=[];S.cls=null}up();fontNames();$('#iNames').value=nmText();
   nmInfo(`${ids.length}명을 읽었어요.`+(fresh?' 새 반이라 뽑힌 기록을 비웠어요.':'')+(gap.length?` 이름이 없는 ${gap.join(', ')}번은 결석으로 했어요.`:'')+(dup.length?` ${[...new Set(dup)].join(', ')}번이 두 번 있어서 뒤의 이름을 썼어요.`:'')+(out?` 1~${CONFIG.maxNum}번이 아닌 ${out}명은 뺐어요.`:''))}
 const all_num=()=>Array.from({length:S.to-S.from+1},(_,i)=>S.from+i);
 $('#iNames').onchange=e=>setNames(e.target.value);$('#nmClr').onclick=()=>{setNames('');toast('이름을 지웠어요.')};
@@ -795,7 +795,14 @@ addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||docu
   if(!run&&/^[1-6]$/.test(k))start(GAMES[k-1].k);else if(!run&&k==='0')randomGame()});
 addEventListener('keyup',e=>{if(e.key===' '&&!document.querySelector('dialog[open]')&&e.target.tagName==='BUTTON')e.preventDefault()});
 addEventListener('storage',e=>{if(e.key===KEY&&!run){load();paint()}});
-resize();paint();try{document.fonts.load("40px 'Black Han Sans'",'0123456789번모둠');document.fonts.load("40px 'Do Hyeon'",'0123456789모둠칠판결석뽑힘지금순위도착힘내라달려역전두근!잠깐운명의자리바꾸기째와맞앗빛이도망간다캡슐대결끝까지남으면당첨위기탈락하트가나뿐살아았쪽로어튕겨올라갔문열릴때싸움쾅순서뒤집혔또힌호는안전은아니면출미러졌주인누구대제새다놓멈춰길을…?흔들린정전번쩍스르륵셋중하비어있무것없열듯말폭탄돌불꽃피해일난입뭔온풍분람휘이잉판보일절반한꺼에남은카드장동시살아부터자와르몰려안개걷선두꼴찌날비밀뚝끊누구에게칸씩이동마막껑충거꾸결정~·★')}catch(e){}
+/* 「자료 제출함」의 [🎲 뽑기쇼]로 열었을 때: 이 컴퓨터 안에 잠깐 둔 반 명단을 읽고 바로 지움. 뽑힌 기록은 반마다 따로(S.by) 남겨 다시 오면 이어짐 */
+function fromSubmit(){if(new URLSearchParams(location.search).get('from')!=='submit')return;let h=null;try{h=JSON.parse(localStorage.getItem('classTools.v1'));localStorage.removeItem('classTools.v1')}catch(e){}
+  history.replaceState(null,'',location.pathname);if(!h||!(h.g>0)||!(h.c>0)||!Array.isArray(h.list)||!h.list.length||!(Date.now()-h.at<300000))return;
+  const key=h.g+'-'+h.c,was=S.cls,by=S.by&&typeof S.by==='object'?S.by:{};if(was&&was!==key)by[was]={used:S.used.num,empty:S.empty};
+  S.kind='num';setNames(h.list.map(s=>s.n+' '+s.name).join('\n'));
+  if(was!==key&&(was||by[key])){const o=by[key]||{},ok=a=>Array.isArray(a)?a.filter(Number.isInteger):[];S.used.num=ok(o.used).filter(n=>S.names[n]);S.empty=ok(o.empty);S.abs=all_num().filter(n=>!S.names[n]);S.last=null}
+  delete by[key];S.by=by;S.cls=key;up();toast(`${h.g}학년 ${h.c}반 ${Object.keys(S.names).length}명의 명단을 불러왔어요.`)}
+resize();fromSubmit();paint();try{document.fonts.load("40px 'Black Han Sans'",'0123456789번모둠');document.fonts.load("40px 'Do Hyeon'",'0123456789모둠칠판결석뽑힘지금순위도착힘내라달려역전두근!잠깐운명의자리바꾸기째와맞앗빛이도망간다캡슐대결끝까지남으면당첨위기탈락하트가나뿐살아았쪽로어튕겨올라갔문열릴때싸움쾅순서뒤집혔또힌호는안전은아니면출미러졌주인누구대제새다놓멈춰길을…?흔들린정전번쩍스르륵셋중하비어있무것없열듯말폭탄돌불꽃피해일난입뭔온풍분람휘이잉판보일절반한꺼에남은카드장동시살아부터자와르몰려안개걷선두꼴찌날비밀뚝끊누구에게칸씩이동마막껑충거꾸결정~·★')}catch(e){}
 fontNames();requestAnimationFrame(t=>{lastT=t;frame(t)});
 </script>
 <!-- 저작권 안내 -->
