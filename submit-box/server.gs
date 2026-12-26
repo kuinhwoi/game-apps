@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.7 (2026.12.26)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.8 (2026.12.26)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.7;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.8;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -68,6 +68,7 @@ function route_(q) {
     case 'login': return { ok: true };
     case 'admin': return admin_();
     case 'saveAsg': return saveAsg_(q.asg);
+    case 'setShort': return setShort_(q.id, q.short);
     case 'tplSave': return tplSave_(q);
     case 'tplDel': return tplDel_(q.id);
     case 'translate': return translate_(q.lines);
@@ -474,6 +475,7 @@ function admin_() {
     p.enabled = !!a.open;
     p.matCount = getJ_('m_' + a.id, []).length;
     p.code = a.code || '';
+    p.short = a.short || null;
     var k = counts[a.id];
     p.files = k ? k.files : 0;
     p.students = k ? Object.keys(k.students).length : 0;
@@ -482,7 +484,7 @@ function admin_() {
   });
   var rk = getJ_('rkeys', []);
   var rosters = rk.map(function (k) { return { key: k, count: getJ_('r_' + k, []).length }; });
-  return { ok: true, ver: SERVER_VER, assignments: list, rosters: rosters, tpls: tpls_(),
+  return { ok: true, ver: SERVER_VER, short: getJ_('short', null), assignments: list, rosters: rosters, tpls: tpls_(),
     rootUrl: 'https://drive.google.com/drive/folders/' + c.rootId,
     sheetUrl: 'https://docs.google.com/spreadsheets/d/' + c.sheetId + '/edit' };
 }
@@ -534,6 +536,21 @@ function ai_(p) {
 }
 // 속성 하나에는 9KB까지만 들어감
 function size_(o) { if (Utilities.newBlob(JSON.stringify(o)).getBytes().length > 8800) fail_('적은 내용이 너무 길어요. 조금 줄여 주세요.'); }
+// 선생님이 붙여 넣은 짧은 주소. id가 없으면 전체 링크용. to는 만들 때의 학생 링크
+function setShort_(id, s) {
+  var v = null;
+  if (s) {
+    v = { u: String(s.u || '').trim(), to: String(s.to || '') };
+    if (!/^[^\s<>"\/]+\.[^\s<>"\/]+\/[^\s<>"]+$/.test(v.u) || v.u.length > 60 || v.to.length > 600) fail_('짧은 주소를 다시 확인해 주세요.');
+  }
+  if (!id) { if (v) setJ_('short', v); else prop_().deleteProperty('short'); return { ok: true }; }
+  var a = getAsg_(id);
+  if (!a) fail_('과제를 찾지 못했어요.');
+  if (v) a.short = v; else delete a.short;
+  size_(a);
+  setJ_('a_' + a.id, a);
+  return { ok: true };
+}
 // 내 틀: tlist에 id, tp_id에 {id,name,ai}
 function tpls_() { return getJ_('tlist', []).map(function (id) { return getJ_('tp_' + id, null); }).filter(Boolean); }
 function tplSave_(q) {

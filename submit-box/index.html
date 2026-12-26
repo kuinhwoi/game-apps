@@ -285,7 +285,7 @@ dialog.dlg h3{margin:0 0 .7rem;font-family:'Do Hyeon','Noto Sans KR',sans-serif;
 #viewer .vbot{padding:.6rem 1.2rem 1rem;font-size:1.15rem;color:#d7deea;min-height:2.5rem}
 #viewer .vbot a{color:#9fe3ea}
 #qrDlg{max-width:100vw;max-height:100vh;width:100vw;height:100vh;border-radius:0;display:none;text-align:center}
-#qrDlg[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
+#qrDlg[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1rem}
 #qrDlg .qt{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:clamp(2rem,4vw,4.2rem);line-height:1.1}
 #qrDlg .qbox svg,#qrDlg .qbox img{width:min(62vh,80vw);height:min(62vh,80vw)}
 #qrDlg .qpair{display:flex;gap:min(9vw,10rem);justify-content:center;align-items:flex-start}
@@ -296,6 +296,12 @@ dialog.dlg h3{margin:0 0 .7rem;font-family:'Do Hyeon','Noto Sans KR',sans-serif;
 #qrDlg .qn{font-size:clamp(1.05rem,1.6vw,1.8rem);font-weight:700;overflow-wrap:anywhere;max-width:min(52vh,38vw)}
 @media (max-aspect-ratio:1/1){#qrDlg.two{justify-content:flex-start}#qrDlg.two .qpair{flex-direction:column;align-items:center;gap:1.4rem}#qrDlg.two .qbox svg{width:min(29vh,70vw);height:min(29vh,70vw)}#qrDlg .qn{max-width:85vw}}
 #qrDlg .qs{font-size:clamp(1.1rem,1.8vw,2rem);color:var(--muted)}
+#qrDlg .qsh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2rem 1.2rem;font-size:clamp(1.1rem,1.8vw,2rem);color:var(--muted);max-width:94vw}
+#qrDlg .qsh.hide{display:none}
+#qrDlg .qsh b{font-family:Consolas,'Courier New',monospace;font-size:clamp(1.5rem,3.6vw,4rem);line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+#qrDlg.sh .qbox svg{width:min(52vh,80vw);height:min(52vh,80vw)}
+#qrDlg.sh.two .qbox svg{width:min(43vh,38vw);height:min(43vh,38vw)}
+@media (max-aspect-ratio:1/1){#qrDlg.sh.two .qbox svg{width:min(25vh,70vw);height:min(25vh,70vw)}}
 #qrDlg .qu{font-size:.85rem;color:var(--muted);max-width:90vw;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:.8rem;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center}
 footer.ft{text-align:center;color:var(--muted);font-size:.85rem;padding:.6rem 1rem 1.6rem}
@@ -525,7 +531,7 @@ footer.ft a{color:inherit}
       <div class="card">
         <h2>🔗 학생에게 나눠 줄 링크</h2>
         <p class="small muted" style="margin-top:0">이 링크(또는 QR)로 들어온 학생은 받는 중인 과제를 모두 볼 수 있어요. 과제 하나만 열려면 [📋 과제]에서 그 과제의 📱 QR을 쓰세요.</p>
-        <div class="row"><input id="stuLink" type="text" readonly style="flex:1;min-width:14rem"><button id="copyLink" class="btn" type="button">복사</button><button id="showQr" class="btn pur" type="button">📱 QR 크게 보기</button></div>
+        <div class="row"><input id="stuLink" type="text" readonly style="flex:1;min-width:14rem"><button id="copyLink" class="btn" type="button">복사</button><button id="showQr" class="btn pur" type="button">📱 QR 크게 보기</button><button id="openLink" class="btn soft" type="button">💻 짧은 주소</button></div>
       </div>
       <div class="card">
         <h2>📶 와이파이 QR</h2>
@@ -561,7 +567,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v2.1 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v2.2 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -638,6 +644,15 @@ footer.ft a{color:inherit}
 </dialog>
 
 <!-- 선생님 자료 보기(학생·교사) -->
+<dialog id="linkDlg" class="dlg" style="width:min(44rem,96vw)">
+  <h2 id="lkT" style="margin-top:0"></h2>
+  <label class="f">🔗 학생 링크 (긴 주소)</label>
+  <div class="row"><input id="lkUrl" type="text" readonly style="flex:1;min-width:12rem" aria-label="학생 링크"><button id="lkCopy" class="btn" type="button">📋 복사</button></div>
+  <label class="f" style="margin-top:1rem">💻 짧은 주소 (선택) <span class="h">짧은 주소 서비스에서 위 링크를 줄인 뒤 여기에 붙여 넣어요. QR 화면에 함께 나와요.</span></label>
+  <div class="row"><input id="shIn" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="600" placeholder="예) bit.ly/science32" aria-label="짧은 주소" style="flex:1;min-width:12rem"><button id="shSave" class="btn" type="button">💾 저장</button></div>
+  <div id="shMsg"></div>
+  <div class="row" style="margin-top:1rem;justify-content:flex-end"><button id="shDel" class="btn bad" type="button">지우기</button><button id="shTry" class="btn soft" type="button">열어 보기 ↗</button><button id="lkQr" class="btn pur" type="button">📱 QR 보기</button><button id="lkClose" class="btn ghost" type="button">닫기</button></div>
+</dialog>
 <dialog id="matView" class="dlg">
   <div class="mt" id="mvName"></div>
   <div id="mvBody"></div>
@@ -675,6 +690,7 @@ footer.ft a{color:inherit}
     <div class="qcol"><div class="qh">② 🎒 수업 도우미 열기</div><div class="qbox" id="qrBox"></div></div>
   </div>
   <div class="qs" id="qrHelp"></div>
+  <div class="qsh hide" id="qrShort"><span>💻 노트북은 주소창에</span><b></b></div>
   <button class="btn big" id="qrClose" type="button">닫기</button>
 </dialog>
 
@@ -727,7 +743,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.7;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.8;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -1463,6 +1479,7 @@ function renderAsgCards() {
       <div class="row">
         <button class="btn sm" data-act="stat" type="button">📊 제출 현황</button>
         <button class="btn sm pur" data-act="qr" type="button">📱 학생 QR</button>
+        <button class="btn sm soft" data-act="link" type="button">🔗 링크${shNow(a.id) ? ' 💻' : ''}</button>
         <button class="btn sm soft" data-act="mat" type="button">📎 선생님 자료${a.matCount ? ' ' + a.matCount : ''}</button>
         <button class="btn sm ghost" data-act="edit" type="button">✏️ 고치기</button>
         <button class="btn sm ghost" data-act="toggle" type="button">${a.enabled ? '⏸ 받기 닫기' : '▶ 다시 받기'}</button>
@@ -1475,7 +1492,8 @@ function renderAsgCards() {
     card.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
       const act = b.dataset.act;
       if (act === 'stat') { T.statAid = a.id; $('#statAsg').value = a.id; tabGo('stat'); }
-      else if (act === 'qr') showQr(stuUrl(a.id), a.title);
+      else if (act === 'qr') showQr(stuUrl(a.id), a.title, a.id);
+      else if (act === 'link') openLinkDlg(a.id, a.title);
       else if (act === 'mat') openMatDlg(a);
       else if (act === 'edit') openAsgDlg(a);
       else if (act === 'toggle') {
@@ -2256,7 +2274,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', ver < 1.6 && 'AI 프롬프트 만들기', 'CSV 받기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', ver < 1.6 && 'AI 프롬프트 만들기', ver < 1.7 && 'CSV 받기', '짧은 주소를 다른 컴퓨터에서도 보기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
@@ -2341,6 +2359,49 @@ function renderRosterList() {
 
 /* 설정 */
 function renderSet() { $('#stuLink').value = stuUrl(); $('#setApi').value = API; const w = LS.get('wifi', null) || { n: '', p: '' }; $('#wfN').value = w.n; $('#wfP').value = w.p; $('#wfOn').checked = LS.get('wifiOn', false); wfBtns(); }
+$('#openLink').onclick = () => openLinkDlg('', '전체 과제');
+/* 짧은 주소: 선생님이 주소 줄이기 서비스에서 만들어 붙여 넣은 것. 과제마다 하나(id가 ''이면 전체 링크용).
+   서버(v1.8부터)에 저장해 다른 컴퓨터에서도 나오고, 예전 서버면 이 기기에만 둠. 만들 때의 학생 링크(to)가 지금과 다르면 QR 화면에 띄우지 않음 */
+const shSrv = () => !!(T.data && Number(T.data.ver) >= 1.8);
+const shHere = id => LS.get('shorts', {})[id || '_'] || null;
+function shGet(id) {
+  const a = id && T.data && T.data.assignments.find(x => x.id === id);
+  return (shSrv() && (id ? a && a.short : T.data.short)) || shHere(id);
+}
+const shNow = id => { const s = shGet(id); return s && s.to === stuUrl(id) ? s.u : ''; };
+function shPutHere(id, v) { const m = LS.get('shorts', {}); if (v) m[id || '_'] = v; else delete m[id || '_']; LS.set('shorts', m); }
+let lkId = '', lkTitle = '';
+function openLinkDlg(id, title) { lkId = id; lkTitle = title; $('#lkT').textContent = '🔗 ' + title; $('#lkUrl').value = stuUrl(id); shDraw(); $('#linkDlg').showModal(); $('#lkUrl').scrollLeft = 0; }
+function shDraw() {
+  const s = shGet(lkId); $('#shIn').value = s ? s.u : ''; msg($('#shMsg'));
+  $('#shTry').classList.toggle('hide', !s); $('#shDel').classList.toggle('hide', !s);
+  if (s && !shNow(lkId)) msg($('#shMsg'), 'bad', '학생 링크가 바뀌어서 이 짧은 주소는 QR 화면에 나오지 않아요. 새로 만들어 주세요.');
+}
+async function shStore(v) {   // v가 null이면 지움
+  const id = lkId;
+  if (shSrv()) {
+    await tapi('setShort', { id, short: v }); shPutHere(id, null);
+    if (id) { const a = T.data.assignments.find(x => x.id === id); if (a) a.short = v; } else T.data.short = v;
+  } else shPutHere(id, v);
+  renderAsgCards();
+}
+async function shRun(btn, v, ok) {
+  btn.disabled = true;
+  try { await shStore(v); shDraw(); msg($('#shMsg'), 'ok', ok); } catch (e) { msg($('#shMsg'), 'bad', esc(e.message)); } finally { btn.disabled = false; }
+}
+$('#shSave').onclick = () => {
+  const bad = t => msg($('#shMsg'), 'bad', t), u = $('#shIn').value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!/^[a-z0-9가-힣-]+(\.[a-z0-9가-힣-]+)+\/[^\s<>"]+$/i.test(u)) return bad('짧은 주소를 그대로 붙여 넣어 주세요. 예) bit.ly/science32');
+  if (u.length > 45 || u.split('/')[0].toLowerCase() === location.host) return bad('긴 학생 링크예요. 짧은 주소 서비스에서 줄인 주소를 붙여 넣어 주세요.');
+  const dup = [''].concat(T.data.assignments.map(a => a.id)).find(id => id !== lkId && shNow(id) === u);
+  if (dup != null) return bad(`이 주소는 「${esc(dup ? T.data.assignments.find(a => a.id === dup).title : '전체 과제')}」에 쓰고 있어요. 이 링크로 새로 만들어 주세요.`);
+  shRun($('#shSave'), { u, to: stuUrl(lkId) }, '✅ 저장했어요. [열어 보기]로 학생 화면이 나오는지 확인해 주세요.' + (shSrv() ? '' : '<br>지금은 이 기기에만 저장돼요. 서버를 다시 배포하면 다른 컴퓨터에서도 나와요.'));
+};
+$('#shTry').onclick = () => { const s = shGet(lkId); if (s) window.open('https://' + s.u, '_blank', 'noopener'); };
+$('#shDel').onclick = () => shRun($('#shDel'), null, '지웠어요. 이제 QR만 나와요.');
+$('#lkCopy').onclick = async () => { await copyText(stuUrl(lkId), '🔗 학생 링크를 복사했어요'); msg($('#shMsg'), 'ok', '📋 복사했어요. 짧은 주소 서비스에 붙여 넣으세요.'); };
+$('#lkQr').onclick = () => { $('#linkDlg').close(); showQr(stuUrl(lkId), lkId ? lkTitle : '수업 도우미', lkId); };
+$('#lkClose').onclick = () => $('#linkDlg').close();
 /* 와이파이 QR: 이름과 비밀번호는 이 기기에만 둠(서버로 보내지 않음) */
 const wfNow = () => LS.get('wifiOn', false) ? LS.get('wifi', null) : null;  // 켰을 때만 QR 화면에 나옴
 $('#wfOn').onchange = () => { LS.set('wifiOn', $('#wfOn').checked); msg($('#wfMsg')); wfBtns(); };
@@ -2395,7 +2456,7 @@ $('#pwSave').onclick = async () => {
 
 async function copyText(t, ok) {
   try { await navigator.clipboard.writeText(t); toast(ok); }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(ok); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ([...$$('dialog[open]')].pop() || document.body).appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(ok); }
 }
 
 /* QR */
@@ -2405,11 +2466,12 @@ function loadQr() {
   qrLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = () => res(window.qrcode); s.onerror = () => { qrLib = null; rej(new Error('QR을 그리지 못했어요(인터넷 확인).')); }; document.head.appendChild(s); });
   return qrLib;
 }
-async function showQr(url, title) {
-  const w = wfNow(), spin = '<span class="spin" style="font-size:3rem"></span>';
+async function showQr(url, title, id) {
+  const w = wfNow(), sh = shNow(id), spin = '<span class="spin" style="font-size:3rem"></span>';
   $('#qrTitle').textContent = '🎒 ' + title;
   $('#qrDlg').classList.toggle('two', !!w); $('#wfCol').classList.toggle('hide', !w);
   $('#wfName').textContent = w ? w.n : '';
+  $('#qrDlg').classList.toggle('sh', !!sh); $('#qrShort').classList.toggle('hide', !sh); $('#qrShort b').textContent = sh;
   $('#qrHelp').textContent = w ? '📱 휴대폰 카메라로 ①을 찍어 [연결]을 누르고, 그다음 ②를 찍어요' : '📱 휴대폰 카메라로 찍어서 들어오세요';
   $('#qrBox').innerHTML = spin; $('#wfBox').innerHTML = w ? spin : '';
   $('#qrDlg').showModal();
