@@ -3,6 +3,7 @@
 수업에서 쓰는 게임·퀴즈 웹앱 모음입니다. 만든 사람은 과학교사 구인회 선생님이고, GitHub Pages로 공개합니다.
 
 - 첫 페이지(앱 목록): `https://kuinhwoi.github.io/game-apps/` — 저장소 맨 위의 `index.html`. 작은 카드(설명 2줄 이내)로 만들었고, 종류별로 묶여 있습니다. 디자인은 `kuinhwoi/science-apps` 첫 페이지와 같습니다.
+- 첫 페이지 맨 아래 「🌐 외부 앱」 묶음(v1.33)은 다른 분(sciencelove.com)이 만든 앱의 링크만 둔 것(새 창으로 열림, `a.app.ext`): 눈맞춤 교실 2.0·강 건너기·발표자 뽑기. 새 묶음은 이 위에 넣음. 눈맞춤 교실 주소 뒤에 붙는 구글 시트 번호는 넣지 않음 — 그 시트에 「명단」 탭이 있고 링크로 누구나 열림.
 - 앱 주소: `https://kuinhwoi.github.io/game-apps/<폴더 이름>/`
 - 과학 수업용 앱은 `kuinhwoi/science-apps`, 학교 업무용 앱은 `kuinhwoi/office-apps`에 있습니다.
 - 예전 주소 `https://kuinhwoi.github.io/picture-quiz/`(저장소 `kuinhwoi/picture-quiz`)는 선생님이 저장소를 지워서 더 이상 열리지 않습니다. 그림 맞추기 퀴즈는 이 저장소의 `picture-quiz/`에서 고칩니다.
