@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
   <div class="games" id="games"></div>
   <div class="stat"><button class="ib" id="rnd">🎁 놀이도 랜덤으로 (0)</button><div class="hist" id="hist"></div>
     <button class="ib" id="bLast">지난 결과 보기</button><button class="ib" id="bHist">기록 고치기</button></div>
-  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.26)</footer>
+  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.91 (2026.12.26)</footer>
 </main>
 
 <section id="stage" hidden>
@@ -749,8 +749,8 @@ PLAY.lad=class{
   lift(){return this.up??=(sfx.whoosh(.5),tw(.7,u=>this.cu=1-u,io))} // 번호를 누르면 가림막이 걷히고 사다리가 다시 보인다
   seal(){const r=this.r;r.lock=true;$('#lbx').hidden=true;if(r.win&&!r.saved){commit();r.pick=false;$('#bSkip').hidden=false}} // 누른 뒤에는 바꿀 수 없음. 당첨은 처음 누를 때 저장
   ride(p,a,z,d,e=lin){const g=p.legs[p.leg];return tw(d,u=>{p.l=g.L*lerp(a,z,u);const q=this.at(g,p.l);p.tok[0]=q[0];p.tok[1]=q[1]},e)}
-  async down(i,bulk){if(this.P[i].st)return;const r=this.r,D=r.D;let p=this.P[i];this.hov=-1;cv.style.cursor='';$('#lbx').hidden=true;this.seal();
-    if(r.one){this.can=false;this.pk=i;p=this.P[i]=this.mkp(this.resolve(i),i);say('');decide([p.final])}p.st=1;const[lx,ly]=this.lab(i);sfx.zap();burst(lx,ly,bulk?6:26,{v:600,s:10,cols:[hs(p.h,100,70),'#fff']});ring(lx,ly,this.lr*3,hs(p.h,100,70),.4);await this.lift();
+  async down(i,bulk,all_){if(this.P[i].st)return;const r=this.r,D=r.D;let p=this.P[i];this.hov=-1;cv.style.cursor='';$('#lbx').hidden=true;this.seal();
+    if(r.one){this.can=false;this.pk=i;p=this.P[i]=this.mkp(this.resolve(i),i);say('');decide([p.final])}p.st=1;const[lx,ly]=this.lab(i);sfx.zap();burst(lx,ly,bulk?6:26,{v:600,s:10,cols:[hs(p.h,100,70),'#fff']});ring(lx,ly,this.lr*3,hs(p.h,100,70),.4);if(!r.win||all_)await this.lift();else await wait(.15*D); // 당첨·꽝에서 하나씩 누르면 가림막을 그대로 둔다
     const tot=p.legs.reduce((a,g)=>a+g.L,0),TT=CONFIG.ladderTime*D*(r.one?1:bulk?.6:.6);
     if(r.one){this.fol=p;sfx.rise(TT*.6);await wait(.2*D)}
     if(r.one&&!p.ev.length){const k=sc('lad',['steady','stop','dash','back']),mv=(a,z,d,e)=>this.ride(p,a,z,d,e);
@@ -766,28 +766,29 @@ PLAY.lad=class{
       if(r.win){const nn=nm(b.id);if(g){hot(nn+' 당첨!',1.6*D);if(!bulk)pow(bx,this.y1+20,'#ffd257',70);else sfx.zap()}else if(!bulk){hot(nn+' 꽝!',1.2*D);sfx.slip()}}else if(!bulk)hot(`${i+1}번째는 ${nm(b.id)}!`,1.4*D);
       await wait(.3*D);--this.left;if(!this.left||r.win&&!this.P.some((p,i)=>p.st!==2&&r.res.includes(r.pool[i]))&&!this.P.some(p=>p.st===1)){this.can=false;this.res()}}} // 당첨이 다 나오면 끝
   // 랜덤 박스가 터질 때
-  async fx(p,e,z,bulk){const c=e.c,D=this.r.D*(bulk?.45:1)*clamp(5/p.ev.length,.4,1),x=this.X(e.k),y=e.y,x2=this.X(e.k2),y2=e.y2,t=p.tok,first=!c.op&&!c.wob,H_=(s,d=1.4)=>{if(!bulk)hot(s,d*D)};
+  async fx(p,e,z,bulk){const burst=(...a)=>this.cu<.5&&globalThis.burst(...a),ring=(...a)=>this.cu<.5&&globalThis.ring(...a); // 가림막 뒤에서는 불꽃으로 자리가 드러나지 않게
+    const c=e.c,D=this.r.D*(bulk?.45:1)*clamp(5/p.ev.length,.4,1),x=this.X(e.k),y=e.y,x2=this.X(e.k2),y2=e.y2,t=p.tok,first=!c.op&&!c.wob,H_=(s,d=1.4)=>{if(!bulk)hot(s,d*D)};
     const pop_=async()=>{if(!bulk){c.wob=c.t==='cut'?1:e.e+1;hot('랜덤 박스!',.8*D);await beats(2,.3*D);}c.wob=0;c.op=1;sfx.pop(6);burst(t[0],y,bulk?12:40,{v:800,s:12,cols:['#ffd257','#ff7ac0','#4fe3ff','#fff']});ring(t[0],y,150,'#ffd257',.4)};
     if(c.t==='cut'){if(!first)return;const mx=(this.X(c.a)+this.X(c.b))/2;if(bulk)c.wob=1;await tw(.22*D,u=>t[0]=lerp(x,mx,u),lin);await pop_();H_('건너던 다리가 뚝 끊어졌다!');this.snap(c);await wait(.35*D);await tw(.25*D,u=>t[0]=lerp(mx,x,u),back);t[0]=x;await wait(.15*D);return}
     if(first)await pop_();
     if(c.t==='add'){if(first){H_('번개가 새 다리를 놓았다!');this.strike(c,bulk);await wait(.6*D)}return}
     if(c.t==='warp'){H_(y2<y-40?'위로 순간 이동!':y2>y+40?'아래로 순간 이동!':'순간 이동!');sfx.slip();ring(x,y,170,'#4fe3ff',.4);await tw(.28*D,u=>t[2]=1-u);t[0]=x2;t[1]=y2;p.jump.push([x,y,x2,y2,'#4fe3ff']);if(this.fol)await wait(.35*D);sfx.zap();ring(x2,y2,200,'#4fe3ff',.5);burst(x2,y2,bulk?10:34,{v:700,s:11,cols:['#4fe3ff','#fff']});await tw(.28*D,u=>t[2]=u,back);t[2]=1}
-    if(c.t==='drop'){H_(y2>y?'로켓 발사! 아래로 쭉!':'로켓 발사! 위로 쭉!');sfx.rise(.4*D);await wait(.3*D);p.jump.push([x,y,x2,y2,'#ff9a3c']);await tw(.5*D,u=>{t[1]=lerp(y,y2,u);if(R()<.8)pt({x:x+R(-8,8),y:t[1],vx:R(-90,90),vy:(y-y2)*.6,l:.6,s:R(14,30),c:R()<.5?'#ff9a3c':'#ffe14d',top:false})},inn);sfx.boom();shake(bulk?5:18);burst(x2,y2,bulk?8:26,{v:700,s:11,cols:['#ff9a3c','#ffe14d','#fff']})}
+    if(c.t==='drop'){H_(y2>y?'로켓 발사! 아래로 쭉!':'로켓 발사! 위로 쭉!');sfx.rise(.4*D);await wait(.3*D);p.jump.push([x,y,x2,y2,'#ff9a3c']);await tw(.5*D,u=>{t[1]=lerp(y,y2,u);if(this.cu<.5&&R()<.8)pt({x:x+R(-8,8),y:t[1],vx:R(-90,90),vy:(y-y2)*.6,l:.6,s:R(14,30),c:R()<.5?'#ff9a3c':'#ffe14d',top:false})},inn);sfx.boom();shake(bulk?5:18);burst(x2,y2,bulk?8:26,{v:700,s:11,cols:['#ff9a3c','#ffe14d','#fff']})}
     if(c.t==='kick'){H_('누군가 난입했다!',1.7);const d=Math.sign(x2-x)||1,g={x:x-d*1500,y:y+34,k:rnd(5),h:rnd(360),d};this.in.push(g);sfx.whoosh(.6);await tw(.6*D,u=>g.x=lerp(x-d*1500,x-d*50,u),lin);sfx.boom();shake(bulk?6:28);burst(x,y,bulk?10:44,{v:1000,s:12});tw(.7*D,u=>g.x=lerp(x-d*50,x+d*1700,u),lin).then(()=>this.in.splice(this.in.indexOf(g),1));p.jump.push([x,y,x2,y2,'#ff7ac0']);
       await tw(.5*D,u=>{t[0]=lerp(x,x2,u);t[1]=y-Math.sin(u*Math.PI)*90},lin);t[1]=y2;sfx.thud();ring(x2,y2,130,'#ff7ac0',.4)}
     if(c.t==='quake'){H_('지진이다! 사다리가 뒤섞인다!',1.9);sfx.drum(1.1*D);const old=this.vis,nw=p.aft[z];await tw(.55*D,u=>{this.qk=u;cam.sh=Math.max(cam.sh,16*u)},lin);sfx.boom();flash=.35;flashC='#ffe9a8';this.vis=nw;for(const q of nw)if(!old.includes(q)){q.nw=1;tw(1.2*D,u=>q.nw=1-u,lin)}await tw(.55*D,u=>this.qk=1-u,lin);this.qk=0}
     if(c.t==='swap'){H_('아래 상자가 뒤섞인다!',1.9);sfx.drum(1*D);const fz=this.fol;this.fol=null;const z0=cam.z,x0=cam.x,y0=cam.y;await tw(.3*D,u=>{cam.z=lerp(z0,1,u);cam.x=x0*(1-u);cam.y=y0*(1-u)});this.B=p.aft[z].map((v,i)=>{const b=this.B[v];b.fr=v;b.u=0;return b});sfx.whoosh(.6);await tw(1.1*D,u=>{for(const b of this.B)b.u=u});for(const b of this.B)b.fr=undefined;sfx.thud();shake(14);await wait(.25*D);this.fol=fz}
     if(c.t==='back'){H_('어? 거꾸로 올라간다!');sfx.slip();const g=p.legs[z],a=clamp(1-R(140,320)/g.L,0,.7);await this.ride(p,1,a,.55*D,io);await wait(.2*D);await this.ride(p,a,1,.5*D,io)}
     if(c.t==='blank'){H_('빈 박스! 아무 일도 없다…',1.1);sfx.slip();await wait(.6*D)}}
-  strike(c,soft){const X=(this.X(c.a)+this.X(c.b))/2,b={x:X,y:c.ya,a:1,s:Array.from({length:9},()=>R(-1,1))};c.nw=1;this.bolts.push(b);tw(.55,u=>b.a=1-u).then(()=>this.bolts.splice(this.bolts.indexOf(b),1));tw(1.2,u=>c.nw=1-u,lin);sfx.zap();sfx.boom();shake(soft?8:26);if(!soft){flash=.4;flashC='#d9ffe0'}burst(X,c.ya,soft?10:36,{v:800,s:11,cols:['#7dff8a','#fff','#ffe14d']});ring(X,c.ya,200,'#7dff8a',.5)}
-  snap(c){const o={a:this.X(c.a),b:this.X(c.b),y:c.ya,t:0};this.brk.push(o);tw(.7,u=>o.t=u,inn).then(()=>this.brk.splice(this.brk.indexOf(o),1));sfx.thud();sfx.slip();shake(18);burst((o.a+o.b)/2,o.y,24,{v:600,s:10,g:900,cols:['#ff9a3c','#7fc7b8','#fff']})}
+  strike(c,soft){const see=this.cu<.5,burst=(...a)=>see&&globalThis.burst(...a),ring=(...a)=>see&&globalThis.ring(...a);const X=(this.X(c.a)+this.X(c.b))/2,b={x:X,y:c.ya,a:1,s:Array.from({length:9},()=>R(-1,1))};c.nw=1;this.bolts.push(b);tw(.55,u=>b.a=1-u).then(()=>this.bolts.splice(this.bolts.indexOf(b),1));tw(1.2,u=>c.nw=1-u,lin);sfx.zap();sfx.boom();shake(soft?8:26);if(!soft){flash=.4;flashC='#d9ffe0'}burst(X,c.ya,soft?10:36,{v:800,s:11,cols:['#7dff8a','#fff','#ffe14d']});ring(X,c.ya,200,'#7dff8a',.5)}
+  snap(c){const see=this.cu<.5,burst=(...a)=>see&&globalThis.burst(...a),ring=(...a)=>see&&globalThis.ring(...a);const o={a:this.X(c.a),b:this.X(c.b),y:c.ya,t:0};this.brk.push(o);tw(.7,u=>o.t=u,inn).then(()=>this.brk.splice(this.brk.indexOf(o),1));sfx.thud();sfx.slip();shake(18);burst((o.a+o.b)/2,o.y,24,{v:600,s:10,g:900,cols:['#ff9a3c','#7fc7b8','#fff']})}
   pick(x,y){let v=-1,m=Math.max(this.lr*1.35,44);this.P.forEach((p,i)=>{if(p.st)return;const[a,b]=this.lab(i),d=Math.hypot(x-a,y-b);if(d<m){m=d;v=i}});return v}
   pill(){return this.can&&!this.r.one&&this.P.some(p=>!p.st)?this.up?{x:W/2,y:wide?H*.137:375,w:300,h:70}:{x:W/2,y:(this.y0+this.y1)/2,w:430,h:104}:null}
   onPill(x,y){const q=this.pill();return q&&Math.abs(x-q.x)<q.w/2&&Math.abs(y-q.y)<q.h/2}
   move(x,y){if(!this.can)return;this.hov=this.pick(x,y);cv.style.cursor=this.hov>=0||this.onPill(x,y)?'pointer':''}
   tap(x,y){if(!this.can)return;if(this.onPill(x,y))return this.any();const i=this.pick(x,y);if(i>=0)this.down(i)}
-  any(){if(!this.can)return;const L=this.P.map((p,i)=>i).filter(i=>!this.P[i].st);if(this.r.one){this.down(L[rnd(L.length)]);return}this.can=false;this.seal();say('');L.forEach((i,j)=>wait(j*Math.min(.25,3/L.length)*this.r.D).then(()=>this.down(i,L.length>1)))}
-  update(dt){for(const p of this.P)if(p.st===1&&p.tok[1]>this.y0+2&&R()<dt*(this.n>20?14:40)){const q=p.tok;pt({x:q[0],y:q[1],vx:R(-120,120),vy:-R(40,240),l:.5,s:R(8,20),c:hs(p.h,100,65),top:false})}
+  any(){if(!this.can)return;const L=this.P.map((p,i)=>i).filter(i=>!this.P[i].st);if(this.r.one){this.down(L[rnd(L.length)]);return}this.can=false;this.seal();say('');L.forEach((i,j)=>wait(j*Math.min(.25,3/L.length)*this.r.D).then(()=>this.down(i,L.length>1,true)))}
+  update(dt){if(this.cu<.5)for(const p of this.P)if(p.st===1&&p.tok[1]>this.y0+2&&R()<dt*(this.n>20?14:40)){const q=p.tok;pt({x:q[0],y:q[1],vx:R(-120,120),vy:-R(40,240),l:.5,s:R(8,20),c:hs(p.h,100,65),top:false})}
     const f=this.fol;if(f&&wide){const e=1-Math.exp(-5*dt),g=Math.min(1,(f.tok[1]-this.y0)/90);cam.z=lerp(cam.z,1+.3*g,e);cam.x=lerp(cam.x,(f.tok[0]-W/2)*.55*g,e);cam.y=lerp(cam.y,(f.tok[1]-H/2)*.3*g,e)}}
   trace(x,g,l,w,col,al){if(l<=0)return;const e=this.at(g,l);x.beginPath();x.moveTo(...g.pts[0]);for(let j=1;j<e[2];j++)x.lineTo(...g.pts[j]);x.lineTo(e[0],e[1]);x.lineWidth=w;x.strokeStyle=col;x.globalAlpha=al;x.stroke();x.globalAlpha=1}
   gift(x,c,q,j){const wb=c.wob===j+1,two=this.two(c),X=q[0]+(wb?Math.sin(T*50)*6:0),y=q[1],s=this.bs*(c.op?two?.85:.7:1)*(wb?1.35:1),h=s/2;x.save();x.translate(X,y);if(c.op){x.globalAlpha=two?.8:.4;x.rotate(two?.15:.5)}else gl(x,0,0,s*(wb?2:1.1),'#ff7ac0',wb?1:.45);rr(x,-h,-h,s,s,s*.18);const g=x.createLinearGradient(0,-h,0,h);g.addColorStop(0,'#ff8fd0');g.addColorStop(1,'#a11d9c');x.fillStyle=g;x.fill();x.lineWidth=Math.max(2.5,s*.07);x.strokeStyle='#fff';x.stroke();if(!c.op||two)txt(x,c.op?'!':'?',0,s*.03,s*.8,'#fff');x.restore()}
