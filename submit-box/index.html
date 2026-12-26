@@ -206,7 +206,7 @@ dialog #tmChip{top:5.2rem}
 @media(max-height:500px){#tm .tmtop{padding:.4rem 1rem}#tm .tmbtm{padding:.35rem 1rem}#tm .tmbtm .btn.big{padding:.35rem 1rem;font-size:1.25rem}}
 @media(max-width:600px){#tm .tmtop{padding:.5rem;gap:.2rem;flex-wrap:wrap}#tm .tmtab{font-size:1.05rem;padding:.4rem .5rem}}
 @media(prefers-reduced-motion:reduce){#tm.end{animation:none;background:#ffd9d9}}
-.tool.a{background:#b4371f}.tool.b{background:#3f3fae}
+.tool.a{background:#b4371f}.tool.b{background:#3f3fae}.tool.d{background:#1d4ed8}
 .tool:hover{filter:brightness(1.08)}
 .cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
 .clsc{border:3px solid var(--line);background:#fff;border-radius:.85rem;padding:.6rem .8rem;cursor:pointer;text-align:left}
@@ -489,9 +489,10 @@ footer.ft a{color:inherit}
         <div class="tools">
           <button class="tool a" data-tool="record" type="button"><div class="t">🏆 도전! 기록판</div><div>모둠전·개인전 기록과 순위를 TV에 보여요</div></button>
           <button class="tool b" data-tool="lucky" type="button"><div class="t">🎲 두근두근 뽑기쇼</div><div>발표자를 뽑거나 순서를 정해요</div></button>
+          <button class="tool d" data-tool="pick" type="button"><div class="t">🙋 발표자 뽑기 ↗</div><div>종이비행기·폭탄 돌리기 등으로 뽑아요 (외부 앱)</div></button>
         </div>
         <div id="toolMsg"></div>
-        <p class="small muted" style="margin-bottom:0">고른 반의 명단이 새 창으로 함께 넘어가요. 번호와 이름은 인터넷 주소에 넣지 않고 이 컴퓨터 안에서만 전달하고, 연 도구에 저장돼요. 여러 사람이 쓰는 컴퓨터라면 수업 뒤 도구에서 지워 주세요.</p>
+        <p class="small muted" style="margin-bottom:0">기록판과 뽑기쇼는 고른 반의 명단이 새 창으로 함께 넘어가요. 번호와 이름은 인터넷 주소에 넣지 않고 이 컴퓨터 안에서만 전달하고, 연 도구에 저장돼요. 여러 사람이 쓰는 컴퓨터라면 수업 뒤 도구에서 지워 주세요.</p>
       </div>
     </section>
 
@@ -567,7 +568,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v2.2 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v2.3 (2026.12.27) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -644,6 +645,18 @@ footer.ft a{color:inherit}
 </dialog>
 
 <!-- 선생님 자료 보기(학생·교사) -->
+<dialog id="pickDlg" class="dlg" style="width:min(38rem,96vw)">
+  <h2 id="pkT" style="margin-top:0"></h2>
+  <p style="margin:.3rem 0">다른 분의 사이트(sciencelove.com)라 명단이 저절로 넘어가지 않아요. 반마다 <b>처음 한 번만</b> 붙여 넣으면 이 컴퓨터에 남아요.</p>
+  <ol class="steps">
+    <li><b>[명단 복사하고 열기]</b>를 눌러요.</li>
+    <li>열린 창 오른쪽 아래 <b>[옵션] → [반 추가]</b>를 누르고 반 이름을 적어요.</li>
+    <li>큰 칸에 <b>Ctrl+V</b>로 붙여 넣고 <b>[저장]</b>을 눌러요.</li>
+  </ol>
+  <p class="small muted" style="margin:.3rem 0">다음부터는 그 창 왼쪽 위에서 반만 고르면 돼요.</p>
+  <div id="pkMsg"></div>
+  <div class="row" style="margin-top:1rem;justify-content:flex-end"><button id="pkClose" class="btn ghost" type="button">닫기</button><button id="pkOpen" class="btn soft" type="button">그냥 열기 ↗</button><button id="pkCopy" class="btn" type="button">📋 명단 복사하고 열기 ↗</button></div>
+</dialog>
 <dialog id="linkDlg" class="dlg" style="width:min(44rem,96vw)">
   <h2 id="lkT" style="margin-top:0"></h2>
   <label class="f">🔗 학생 링크 (긴 주소)</label>
@@ -2248,7 +2261,28 @@ $$('#tab-tool [data-tool]').forEach(b => b.onclick = () => {
   if (!toolCls && T.data.rosters.length) { msg($('#toolMsg'), 'bad', '반을 먼저 골라 주세요.'); return; }
   openTool(b.dataset.tool, toolCls);
 });
+/* 발표자 뽑기: 다른 사이트라 localStorage로 못 넘김. 그 앱은 공개 구글 시트나 붙여넣기만 받으므로, 이름을 복사해 주고 선생님이 한 번 붙여 넣음(주소에 이름을 넣지 않음) */
+const PICK_URL = 'https://sciencej1.cafe24.com/html5/picker/picker.html', PICK_MAX = 42;
+const pickGo = () => { window.open(PICK_URL, '_blank', 'noopener'); };
+let pickNames = [], pickKey = '';
+async function openPick(key) {
+  if (!key) return pickGo();
+  pickKey = key; pickNames = [];
+  $('#pkT').textContent = '🙋 발표자 뽑기 · ' + clsName(key); $('#pkCopy').disabled = true; msg($('#pkMsg'), '', '명단을 불러오는 중이에요…'); $('#pickDlg').showModal();
+  try {
+    const r = await tapi('roster', { key }); if (pickKey !== key) return;
+    pickNames = r.list.map(s => String(s.name || '').replace(/[\t\r\n,;]+/g, ' ').trim()).filter(Boolean);
+    $('#pkCopy').disabled = !pickNames.length;
+    if (!pickNames.length) msg($('#pkMsg'), 'bad', '저장된 명단이 없어요. [그냥 열기]로 번호만 쓸 수 있어요.');
+    else if (pickNames.length > PICK_MAX) msg($('#pkMsg'), 'bad', `발표자 뽑기는 한 반에 ${PICK_MAX}명까지 받아요. 지금 ${pickNames.length}명이라 붙여 넣은 뒤 줄여야 해요.`);
+    else msg($('#pkMsg'));
+  } catch (e) { if (pickKey === key) msg($('#pkMsg'), 'bad', esc(e.message)); }
+}
+$('#pkCopy').onclick = async () => { await copyText(pickNames.join('\n'), '📋 명단을 복사했어요'); msg($('#pkMsg'), 'ok', `📋 ${clsName(pickKey)} ${pickNames.length}명을 복사했어요. 열린 창에서 붙여 넣으세요.`); pickGo(); };
+$('#pkOpen').onclick = () => { $('#pickDlg').close(); pickGo(); };
+$('#pkClose').onclick = () => $('#pickDlg').close();
 async function openTool(kind, key) {
+  if (kind === 'pick') return openPick(key);
   const [path, name] = TOOLS[kind];
   const w = window.open('', 'classTool_' + kind);   // 누른 순간 열어야 막히지 않음. 같은 도구는 같은 창을 다시 씀
   if (!w) { alert('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀고 다시 눌러 주세요.'); return; }
