@@ -138,7 +138,7 @@ dialog::backdrop{background:rgba(5,2,12,.75)}
   <div class="games" id="games"></div>
   <div class="stat"><button class="ib" id="rnd">🎁 놀이도 랜덤으로 (0)</button><div class="hist" id="hist"></div>
     <button class="ib" id="bLast">지난 결과 보기</button><button class="ib" id="bHist">기록 고치기</button></div>
-  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7 (2026.12.26)</footer>
+  <footer><a href="../">← 수업 게임 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.71 (2026.12.26)</footer>
 </main>
 
 <section id="stage" hidden>
@@ -181,7 +181,7 @@ const CONFIG={
   cardOpen:3.6,       // 카드(한 명): 다른 카드가 뒤집히는 시간(초)
   raceTime:10.5,      // 경주: 1등이 들어오는 시간(초)
   raceTail:6,         // 경주: 1등 뒤로 꼴찌까지 걸리는 시간(초)
-  ladderShow:2.2,     // 사다리: 가려지기 전에 보여 주는 시간(초)
+  ladderShow:4,       // 사다리: 가려지기 전에 보여 주는 시간(초)
   ladderTime:3.6,     // 사다리: 빛이 내려가는 시간(초)
   orderTime:9,        // 순서 정하기: 하나씩 공개할 때 전체 시간(초)
   fireTime:4.5,       // 결과 불꽃놀이 시간(초)
@@ -696,8 +696,9 @@ PLAY.lad=class{
   async go(){const r=this.r,D=r.D;sfx.whoosh(.6);await tw(.9,u=>this.bd=u,out);hot('사다리를 잘 보세요!',CONFIG.ladderShow*D);await wait(CONFIG.ladderShow*D);sfx.whoosh(.5);await tw(.55,u=>this.cu=u,inn);sfx.thud();shake(16);
     const done=new Promise(res=>this.res=res);this.can=true;say(r.one?(wide?'위에 있는 번호를 하나 누르세요!  (스페이스: 아무거나)':'위에 있는 번호를 누르세요!'):wide?'위에 있는 순서를 누르세요!  (스페이스: 모두 한꺼번에)':'위에 있는 순서를 누르세요!');
     await done;await wait(r.one?.3:1)}
+  lift(){return this.up??=(sfx.whoosh(.5),tw(.7,u=>this.cu=1-u,io))} // 번호를 누르면 가림막이 걷히고 사다리가 다시 보인다
   async down(i,bulk){const p=this.P[i];if(p.st)return;p.st=1;this.hov=-1;cv.style.cursor='';const r=this.r,D=r.D,b=this.B[p.end],[lx,ly]=this.lab(i),mv=(a,z,d,e=lin)=>tw(d,u=>{p.l=p.L*lerp(a,z,u);if(r.one){const q=this.at(p,p.l),g=Math.min(1,p.l/p.L*5);if(wide){cam.z=1+.3*g;cam.x=(q[0]-W/2)*.55*g;cam.y=(q[1]-H/2)*.3*g}}},e);
-    if(r.one){this.can=false;this.pk=i;say('');decide([b.id])}sfx.zap();burst(lx,ly,bulk?6:26,{v:600,s:10,cols:[hs(p.h,100,70),'#fff']});ring(lx,ly,this.lr*3,hs(p.h,100,70),.4);
+    if(r.one){this.can=false;this.pk=i;say('');decide([b.id])}sfx.zap();burst(lx,ly,bulk?6:26,{v:600,s:10,cols:[hs(p.h,100,70),'#fff']});ring(lx,ly,this.lr*3,hs(p.h,100,70),.4);await this.lift();
     if(r.one){const TT=CONFIG.ladderTime*D,k=sc('lad',['steady','stop','dash','back']);sfx.rise(TT*.6);await wait(.2*D);
       if(k==='steady')await mv(0,1,TT);
       if(k==='stop'){const a=R(.4,.75);await mv(0,a,TT*.6);hot('어? 멈췄다…?',1.2*D);await beats(3,.4*D);sfx.whoosh(.4);await mv(a,1,TT*.4,io)}
