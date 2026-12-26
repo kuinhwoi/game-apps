@@ -568,7 +568,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v2.3 (2026.12.27) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v2.31 (2026.12.27) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -2271,7 +2271,8 @@ async function openPick(key) {
   $('#pkT').textContent = '🙋 발표자 뽑기 · ' + clsName(key); $('#pkCopy').disabled = true; msg($('#pkMsg'), '', '명단을 불러오는 중이에요…'); $('#pickDlg').showModal();
   try {
     const r = await tapi('roster', { key }); if (pickKey !== key) return;
-    pickNames = r.list.map(s => String(s.name || '').replace(/[\t\r\n,;]+/g, ' ').trim()).filter(Boolean);
+    // 그 앱은 줄 맨 앞의 '1 '을 지우므로, 안 보이는 글자(\u200b)를 앞에 두어 '1 홍길동'으로 남게 함
+    pickNames = r.list.filter(s => String(s.name || '').trim()).map(s => '\u200b' + s.n + ' ' + String(s.name).replace(/[\t\r\n,;]+/g, ' ').trim());
     $('#pkCopy').disabled = !pickNames.length;
     if (!pickNames.length) msg($('#pkMsg'), 'bad', '저장된 명단이 없어요. [그냥 열기]로 번호만 쓸 수 있어요.');
     else if (pickNames.length > PICK_MAX) msg($('#pkMsg'), 'bad', `발표자 뽑기는 한 반에 ${PICK_MAX}명까지 받아요. 지금 ${pickNames.length}명이라 붙여 넣은 뒤 줄여야 해요.`);
