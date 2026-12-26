@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.6 (2026.12.25)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.7 (2026.12.26)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.6;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.7;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -19,6 +19,7 @@ var TYPES = {
   pdf: ['pdf'],
   hwp: ['hwp', 'hwpx'],
   xls: ['xls', 'xlsx'],
+  csv: ['csv'],
   vid: ['mp4', 'mov', 'm4v', 'webm', '3gp']
 };
 var VID_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp' };
@@ -30,7 +31,7 @@ var EXT_MIME = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
   heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf', hwp: 'application/x-hwp',
   hwpx: 'application/haansofthwpx', xls: 'application/vnd.ms-excel',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv'
 };
 
 /* ---------- 들어오는 곳 ---------- */
@@ -260,7 +261,7 @@ function upload_(q) {
     orig = String(q.fileName || 'file').slice(0, 200);
     ext = extOf_(orig);
     var bytes = Utilities.base64Decode(q.data);
-    blob = Utilities.newBlob(bytes, q.mime || EXT_MIME[ext] || 'application/octet-stream', orig);
+    blob = Utilities.newBlob(bytes, (ext === 'csv' ? '' : q.mime) || EXT_MIME[ext] || 'application/octet-stream', orig);
   }
   if (ext === 'jpeg') ext = 'jpg';
   var allowed = [];
@@ -507,8 +508,8 @@ function saveAsg_(x) {
   a.code = String(x.code || '').trim().slice(0, 20);
   if (x.ai !== undefined) a.ai = ai_(x.ai);   // 예전 화면이 보낸 요청이면 그대로 둠
   var t = x.types || {};
-  a.types = { img: !!t.img, pdf: !!t.pdf, hwp: !!t.hwp, xls: !!t.xls, vid: !!t.vid };
-  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls && !a.types.vid && !(a.ai && a.ai.res)) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
+  a.types = { img: !!t.img, pdf: !!t.pdf, hwp: !!t.hwp, xls: !!t.xls, csv: !!t.csv, vid: !!t.vid };
+  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls && !a.types.csv && !a.types.vid && !(a.ai && a.ai.res)) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
   a.grades = (x.grades || []).map(Number).filter(function (g) { return g >= 1 && g <= 6; });
   size_(a);
   setJ_('a_' + a.id, a);

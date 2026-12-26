@@ -262,6 +262,26 @@ dialog.dlg h3{margin:0 0 .7rem;font-family:'Do Hyeon','Noto Sans KR',sans-serif;
 #viewer .vmain img{max-width:96vw;max-height:100%;object-fit:contain}
 #viewer .vnav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.14);color:#fff;font-size:2.4rem;width:3.6rem;height:5rem;border-radius:.8rem;cursor:pointer}
 #viewer .vnav:hover{background:rgba(255,255,255,.28)}
+#viewer .csvv{display:flex;flex-direction:column;gap:.6rem;background:#fff;color:var(--ink);border-radius:.8rem;padding:.9rem 1.1rem;box-sizing:border-box;width:calc(100vw - 13rem);height:calc(100vh - 13rem);text-align:left}
+.csvc{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;font-size:1.15rem}
+.csvk{display:flex;border:2px solid var(--acc);border-radius:.7rem;overflow:hidden}
+.csvk button{border:0;background:#fff;color:var(--acc);font:inherit;font-weight:700;padding:.35rem .8rem;cursor:pointer;white-space:nowrap}
+.csvk button.on{background:var(--acc);color:#fff}.csvk button:disabled{opacity:.4;cursor:default}.csvk button:focus-visible{outline:3px solid var(--pur);outline-offset:-3px}
+.csvs{font-weight:700}.csvs select{font:inherit;font-weight:500;padding:.3rem .5rem;border:2px solid var(--line);border-radius:.6rem;max-width:14rem}
+.csvy{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;max-height:5.4rem;overflow:auto}
+.csvy label{display:flex;align-items:center;gap:.4rem;border:2px solid var(--line);border-radius:.6rem;padding:.25rem .6rem;cursor:pointer}
+.csvy label.on{border-color:var(--ink);font-weight:700}.csvy label:has(:disabled){opacity:.45;cursor:default}.csvy input{width:1.1rem;height:1.1rem;margin:0}
+.csvy i,.csvt i{display:inline-block;width:.95rem;height:.95rem;border-radius:.25rem;flex:none}
+.csvh{display:flex;align-items:center;gap:.35rem;margin-left:auto;color:var(--muted);font-size:1rem;cursor:pointer}
+.csvb{flex:1;min-height:0;min-width:0;position:relative;overflow:auto}.csvb:has(svg){overflow:hidden}.csvb svg{display:block;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.csvb table{border-collapse:collapse;font-size:1.3rem;min-width:min(100%,30rem)}.csvb th{position:sticky;top:0;background:var(--acc2);white-space:nowrap}
+.csvb th,.csvb td{border:1px solid var(--line);padding:.35rem .8rem;text-align:left}.csvb .r{text-align:right;font-variant-numeric:tabular-nums}.csvb .i{color:var(--muted);font-size:1rem}
+.csvp{font-weight:700;margin-bottom:.4rem}.csvn{color:var(--muted);font-size:1rem;min-height:1.4em}
+.csvx{position:absolute;width:2px;margin-left:-1px;background:#8793a8;pointer-events:none}
+.csvt{position:absolute;background:var(--ink);color:#fff;border-radius:.6rem;padding:.5rem .8rem;font-size:1.25rem;line-height:1.5;pointer-events:none;max-width:24rem}.csvt div{display:flex;align-items:center;gap:.45rem}
+.gi .im.csvm{background:#fff}.gi .im.csvm svg{width:100%;height:100%}
+@media(min-width:901px){#viewer:has(details[open]) .csvv{width:calc(56vw - 11rem)}}
+@media(max-width:900px){#viewer .csvv{width:96vw;height:calc(100vh - 17rem);height:calc(100dvh - 17rem);padding:.6rem}.csvc{font-size:1rem;gap:.45rem .7rem}.csvk button{padding:.35rem .5rem}.csvs select{max-width:10rem;font-size:16px}.csvh{margin-left:0}.csvb table{font-size:1.05rem}.csvt{font-size:1rem;max-width:15rem}#viewer:has(.csvv) .vnav{top:auto;bottom:-3.2rem;transform:none;height:2.9rem;z-index:3}#viewer:has(.csvv) .vbot{padding:.6rem 5.2rem 1rem;word-break:break-all}}
 #viewer .vbot{padding:.6rem 1.2rem 1rem;font-size:1.15rem;color:#d7deea;min-height:2.5rem}
 #viewer .vbot a{color:#9fe3ea}
 #qrDlg{max-width:100vw;max-height:100vh;width:100vw;height:100vh;border-radius:0;display:none;text-align:center}
@@ -541,7 +561,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v2.0 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v2.1 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -563,6 +583,7 @@ footer.ft a{color:inherit}
         <label><input type="checkbox" id="tPdf" checked>📕 PDF</label>
         <label><input type="checkbox" id="tHwp" checked>📘 한글 (hwp·hwpx)</label>
         <label><input type="checkbox" id="tXls" checked>📗 엑셀 (xls·xlsx)</label>
+        <label><input type="checkbox" id="tCsv">📊 CSV (그래프로 볼 수 있어요)</label>
         <label><input type="checkbox" id="tVid">🎬 동영상 (mp4·mov 등)</label>
       </div></div>
     <label class="f full hide" id="aVidRow">동영상 한 개 최대 크기 (MB)<input id="aVid" type="number" min="1" max="100" value="100" style="max-width:12rem"><span class="h">100MB가 휴대폰 보통 화질(1080p)로 1분쯤이에요. 동영상은 줄이지 않고 그대로 저장돼서, 드라이브 공간을 많이 써요.</span></label>
@@ -609,7 +630,7 @@ footer.ft a{color:inherit}
     <button id="matPick" class="tile pick" type="button"><span class="ic">🖼️</span><span class="t">사진·파일 고르기</span></button>
   </div>
   <input id="matCamIn" type="file" accept="image/*" capture="environment" class="hide">
-  <input id="matFileIn" type="file" multiple accept="image/*,.heic,.heif,.pdf,.hwp,.hwpx,.xls,.xlsx" class="hide">
+  <input id="matFileIn" type="file" multiple accept="image/*,.heic,.heif,.pdf,.hwp,.hwpx,.xls,.xlsx,.csv" class="hide">
   <div class="small muted" style="margin-top:.5rem">사진·PDF·한글·엑셀, 한 파일 20MB까지. 드라이브의 과제 폴더 안 「선생님 자료」 폴더에 저장돼요.</div>
   <div id="matMsg"></div>
   <div id="matList"></div>
@@ -706,7 +727,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.6;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.7;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -729,12 +750,13 @@ let API = location.hash === '#teacher' ? tchApi() : stuApi();
 
 const TYPES = {
   img: ['jpg','jpeg','png','gif','webp','bmp','heic','heif'],
-  pdf: ['pdf'], hwp: ['hwp','hwpx'], xls: ['xls','xlsx'],
+  pdf: ['pdf'], hwp: ['hwp','hwpx'], xls: ['xls','xlsx'], csv: ['csv'],
   vid: ['mp4','mov','m4v','webm','3gp']
 };
-const TYPE_LABEL = { img: '사진', pdf: 'PDF', hwp: '한글', xls: '엑셀', vid: '동영상' };
-const ICON = { txt: '📝', pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗', mp4: '🎬', mov: '🎬', m4v: '🎬', webm: '🎬', '3gp': '🎬' };
+const TYPE_LABEL = { img: '사진', pdf: 'PDF', hwp: '한글', xls: '엑셀', csv: 'CSV', vid: '동영상' };
+const ICON = { txt: '📝', pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗', csv: '📊', mp4: '🎬', mov: '🎬', m4v: '🎬', webm: '🎬', '3gp': '🎬' };
 const VID_EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v', 'video/webm': 'webm', 'video/3gpp': '3gp' };
+const docOn = t => !!(t.pdf || t.hwp || t.xls || t.csv);
 const vidMax = a => a.maxVid || 100;
 const extOf = n => { const m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
 const kb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
@@ -853,10 +875,10 @@ function selectAsg(id) {
   fillClasses(who.c);
   fillNums();
   const allowed = [].concat(...Object.keys(TYPES).filter(k => a.types[k]).map(k => TYPES[k]));
-  $('#fileIn').accept = allowed.map(e => '.' + e).join(',') + (a.types.img ? ',image/*' : '') + (a.types.vid ? ',video/*' : '');
-  const doc = a.types.pdf || a.types.hwp || a.types.xls;
+  $('#fileIn').accept = allowed.map(e => '.' + e).join(',') + (a.types.img ? ',image/*' : '') + (a.types.vid ? ',video/*' : '') + (a.types.csv ? ',text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain' : '');
+  const doc = docOn(a.types);
   $('#pickT').textContent = [a.types.img && '사진', a.types.vid && '동영상', doc && '파일'].filter(Boolean).join('·') + ' 고르기';
-  $('#pickS').textContent = doc ? '갤러리나 파일에서 골라요' : '갤러리에서 골라요';
+  $('#pickS').textContent = doc ? (a.types.img || a.types.vid ? '갤러리나 파일에서 골라요' : '파일에서 골라요') : '갤러리에서 골라요';
   $('#vidBtn').style.display = a.types.vid ? '' : 'none';
   $('#vidS').textContent = vidMax(a) >= 100 ? '1분까지 찍어요' : `${vidMax(a)}MB까지예요`;
   $('#pickRow').classList.toggle('three', !!(a.types.img && a.types.vid));
@@ -1429,7 +1451,7 @@ function renderAsgCards() {
       ${a.desc ? `<div class="muted small">${esc(a.desc)}</div>` : ''}
       <div class="row">
         <span class="chip">🎓 ${a.grades.length ? a.grades.join('·') + '학년' : '모든 학년'}</span>
-        <span class="chip">📦 ${a.maxFiles}개${typeText(a.types) ? ' · ' : ''}${a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? a.maxMB + 'MB' : ''}${a.types.vid ? (a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? ' · ' : '') + '🎬 ' + vidMax(a) + 'MB' : ''}</span>
+        <span class="chip">📦 ${a.maxFiles}개${typeText(a.types) ? ' · ' : ''}${a.types.img || docOn(a.types) ? a.maxMB + 'MB' : ''}${a.types.vid ? (a.types.img || docOn(a.types) ? ' · ' : '') + '🎬 ' + vidMax(a) + 'MB' : ''}</span>
         <span class="chip">📎 ${esc(kinds(a))}</span>
         ${a.srcOn ? `<span class="chip">🔗 출처${a.srcReq ? '(필수)' : ''}</span>` : ''}
         ${a.noteOn ? '<span class="chip">✏️ 설명</span>' : ''}
@@ -1546,7 +1568,7 @@ function openAsgDlg(a) {
   $('#aMax').value = a ? a.maxFiles : 10;
   $('#aMB').value = a ? a.maxMB : 10;
   const t = a ? a.types : { img: 1, pdf: 1, hwp: 1, xls: 1 };
-  $('#tImg').checked = !!t.img; $('#tPdf').checked = !!t.pdf; $('#tHwp').checked = !!t.hwp; $('#tXls').checked = !!t.xls; $('#tVid').checked = !!t.vid; $('#aVid').value = a ? vidMax(a) : 100; syncVid();
+  $('#tImg').checked = !!t.img; $('#tPdf').checked = !!t.pdf; $('#tHwp').checked = !!t.hwp; $('#tXls').checked = !!t.xls; $('#tCsv').checked = !!t.csv; $('#tVid').checked = !!t.vid; $('#aVid').value = a ? vidMax(a) : 100; syncVid();
   $('#aSrc').checked = a ? a.srcOn : true; $('#aSrcReq').checked = a ? a.srcReq : false; $('#aNote').checked = a ? a.noteOn : false;
   $('#aDead').value = a && a.deadline ? toLocalInput(a.deadline) : '';
   $('#aCode').value = a ? a.code : '';
@@ -1721,7 +1743,7 @@ $('#asgSave').onclick = $('#asgSave2').onclick = async () => {
     title: $('#aTitle').value.trim(), desc: $('#aDesc').value.trim(),
     grades: $$('#aGrades input:checked').map(i => Number(i.value)),
     maxFiles: Number($('#aMax').value), maxMB: Number($('#aMB').value),
-    types: { img: $('#tImg').checked, pdf: $('#tPdf').checked, hwp: $('#tHwp').checked, xls: $('#tXls').checked, vid: $('#tVid').checked }, maxVid: Number($('#aVid').value),
+    types: { img: $('#tImg').checked, pdf: $('#tPdf').checked, hwp: $('#tHwp').checked, xls: $('#tXls').checked, csv: $('#tCsv').checked, vid: $('#tVid').checked }, maxVid: Number($('#aVid').value),
     srcOn: $('#aSrc').checked, srcReq: $('#aSrc').checked && $('#aSrcReq').checked, noteOn: $('#aNote').checked,
     deadline: $('#aDead').value ? new Date($('#aDead').value).getTime() : null,
     code: $('#aCode').value.trim(), open: $('#aOpen').checked,
@@ -1730,6 +1752,7 @@ $('#asgSave').onclick = $('#asgSave2').onclick = async () => {
   if (!asg.title) { msg($('#asgDlgMsg'), 'bad', '과제 이름을 적어 주세요.'); return; }
   if (!asg.grades.length) { msg($('#asgDlgMsg'), 'bad', '내는 학년을 하나 이상 골라 주세요.'); return; }
   if (!Object.values(asg.types).some(Boolean) && !(asg.ai && asg.ai.res)) { msg($('#asgDlgMsg'), 'bad', '받을 파일 종류를 하나 이상 골라 주세요.'); return; }
+  if (asg.types.csv && !(Number(T.data.ver) >= 1.7)) { msg($('#asgDlgMsg'), 'bad', '서버를 새 버전으로 다시 배포해야 CSV를 받을 수 있어요. 순서는 맨 위 노란 안내에 있어요.'); return; }
   if (asg.types.vid && !(Number(T.data.ver) >= 1.5)) { msg($('#asgDlgMsg'), 'bad', '서버 코드가 예전 버전이라 동영상은 아직 받을 수 없어요. 이 창을 닫고 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return; }
   if (asg.ai) {
     if (aiOld()) { msg($('#asgDlgMsg'), 'bad', '서버를 새 버전으로 다시 배포해야 AI 프롬프트를 쓸 수 있어요. 순서는 맨 위 노란 안내에 있어요.'); return; }
@@ -1846,11 +1869,15 @@ async function deleteFile(id, btn) {
   return true;
 }
 async function loadThumbs() {
-  const els = $$('#clsBody [data-th]').filter(el => T.gallery.find(f => f.id === el.dataset.th && f.img));
+  const els = $$('#clsBody [data-th]').filter(el => T.gallery.find(f => f.id === el.dataset.th && (f.img || (f.ext === 'csv' && f.kb < 2000))));
   let k = 0;
   const work = async () => {
     while (k < els.length) {
-      const el = els[k++]; const id = el.dataset.th;
+      const el = els[k++]; const id = el.dataset.th, cf = T.gallery.find(f => f.id === id && f.ext === 'csv');
+      if (cf) {   // CSV는 작은 그래프로
+        try { const d = await csvGet(cf), st = csvStart(d), m = st.kind === 'table' ? null : csvDraw(d, st, 320, 240, true); if (m && m.svg) { el.innerHTML = m.svg; el.classList.add('csvm'); } } catch (e) {}
+        continue;
+      }
       try {
         if (!T.thumbs[id]) { const r = await tapi('thumb', { id }); T.thumbs[id] = r.data ? `data:${r.mime};base64,${r.data}` : 'none'; }
         if (T.thumbs[id] === 'none') el.textContent = '🖼'; else { el.style.backgroundImage = `url("${T.thumbs[id]}")`; el.textContent = ''; }
@@ -1858,6 +1885,173 @@ async function loadThumbs() {
     }
   };
   await Promise.all([work(), work(), work(), work()]);
+}
+
+/* CSV: 제출 현황에서 표와 그래프로 보기. 외부 라이브러리 없이 SVG로 그림 */
+function csvText(u8) {   // 엑셀이 저장한 한글 CSV(EUC-KR)도 읽음
+  if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
+  if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { return new TextDecoder('euc-kr').decode(u8); }
+}
+function csvCells(t) {
+  t = t.replace(/^\uFEFF/, '').replace(/^sep=(.)\r?\n/i, '');
+  const top = t.split(/\r\n|\n|\r/, 10).join('\n').replace(/"[^"]*"/g, ''), cnt = c => top.split(c).length;
+  const sep = [',', '\t', ';'].reduce((a, b) => cnt(b) > cnt(a) ? b : a);
+  const rows = []; let row = [], s = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c !== '"') s += c; else if (t[i + 1] === '"') { s += '"'; i++; } else q = false; }
+    else if (c === '"' && !s.trim()) { q = true; s = ''; }
+    else if (c === sep) { row.push(s.trim()); s = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(s.trim()); rows.push(row); row = []; s = ''; }
+    else s += c;
+  }
+  if (s || row.length) { row.push(s.trim()); rows.push(row); }
+  return rows.filter(r => r.some(Boolean));
+}
+const CSV_NUM = /^([-+]?(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d+)?(?:e[-+]?\d+)?)\s*(%|℃|°C|°|[a-zA-Zμ㎝㎜㎞㎏㎎㎖Ω]{1,3}(?:\/[a-zA-Z]{1,3})?[²³]?|초|분|시간|개|명|회|번|점|원|도|배)?$/i;
+function csvNum(c) {   // [숫자, 단위] 또는 null
+  const m = CSV_NUM.exec(String(c || '').replace(/[−–]/g, '-')); if (!m || !/\d/.test(m[1])) return null;
+  const v = Number(m[1].replace(/,/g, '')); return isFinite(v) ? [v, m[2] || ''] : null;
+}
+const csvNone = c => !c || /^(-|n\/?a|nan|null|없음|결측)$/i.test(c);
+function csvMake(rows, head) {
+  const fill = r => r.filter(Boolean).length, wide = Math.max(0, ...rows.slice(0, 50).map(fill));
+  let k = 0; if (wide > 1) while (k < rows.length - 1 && fill(rows[k]) < Math.max(2, wide * .6)) k++;   // 맨 위 제목 줄
+  const pre = rows.slice(0, k).map(r => r.filter(Boolean).join(' ')), body = rows.slice(k), first = body[0] || [];
+  if (head == null) {
+    const ns = first.filter(Boolean).map(csvNum), n = ns.filter(Boolean).map(x => x[0]);
+    // 「지역, 2020, 2021」처럼 고르게 커지는 정수면 이름 줄로 봄
+    head = body.length > 1 && ns.some(x => !x) && (!n.length || (n.length > 1 && n.every((v, i) => Number.isInteger(v) && (!i || (v > n[i - 1] && v - n[i - 1] === n[1] - n[0])))));
+  }
+  const data = head ? body.slice(1) : body, w = body.reduce((m, r) => { let i = r.length; while (i && !r[i - 1]) i--; return Math.max(m, i); }, 0), used = {}, cols = [];
+  for (let i = 0; i < w; i++) {
+    let name = head && first[i] ? first[i] : `${i + 1}열`; if (used[name]) name += ` (${++used[name]})`; else used[name] = 1;
+    const raw = data.map(r => r[i] || ''), ok = raw.filter(c => !csvNone(c)), nums = ok.map(csvNum), good = nums.filter(Boolean);
+    const units = [...new Set(good.map(x => x[1]).filter(Boolean))], num = good.length > 0 && good.length >= ok.length * .6 && units.length < 2;   // 단위가 섞이면 숫자로 보지 않음
+    if (num && units[0] && !name.includes(units[0])) name += ` (${units[0]})`;
+    cols.push({ name, raw, num, bad: num ? ok.length - good.length : 0, v: num ? raw.map(c => { const x = csvNone(c) ? null : csvNum(c); return x ? x[0] : null; }) : null });
+  }
+  return { rows, head, pre, cols, n: data.length };
+}
+const csvLast = {};   // 같은 모양의 CSV는 고른 그래프를 그대로 이어서 보여 줌
+const csvKey = d => d.cols.map(c => c.name).join('|');
+const csvMax = st => st.kind === 'dot' ? 3 : 4;
+function csvStart(d) {
+  const old = csvLast[csvKey(d)]; if (old && old.y.every(i => d.cols[i].num) && (old.y.length || !d.cols.some(c => c.num))) return old;
+  const C = d.cols, st = { x: 0, y: [], kind: 'table' }, isNo = c => /^(번호|순번|연번|no\.?|#|index)$/i.test(c.name);
+  if (C.length && isNo(C[0]) && C.length > 1) { const t = C.findIndex(c => !c.num); if (t > 0) st.x = t; }
+  let ys = C.map((c, i) => i).filter(i => i !== st.x && C[i].num && !isNo(C[i]));
+  if (!ys.length && C[st.x] && C[st.x].num) { ys = [st.x]; st.x = -1; }   // 숫자 한 줄뿐이면 가로축은 순서
+  if (ys.length) {
+    const big = i => Math.max(...C[i].v.map(v => Math.abs(v || 0))) || 1, b0 = big(ys[0]);
+    st.y = ys.filter(i => big(i) / b0 <= 8 && big(i) / b0 >= 1 / 8).slice(0, 4);   // 크기가 많이 다른 칸은 처음에 함께 그리지 않음
+    const x = st.x < 0 ? null : C[st.x];
+    if (!x) st.kind = 'line';
+    else if (x.num) { const v = x.v.filter(a => a != null); st.kind = v.every((a, i) => !i || a > v[i - 1]) ? 'line' : 'dot'; }
+    else st.kind = d.n > 30 || x.raw.filter(c => /^\d{1,4}[-/.:]\d{1,2}([-/.: T]|$)|^\d+(년|월|일|시)/.test(c)).length > d.n * .8 ? 'line' : 'bar';
+    if (st.kind === 'dot') st.y = st.y.slice(0, 3);
+  }
+  return st;
+}
+const CSV_COL = ['#257de0', '#f47230', '#00b894', '#f2a600'];
+const csvW = s => [...String(s)].reduce((w, c) => w + (c.charCodeAt(0) > 0x2E80 ? 1 : .58), 0);   // 글자 폭 어림(em)
+function csvTicks(lo, hi, n, zero, int) {   // int: 정수뿐인 자료는 눈금도 정수로
+  if (zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  if (lo === hi) { const p = Math.abs(lo) * .1 || 1; hi += p; if (!zero || lo < 0) lo -= p; }
+  const r = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(r))), step = Math.max(int ? 1 : 0, (int && p <= 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).find(m => m * p >= r * .999) * p);
+  const a = Math.floor(lo / step + 1e-9), b = Math.ceil(hi / step - 1e-9), dg = Math.max(0, Math.min(8, -Math.floor(Math.log10(step) + 1e-9) + (Math.abs(step / p - 2.5) < 1e-6 ? 1 : 0)));
+  return { lo: a * step, hi: b * step, dg, t: Array.from({ length: b - a + 1 }, (_, i) => (a + i) * step) };
+}
+const csvFmt = (v, dg, plain) => { const x = Math.abs(v) < 1e-12 ? 0 : v; return Math.abs(x) >= 1e9 ? x.toExponential(1) : x.toLocaleString('ko-KR', { maximumFractionDigits: dg == null ? 6 : dg, useGrouping: !plain }); };
+function csvDraw(d, st, W, H, mini) {   // { svg, pts, note }
+  const x = st.x < 0 ? { name: '순서', num: true, v: Array.from({ length: d.n }, (_, i) => i + 1), raw: Array.from({ length: d.n }, (_, i) => String(i + 1)) } : d.cols[st.x];
+  const ys = st.y.map((c, k) => ({ c: d.cols[c], col: CSV_COL[k] })), note = [], bar = st.kind === 'bar', cat = bar || !x.num;
+  let R = []; for (let i = 0; i < d.n; i++) if (cat ? x.raw[i] || ys.some(y => y.c.v[i] != null) : x.v[i] != null && ys.some(y => y.c.v[i] != null)) R.push(i);   // 값이 없는 칸도 가로축에는 남김
+  if (st.kind === 'line' && !cat) R.sort((a, b) => x.v[a] - x.v[b]);
+  const cap = bar ? 60 : st.kind === 'dot' ? 5000 : 20000; if (R.length > cap) { note.push(`자료가 많아 앞의 ${cap.toLocaleString()}개만 그렸어요.`); R = R.slice(0, cap); }
+  const miss = ys.reduce((s, y) => s + y.c.bad, 0) + (cat ? 0 : x.bad || 0); if (miss) note.push(`숫자가 아닌 칸 ${miss}개는 뺐어요.`);
+  const all = []; R.forEach(i => ys.forEach(y => { if (y.c.v[i] != null) all.push(y.c.v[i]); }));
+  if (!all.length) return { svg: '', pts: [], note };
+  const lo = all.reduce((a, b) => Math.min(a, b)), hi = all.reduce((a, b) => Math.max(a, b)), zero = bar || (lo >= 0 && lo < hi * .5) || (hi <= 0 && hi > lo * .5);
+  const fs = mini ? 0 : Math.max(14, Math.min(26, W / 48)), Y = csvTicks(lo, hi, mini ? 3 : Math.max(3, Math.min(6, Math.floor(H / fs / 3.2))), zero, all.every(Number.isInteger));
+  if (Y.lo > 0 || Y.hi < 0) note.push('세로축이 0부터 시작하지 않아요.');
+  let L = mini ? 8 : Math.max(...Y.t.map(t => csvW(csvFmt(t, Y.dg)))) * fs + fs, pw, slot; const top = mini ? 8 : fs * 2.3, Rt = mini ? 8 : fs * 1.6;
+  const lab = i => { const s = x.raw[i] || ''; return s.length > 11 ? s.slice(0, 5) + '…' + s.slice(-4) : s; }, labW = mini || !cat ? 0 : R.reduce((m, i) => Math.max(m, csvW(lab(i))), 0) * fs;
+  const fit = () => { pw = W - L - Rt; slot = pw / R.length; }; fit();
+  const tilt = labW * 1.08 > slot, long = tilt ? labW * .62 : 0; if (tilt) { L = Math.max(L, Math.min(W * .3, labW * .8 - slot / 2)); fit(); }
+  const bot = mini ? 8 : fs * 3.3 + long, ph = H - top - bot, py = v => top + ph * (Y.hi - v) / (Y.hi - Y.lo);
+  let X, px;
+  if (cat) px = k => L + slot * (k + .5);
+  else { const xs = R.map(i => x.v[i]); X = csvTicks(xs.reduce((a, b) => Math.min(a, b)), xs.reduce((a, b) => Math.max(a, b)), mini ? 4 : Math.max(3, Math.min(10, Math.floor(pw / fs / 5))), false, xs.every(Number.isInteger)); px = k => L + pw * (x.v[R[k]] - X.lo) / (X.hi - X.lo); }
+  let o = ''; const tx = (a, b, s, ex) => `<text x="${a.toFixed(1)}" y="${b.toFixed(1)}" ${ex || ''}>${esc(s)}</text>`;
+  Y.t.forEach(t => { const y = py(t); o += `<line x1="${L}" x2="${W - Rt}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${Math.abs(t) < 1e-12 ? '#8793a8' : '#dfe5ee'}" stroke-width="${Math.abs(t) < 1e-12 ? 2 : 1}"/>`; if (!mini) o += tx(L - fs * .5, y + fs * .36, csvFmt(t, Y.dg), 'text-anchor="end"'); });
+  if (!mini) {
+    if (cat) { const every = Math.max(1, Math.ceil((tilt ? fs * 1.9 : 0) / slot)); R.forEach((i, k) => { if (k % every) return; const a = px(k), b = top + ph + fs * 1.3; o += tilt ? tx(a + fs * .3, b - fs * .2, lab(i), `text-anchor="end" transform="rotate(-38 ${(a + fs * .3).toFixed(1)} ${(b - fs * .2).toFixed(1)})"`) : tx(a, b, lab(i), 'text-anchor="middle"'); }); }
+    else { const yr = X.lo >= 1500 && X.hi <= 2200; X.t.forEach(t => { const a = L + pw * (t - X.lo) / (X.hi - X.lo); o += `<line x1="${a.toFixed(1)}" x2="${a.toFixed(1)}" y1="${top + ph}" y2="${top + ph + fs * .3}" stroke="#8793a8"/>` + tx(a, top + ph + fs * 1.4, csvFmt(t, X.dg, yr), 'text-anchor="middle"'); }); }
+    o += tx(L + pw / 2, H - fs * .5, x.name, 'text-anchor="middle" font-weight="700"');
+    if (ys.length === 1) o += tx(fs * .3, fs * 1.25, ys[0].c.name, 'font-weight="700"');
+  }
+  const pts = R.map((i, k) => ({ x: px(k), t: x.raw[i], y: ys.map(y => y.c.v[i] == null ? null : { v: y.c.v[i], y: py(y.c.v[i]) }) })), lw = mini ? 3 : 4, r = mini ? 3.5 : R.length > 80 ? 4 : 7;
+  if (bar) {
+    const gap = 2, bw = Math.max(1, Math.min(mini ? 30 : 64, (slot * .72 - gap * (ys.length - 1)) / ys.length)), z = py(Math.max(Y.lo, Math.min(Y.hi, 0)));
+    pts.forEach(p => p.y.forEach((q, j) => {
+      if (!q) return; const a = p.x + (j - (ys.length - 1) / 2) * (bw + gap) - bw / 2, h = Math.abs(q.y - z), c = Math.min(4, bw / 2, h), up = q.y <= z, e = up ? c : -c;
+      o += `<path d="M${a.toFixed(1)} ${z.toFixed(1)}V${(q.y + e).toFixed(1)}q0 ${-e} ${c} ${-e}h${(bw - 2 * c).toFixed(1)}q${c} 0 ${c} ${e}V${z.toFixed(1)}z" fill="${ys[j].col}"/>`;
+      if (!mini && ys.length === 1 && R.length <= 14 && csvW(csvFmt(q.v)) * fs < slot) o += tx(p.x, up ? q.y - fs * .35 : q.y + fs * 1.05, csvFmt(q.v), 'text-anchor="middle" font-weight="700"');
+    }));
+  } else ys.forEach((y, j) => {
+    if (st.kind === 'line') { let on = false, path = ''; pts.forEach(p => { const q = p.y[j]; if (!q) { if (cat) on = false; return; } path += `${on ? 'L' : 'M'}${p.x.toFixed(1)} ${q.y.toFixed(1)}`; on = true; }); o += `<path d="${path}" fill="none" stroke="${y.col}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round"/>`; }
+    if (st.kind === 'dot' || R.length <= 60) pts.forEach(p => { if (p.y[j]) o += `<circle cx="${p.x.toFixed(1)}" cy="${p.y[j].y.toFixed(1)}" r="${r}" fill="${y.col}" stroke="#fff" stroke-width="${mini ? 1 : 2}"/>`; });
+  });
+  return { svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="${fs}" fill="#33415c" role="img" aria-label="${esc(ys.map(y => y.c.name).join(', '))} 그래프">${o}</svg>`, pts, note, top, bot: top + ph };
+}
+async function csvGet(f) {
+  if (!fullCache[f.id]) { const r = await tapi('file', { id: f.id }); fullCache[f.id] = csvMake(csvCells(csvText(Uint8Array.from(atob(r.data), c => c.charCodeAt(0))))); }
+  return fullCache[f.id];
+}
+let csvRO = null;
+function csvShow(body, id) {
+  if (csvRO) csvRO.disconnect();
+  let d = fullCache[id]; if (!d.n) { body.innerHTML = '<div class="msg bad">내용이 비어 있는 CSV예요.</div>'; return; }
+  let st = csvStart(d), G = null;
+  body.innerHTML = '<div class="csvv"><div class="csvc"></div><div class="csvb"></div><div class="csvn"></div></div>';
+  const C = body.querySelector('.csvc'), B = body.querySelector('.csvb'), N = body.querySelector('.csvn');
+  const save = () => { csvLast[csvKey(d)] = st; };
+  const draw = () => {
+    if (st.kind === 'table') {
+      const max = 500; G = null;
+      B.innerHTML = `${d.pre.length ? `<div class="csvp">${d.pre.map(esc).join('<br>')}</div>` : ''}<table><thead><tr><th></th>${d.cols.map(c => `<th${c.num ? ' class="r"' : ''}>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: Math.min(max, d.n) }, (_, i) => `<tr><td class="i">${i + 1}</td>${d.cols.map(c => `<td${c.num ? ' class="r"' : ''}>${esc(c.raw[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      N.textContent = [`모두 ${d.n.toLocaleString()}줄`, d.n > max && `앞의 ${max}줄만 보여요.`, !d.cols.some(c => c.num) && '숫자로 된 칸이 없어 그래프는 그릴 수 없어요.'].filter(Boolean).join(' · '); return;
+    }
+    B.innerHTML = ''; const w = B.clientWidth, h = B.clientHeight; if (w < 50 || h < 50) return;
+    G = csvDraw(d, st, w, h);
+    B.innerHTML = G.svg ? G.svg + '<i class="csvx hide"></i><div class="csvt hide"></div>' : `<p class="muted" style="text-align:center;padding-top:3rem">${st.y.length ? '그릴 숫자가 없어요. 가로축이나 세로축을 바꿔 보세요.' : '세로축을 하나 이상 골라 주세요.'}</p>`;
+    N.textContent = G.note.join(' · ');
+  };
+  const ctrl = () => {
+    const nums = d.cols.map((c, i) => i).filter(i => d.cols[i].num), g = st.kind !== 'table', full = st.y.length >= csvMax(st);
+    C.innerHTML = `<div class="csvk">${[['line', '📈 꺾은선'], ['bar', '📊 막대'], ['dot', '⚬ 점'], ['table', '📋 표']].map(([k, t]) => `<button type="button" data-k="${k}" class="${st.kind === k ? 'on' : ''}" ${k !== 'table' && !nums.length ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+      ${g ? `<label class="csvs">가로축 <select>${d.cols.map((c, i) => `<option value="${i}" ${i === st.x ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="-1" ${st.x < 0 ? 'selected' : ''}>순서 (1, 2, 3…)</option></select></label>
+      <div class="csvy"><b>세로축</b>${nums.map(i => { const k = st.y.indexOf(i); return `<label class="${k >= 0 ? 'on' : ''}"><input type="checkbox" value="${i}" ${k >= 0 ? 'checked' : full ? 'disabled' : ''}><i style="background:${k >= 0 ? CSV_COL[k] : '#c9d2df'}"></i>${esc(d.cols[i].name)}</label>`; }).join('')}</div>` : ''}
+      <label class="csvh"><input type="checkbox" ${d.head ? 'checked' : ''}>첫 줄은 칸 이름</label>`;
+    C.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.kind = b.dataset.k; if (st.kind !== 'table') { if (!st.y.length) st.y = nums.filter(i => i !== st.x).slice(0, 1); st.y = st.y.slice(0, csvMax(st)); } save(); ctrl(); draw(); C.querySelector('.csvk .on').focus(); });
+    const s = C.querySelector('select'); if (s) s.onchange = () => { st.x = Number(s.value); save(); draw(); };
+    C.querySelectorAll('.csvy input').forEach(c => c.onchange = () => { const i = Number(c.value); st.y = c.checked ? st.y.concat(i) : st.y.filter(v => v !== i); save(); ctrl(); draw(); });
+    C.querySelector('.csvh input').onchange = e => { d = fullCache[id] = csvMake(d.rows, e.target.checked); st = csvStart(d); ctrl(); draw(); };
+  };
+  B.onpointermove = B.onpointerdown = e => {
+    if (!G || !G.pts.length) return; const b = B.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, dot = st.kind === 'dot'; let best = null, bd = 1e9;
+    G.pts.forEach(p => { const v = dot ? Math.min(...p.y.map(q => q ? Math.hypot(p.x - mx, q.y - my) : 1e9)) : Math.abs(p.x - mx); if (v < bd) { bd = v; best = p; } });
+    const t = B.querySelector('.csvt'), l = B.querySelector('.csvx'), no = !best || (dot && bd > 60); t.classList.toggle('hide', no); l.classList.toggle('hide', no || dot); if (no) return;
+    t.innerHTML = `<b>${esc(st.x < 0 ? best.t + '번째' : d.cols[st.x].name + ': ' + best.t)}</b>${best.y.map((q, k) => q ? `<div><i style="background:${CSV_COL[k]}"></i>${esc(d.cols[st.y[k]].name)} <b>${csvFmt(q.v)}</b></div>` : '').join('')}`;
+    l.style.cssText = `left:${best.x}px;top:${G.top}px;height:${G.bot - G.top}px`;
+    const w = t.offsetWidth; t.style.left = Math.max(4, best.x + 16 + w > b.width ? best.x - 16 - w : best.x + 16) + 'px'; t.style.top = Math.max(4, Math.min(b.height - t.offsetHeight - 4, my - t.offsetHeight / 2)) + 'px';
+  };
+  B.onpointerleave = () => B.querySelectorAll('.csvt,.csvx').forEach(x => x.classList.add('hide'));
+  ctrl(); draw();
+  let lw = B.clientWidth, lh = B.clientHeight;
+  csvRO = new ResizeObserver(() => { if (st.kind !== 'table' && (Math.abs(B.clientWidth - lw) > 2 || Math.abs(B.clientHeight - lh) > 2)) { lw = B.clientWidth; lh = B.clientHeight; draw(); } }); csvRO.observe(B);
 }
 
 /* 크게 보기 */
@@ -1876,6 +2070,12 @@ async function showView() {
       if (!fullCache[f.id]) { const r = await tapi('file', { id: f.id }); fullCache[f.id] = new TextDecoder().decode(Uint8Array.from(atob(r.data), c => c.charCodeAt(0))); }
       if (at === vIdx) body.innerHTML = `<div class="vtext">${esc(fullCache[f.id])}</div>`;
     } catch (e) { if (at === vIdx) body.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+    return;
+  }
+  if (f.ext === 'csv') {
+    body.innerHTML = '<span class="spin" style="font-size:3rem"></span>'; const at = vIdx;
+    try { await csvGet(f); if (at === vIdx) csvShow(body, f.id); }
+    catch (e) { if (at === vIdx) body.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
     return;
   }
   if (!f.img) { body.innerHTML = `<div style="text-align:center;font-size:1.4rem"><div style="font-size:6rem">${ICON[f.ext] || '📄'}</div>${esc(f.name)}<br><a class="btn soft" style="margin-top:1rem" href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener">${f.vid ? '▶ 드라이브에서 재생하기' : '드라이브에서 열기'}</a>${f.vid ? '<div class="small" style="opacity:.75;margin-top:.8rem">방금 낸 동영상은 드라이브가 준비하는 동안 바로 재생되지 않을 수 있어요</div>' : ''}</div>`; return; }
@@ -1899,6 +2099,7 @@ $('#vDel').onclick = async () => {
 };
 document.addEventListener('keydown', e => {
   if (!$('#viewer').open || $('#vDel').disabled || tmOpen()) return;
+  const inCsv = e.target.closest && e.target.closest('.csvc'); if (inCsv && (e.key === ' ' || e.target.tagName === 'SELECT')) return;   // 그래프 고르는 칸의 키는 그대로
   if (e.key === 'ArrowLeft') $('#vPrev').click();
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
@@ -2055,7 +2256,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', 'AI 프롬프트 만들기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', ver < 1.6 && 'AI 프롬프트 만들기', 'CSV 받기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
