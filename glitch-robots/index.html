@@ -38,6 +38,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #homeArt{width:min(92vw,960px);height:auto}
 #joinBox{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #qzUrl{font-size:inherit;flex:1;min-width:min(100%,16em);padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
+#mapPrev{width:min(100%,360px);height:auto;border:2px solid var(--line);border-radius:10px;background:#05060a}#mapHelp{flex:1;min-width:12em;line-height:1.5}
 #qzTabs:empty{display:none}#qzTabs .seg button{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qzStat.err{color:var(--rd)}#qzStat.ok{color:var(--gr)}
 #codeIn{font-size:clamp(30px,3vw,56px);width:7em;text-align:center;padding:.3em;border-radius:12px;border:3px solid var(--cy);background:#0f1320;letter-spacing:.2em}
@@ -75,6 +76,7 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #revealArt,#waitArt{width:clamp(120px,22vmin,260px);height:auto}
 #revealRole{font-family:'Galmuri14',sans-serif;font-size:clamp(34px,7vw,90px);text-align:center}
 #revealSym{font-size:clamp(26px,4.5vw,60px);color:var(--ye);text-align:center}
+#revealMap{color:var(--ye);text-align:center;word-break:keep-all}
 #revealTip{max-width:30em;text-align:center;color:var(--muted);line-height:1.5;word-break:keep-all}
 #revealCount{font-size:clamp(40px,8vw,110px);color:var(--ye)}
 /* 게임 */
@@ -208,7 +210,7 @@ body.blind #cv{filter:brightness(0)}
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.53 (2026.12.22)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)
   </footer>
 </section>
 
@@ -217,6 +219,8 @@ body.blind #cv{filter:brightness(0)}
   <h2>📺 방 설정</h2>
   <div class="panel">
     <div class="row"><span class="lbl">반 이름</span><input id="clsIn" maxlength="10" placeholder="예: 2-3" autocomplete="off"><span class="note">(비워도 돼요)</span></div>
+    <div class="row"><span class="lbl">맵</span><span class="seg" id="segMap"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 판마다 무작위</button></span></div>
+    <div class="row" id="mapRow"><canvas id="mapPrev" class="pix" width="576" height="320"></canvas><span class="note" id="mapHelp" style="text-align:left"></span></div>
     <div class="row"><span class="lbl">모드</span><span class="seg" id="segMode"><button data-v="basic">기본</button><button data-v="infect">감염</button></span></div>
     <div class="row note" id="modeHelp" style="text-align:left"></div>
     <div class="row"><span class="lbl">점검반 수</span><span class="seg"><button id="nsDn">－</button></span><span class="num" id="nsVal">4</span><span class="seg"><button id="nsUp">＋</button></span><button id="nsHelp" class="nsHelp" type="button">❓ 몇 명이 좋을까요?</button><span class="note">(학생이 적으면 자동으로 줄어요)</span></div>
@@ -265,7 +269,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.53 (2026.12.22)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -291,7 +295,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.53 (2026.12.22)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -300,6 +304,7 @@ body.blind #cv{filter:brightness(0)}
   <canvas id="revealArt" class="pix" width="16" height="22"></canvas>
   <div id="revealRole"></div>
   <div id="revealSym"></div>
+  <div id="revealMap"></div>
   <div id="revealTip"></div>
   <div id="revealCount"></div>
 </section>
@@ -358,7 +363,7 @@ body.blind #cv{filter:brightness(0)}
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.53 (2026.12.22)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -653,32 +658,88 @@ const Net = {
 
 /* ===================== 지도 ===================== */
 const TILE = 16, MW = 36, MH = 20;
-const MAP = (() => {
+// 맵: 방 설정에서 고름. 크기는 모두 같고(36×20칸), 벽·가구·천장 등 자리만 다름. 새 맵은 여기에 하나 더하면 됨
+// 글자: # 벽, M 큰 기계(2×2), c 상자, o 기둥, k 조종대, S 선반, T 실험대, p 화분, = 컨베이어(걸을 수 있음), . 바닥
+const ZONE6 = [[0, 0, 12, 10.5, '왼쪽 위'], [12, 0, 12, 10.5, '가운데 위'], [24, 0, 12, 10.5, '오른쪽 위'], [0, 9.5, 12, 10.5, '왼쪽 아래'], [12, 9.5, 12, 10.5, '가운데 아래'], [24, 9.5, 12, 10.5, '오른쪽 아래']];
+const MAPS = {
+  factory: {
+    name: '로봇 공장', icon: '🏭', tip: '큰 방 3칸을 문으로 오가요.',
+    floor: ['#262b36', '#20242e', '#323846', '#22262f'],
+    build(g, R) {
+      for (const X of [11, 24]) { R(X, 1, 1, MH - 2, '#'); for (const y of [5, 6, 13, 14]) g[y][X] = '.'; }
+      R(1, 9, 7, 1, '#'); R(28, 10, 7, 1, '#');
+      R(2, 2, 2, 2, 'M'); R(6, 2, 2, 2, 'M'); R(2, 15, 2, 2, 'M'); R(6, 14, 2, 2, 'M'); R(30, 6, 2, 2, 'M');
+      R(27, 2, 2, 2, 'c'); R(31, 3, 2, 2, 'c'); R(27, 15, 2, 2, 'c'); R(32, 14, 2, 2, 'c'); R(8, 12, 1, 2, 'c'); R(4, 11, 1, 1, 'c');
+      R(13, 3, 10, 1, '='); R(13, 16, 10, 1, '=');
+      for (const [x, y] of [[14, 6], [21, 6], [14, 13], [21, 13]]) g[y][x] = 'o';
+      R(17, 8, 2, 1, 'k');
+    },
+    lamps: [[5.5, 5.5], [17.5, 5.2], [30.2, 4.8], [5.5, 13.2], [17.5, 13.5], [30, 15.5], [9.5, 17.2], [26.5, 8], [17.5, 10.6]],
+    center: [17.5, 10.6], belts: [[13, 3, 10], [13, 16, 10]], zx: [11.5, 24.5], zy: [9.5, 10, 10.5],
+    zones: [[0, 0, 12, 10.5, '왼쪽 위'], [11, 0, 14, 10.5, '가운데 위'], [24, 0, 12, 11, '오른쪽 위'], [0, 9, 12, 11, '왼쪽 아래'], [11, 9.5, 14, 10.5, '가운데 아래'], [24, 10, 12, 10, '오른쪽 아래']],
+  },
+  warehouse: {
+    name: '물류 창고', icon: '📦', tip: '선반 사이 긴 통로! 옆 통로는 안 보여요.',
+    floor: ['#2b2a2e', '#232226', '#3a383d', '#262529'],
+    build(g, R) {
+      for (const X of [4, 9, 14, 20, 25, 30]) { R(X, 3, 2, 6, 'S'); R(X, 11, 2, 6, 'S'); }
+      g[5][9] = g[5][10] = '.'; g[14][25] = g[14][26] = '.'; g[13][4] = g[13][5] = '.'; g[6][30] = g[6][31] = '.';
+      R(1, 1, 1, 1, 'c'); R(34, 18, 1, 1, 'c'); R(12, 18, 1, 1, 'c'); R(23, 1, 1, 1, 'c'); R(1, 10, 1, 1, 'c'); R(34, 9, 1, 1, 'c');
+    },
+    lamps: [[2, 1.8], [23.5, 1.8], [33.5, 1.8], [7, 10], [17.5, 10], [28.5, 10], [2, 18.2], [12, 18.2], [33.5, 18.2]],
+    center: [17.5, 10], belts: [], zx: [12, 24], zy: [10, 10, 10], zones: ZONE6,
+  },
+  plaza: {
+    name: '중앙 광장', icon: '🏟', tip: '숨을 벽이 거의 없어요. 무리에 섞여 걸어요!',
+    floor: ['#232c3a', '#1c2430', '#303a4c', '#1f2733'],
+    build(g, R) {
+      for (const x of [6, 12, 23, 29]) for (const y of [4, 15]) g[y][x] = 'o';
+      for (const [x, y] of [[3, 10], [32, 10], [17, 3], [18, 16]]) g[y][x] = 'o';
+      R(8, 9, 1, 2, 'p'); R(27, 9, 1, 2, 'p'); g[7][14] = g[7][21] = g[13][14] = g[13][21] = 'p';
+      R(1, 1, 2, 1, 'c'); R(33, 18, 2, 1, 'c'); R(17, 7, 2, 1, 'k');
+    },
+    lamps: [[4.5, 3.5], [13.5, 3.5], [22.5, 3.5], [31.5, 3.5], [4.5, 10], [13.5, 10.4], [22.5, 10.4], [31.5, 10], [4.5, 16.5], [13.5, 16.5], [22.5, 16.5], [31.5, 16.5]],
+    center: [17.5, 10.4], belts: [], zx: [12, 24], zy: [10, 10, 10], zones: ZONE6,
+  },
+  lab: {
+    name: '연구실 복도', icon: '🔬', tip: '방은 문이 하나! 부품 상자는 방 안에만 있어요.',
+    floor: ['#22302f', '#1b2726', '#2f4240', '#1e2a29'],
+    build(g, R) {
+      R(1, 7, 34, 1, '#'); R(1, 12, 34, 1, '#');
+      for (const X of [9, 18, 27]) { R(X, 1, 1, 6, '#'); R(X, 13, 1, 6, '#'); }
+      for (const x of [4, 12, 21, 30]) R(x, 7, 3, 1, '.'); for (const x of [3, 13, 22, 29]) R(x, 12, 3, 1, '.');
+      R(2, 2, 3, 1, 'T'); R(7, 4, 1, 2, 'c'); R(15, 2, 2, 2, 'M'); R(11, 2, 2, 1, 'T'); R(20, 2, 4, 1, 'T'); R(25, 5, 1, 1, 'c'); R(32, 2, 2, 2, 'M'); R(29, 2, 1, 2, 'T');
+      R(2, 16, 2, 2, 'M'); R(6, 17, 2, 1, 'T'); R(11, 17, 4, 1, 'T'); R(16, 14, 1, 1, 'c'); R(24, 16, 2, 2, 'M'); R(20, 17, 2, 1, 'c'); R(29, 17, 3, 1, 'T'); R(33, 14, 1, 2, 'c');
+      g[8][10] = 'p'; g[11][25] = 'p'; g[8][34] = 'p'; g[11][1] = 'p';
+    },
+    lamps: [[6, 9.8], [17.5, 9.8], [29, 9.8], [4.5, 4], [22.5, 4], [13.5, 15.5], [31, 15.5]],
+    center: [17.5, 10], belts: [], zx: [12, 24], zy: [10, 10, 10], zones: ZONE6,
+    boxOk: (x, y) => y < 7 || y > 12,  // 부품 상자는 방 안에만 (복도를 건너야 함)
+  },
+};
+const MAP_IDS = Object.keys(MAPS);
+const mapOf = id => MAPS[id] || MAPS.factory;
+const mapLabel = id => { const d = mapOf(id); return `${d.icon} ${d.name}`; };
+let MAP = [], WALK = [], LAMPS = [], CENTER = [17.5, 10.6], ZONES = ZONE6, BELTS = [], MAPDEF = null, mapId = null, mapBaked = false;
+function setMap(id) {
+  if (!MAPS[id]) id = 'factory'; if (id === mapId) return; mapId = id; const def = MAPDEF = MAPS[id];
   const g = []; for (let y = 0; y < MH; y++) g.push(Array(MW).fill('.'));
   const R = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = c; };
   R(0, 0, MW, 1, '#'); R(0, MH - 1, MW, 1, '#'); R(0, 0, 1, MH, '#'); R(MW - 1, 0, 1, MH, '#');
-  for (const X of [11, 24]) { R(X, 1, 1, MH - 2, '#'); for (const y of [5, 6, 13, 14]) g[y][X] = '.'; }
-  R(1, 9, 7, 1, '#'); R(28, 10, 7, 1, '#');
-  R(2, 2, 2, 2, 'M'); R(6, 2, 2, 2, 'M'); R(2, 15, 2, 2, 'M'); R(6, 14, 2, 2, 'M'); R(30, 6, 2, 2, 'M');
-  R(27, 2, 2, 2, 'c'); R(31, 3, 2, 2, 'c'); R(27, 15, 2, 2, 'c'); R(32, 14, 2, 2, 'c'); R(8, 12, 1, 2, 'c'); R(4, 11, 1, 1, 'c');
-  R(13, 3, 10, 1, '='); R(13, 16, 10, 1, '=');
-  for (const [x, y] of [[14, 6], [21, 6], [14, 13], [21, 13]]) g[y][x] = 'o';
-  R(17, 8, 2, 1, 'k');
-  return g;
-})();
-const SOLID = new Set(['#', 'M', 'c', 'o', 'k']);
+  def.build(g, R); MAP = g;
+  WALK = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!isSolid(x, y)) WALK.push([x, y]);
+  LAMPS = def.lamps; CENTER = def.center; ZONES = def.zones; BELTS = def.belts;
+  if (mapBaked) bakeMap();
+}
+const SOLID = new Set(['#', 'M', 'c', 'o', 'k', 'S', 'T', 'p']);
 const isSolid = (tx, ty) => tx < 0 || ty < 0 || tx >= MW || ty >= MH || SOLID.has(MAP[ty][tx]);
 const RAD = 0.28;
 function free(x, y, r = RAD) {
   return !isSolid(Math.floor(x - r), Math.floor(y - r)) && !isSolid(Math.floor(x + r), Math.floor(y - r)) &&
          !isSolid(Math.floor(x - r), Math.floor(y + r)) && !isSolid(Math.floor(x + r), Math.floor(y + r));
 }
-const WALK = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!isSolid(x, y)) WALK.push([x, y]);
-const LAMPS = [[5.5, 5.5], [17.5, 5.2], [30.2, 4.8], [5.5, 13.2], [17.5, 13.5], [30, 15.5], [9.5, 17.2], [26.5, 8], [17.5, 10.6]];
-const CENTER = [17.5, 10.6];
-// TV에서 크게 볼 구역 [x, y, 너비, 높이(칸), 이름]
-const ZONES = [[0, 0, 12, 10.5, '왼쪽 위'], [11, 0, 14, 10.5, '가운데 위'], [24, 0, 12, 11, '오른쪽 위'], [0, 9, 12, 11, '왼쪽 아래'], [11, 9.5, 14, 10.5, '가운데 아래'], [24, 10, 12, 10, '오른쪽 아래']];
-const zoneAt = (x, y) => { if (x < 0 || y < 0 || x > MW || y > MH) return null; const col = x < 11.5 ? 0 : x < 24.5 ? 1 : 2, row = y < [9.5, 10, 10.5][col] ? 0 : 1; return row * 3 + col; };
+setMap('factory');
+const zoneAt = (x, y) => { if (x < 0 || y < 0 || x > MW || y > MH) return null; const col = x < MAPDEF.zx[0] ? 0 : x < MAPDEF.zx[1] ? 1 : 2, row = y < MAPDEF.zy[col] ? 0 : 1; return row * 3 + col; };
 function pickSpawn(r) {
   for (let k = 0; k < 50; k++) { const [x, y] = WALK[(r() * WALK.length) | 0]; if (Math.abs(x + .5 - CENTER[0]) < 3.5 && Math.abs(y + .5 - CENTER[1]) < 3) continue; return [x + .5 + (r() - .5) * .3, y + .5 + (r() - .5) * .3]; }
   return [2.5, 6.5];
@@ -884,11 +945,11 @@ const S = {
   npcs: [], seedBuilt: null, me: null, remote: {}, parts: [], seenOut: new Set(), seenFx: new Set(), seenCall: new Set(), annCall: new Set(), bursting: new Map(),
   input: { jx: 0, jy: 0, keys: new Set(), release: false }, drawn: [], zoom: null, shakeUntil: 0, flashUntil: 0, mySeen: false, toastUntil: 0, bannerUntil: 0, lastSend: 0, screen: '',
 };
-const settings = Object.assign({ adv: {}, mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '', cls: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const settings = Object.assign({ adv: {}, map: 'factory', mode: 'basic', seekers: 4, npcs: 80, minutes: 4, gauge: 'normal', quiz: 'on', quizUrl: '', cls: '' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const GAUGE_NAME = { slow: '느리게', normal: '보통', fast: '빠르게' };
 const advChanged = () => { const a = advOf(settings.adv); return Object.keys(ADV_DEF).filter(k => a[k] !== ADV_DEF[k]).length; };
-const modeLineText = () => `${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}${advChanged() ? ` · ⚙️ 고급 설정 ${advChanged()}개 바꿈` : ''}`;
+const modeLineText = () => `${settings.map === 'rand' ? '🎲 맵 무작위' : mapLabel(settings.map)} · ${settings.mode === 'infect' ? '감염 모드' : '기본 모드'} · 점검반 ${settings.seekers}명 · 정상 로봇 ${settings.npcs}대 · ${settings.minutes}분 · 게이지 ${GAUGE_NAME[settings.gauge] || '보통'}\n${settings.quiz === 'on' ? `🔧 퀴즈 상자 ${Host.quizList.length}문제${Host.quizFromSheet ? '(시트)' : '(예시)'}` : '퀴즈 상자 끔'}${advChanged() ? ` · ⚙️ 고급 설정 ${advChanged()}개 바꿈` : ''}`;
 const clsName = c => { c = String(c || '').trim().replace(/반$/, ''); return c ? c + '반' : ''; };
 const roundTag = (m, next) => { const r = ((m && m.round) || 0) + (next ? 1 : 0), c = clsName(m && m.cls != null ? m.cls : settings.cls); return [c, r ? r + '판째' : ''].filter(Boolean).join(' · '); };
 const canVib = 'vibrate' in navigator && !Q.has('novib');  // 아이폰은 진동이 안 됨 → 화면 테두리 번쩍임으로 대신
@@ -956,14 +1017,14 @@ function onRoom(k) {
 }
 function newRound(m) {
   quizClose();
-  S.seedBuilt = m.seed; applyAdv(m.adv); S.npcs = makeNPCs(m.seed, m.nn || 80);
+  S.seedBuilt = m.seed; applyAdv(m.adv); setMap(m.map || 'factory'); S.npcs = makeNPCs(m.seed, m.nn || 80);
   S.parts = []; S.seenOut = new Set(); S.seenFx = new Set(); S.seenCall = new Set(); S.annCall = new Set(); S.bursting = new Map(); S.lightsOffDone = false; S.zoom = null; S.finalAnn = false; S.wasLd = null; S.awTold = false; S.endAway = false;
   for (const pid in S.remote) S.remote[pid].buf = [];
   if (S.pid) S.me = { x: 0, y: 0, d: 0, ang: Math.PI / 2, a: 'i', gauge: 10 + Math.random() * 20, burstUntil: 0, bursting: false, poseUntil: 0, pose: -1, resp: {}, missShown: {}, spawned: false, converted: false, scanCd: 0, callCd: -99, lastT: null, ph: Math.random(), seenT: 0, thr: 0, thrX: 0, dist: 0 };
   if (S.me) { try { const sv = JSON.parse(sessionStorage.getItem('gr.me') || 'null'); if (sv && sv.seed === m.seed && sv.pid === S.pid && sv.me) { for (const k of ME_KEEP) if (sv.me[k] !== undefined && sv.me[k] !== null) S.me[k] = sv.me[k]; } } catch (e) { } }
   if (S.isHost) Host.onRound(m);
   $('#feed').innerHTML = '';
-  $('#hCode').textContent = '방 ' + S.code + (roundTag(m) ? ' · ' + roundTag(m) : '');
+  $('#hCode').textContent = '방 ' + S.code + (roundTag(m) ? ' · ' + roundTag(m) : '') + (S.isHost && innerWidth >= 900 ? ' · ' + mapLabel(m.map) : '');
 }
 function remoteAt(pid, rt) {
   const R = S.remote[pid]; if (!R || !R.buf.length) return null; const b = R.buf;
@@ -1012,9 +1073,11 @@ const Host = {
     const m = S.room.meta || {};
     const qzOn = settings.quiz === 'on' && this.quizList.length > 0;
     const ps = order.slice(0, ns).map(p => N[p]);
+    let map = settings.map; if (!MAPS[map]) { const c = MAP_IDS.filter(x => x !== this.lastMap); map = c[(Math.random() * c.length) | 0]; }  // 🎲 무작위: 바로 앞 판과 다른 맵
+    this.lastMap = map;
     Net.update('rooms/' + S.code, { roles, bat, bc: null, out: null, calls: null, fx: null, req: null, qa: null, aw: null, qz: qzOn ? this.quizList.map(q => q.slice()) : null, 'ser/ps': ps });
     S.room.ser = Object.assign({}, S.room.ser, { ps });
-    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, cls: clsName(settings.cls), seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, nn: settings.npcs, nh, theme: 'robot', adv, ld: order[0] || null, gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
+    Net.set(S.base + 'meta', { st: 'play', round: (m.round || 0) + 1, cls: clsName(settings.cls), seed: (Math.random() * 1e9) | 0, t0: Net.now() + CONFIG.revealSec * 1000, pz: 0, pacc: 0, dur: settings.minutes * 60, hide: CONFIG.hideSec, mode: settings.mode, map, nn: settings.npcs, nh, theme: 'robot', adv, ld: order[0] || null, gm: CONFIG.gaugeSpeed[settings.gauge] || 1, qz: qzOn ? 1 : 0 });
     Snd.init();
   },
   onRound(m) {
@@ -1329,7 +1392,7 @@ function quizNewBox(me) {
   let best = null, bd = -1;
   for (let k = 0; k < 30; k++) {
     const [x, y] = WALK[(r() * WALK.length) | 0], px = x + .5, py = y + .5;
-    if (MAP[y][x] !== '.') continue;
+    if (MAP[y][x] !== '.' || (MAPDEF.boxOk && !MAPDEF.boxOk(x, y))) continue;
     let d = Math.hypot(px - me.x, py - me.y); for (const b of me.boxes) d = Math.min(d, Math.hypot(px - b.x, py - b.y) * 1.3);
     if (d > bd) { bd = d; best = { x: px, y: py }; } if (d > 7) break;
   }
@@ -1397,13 +1460,14 @@ const lc = document.createElement('canvas'), lctx = lc.getContext('2d');
 let mapCanvas = null; const ANIM = { conv: [], mach: [], steam: [], beacon: [] };
 let view = { s: 1, vw: 0, vh: 0, camX: 0, camY: 0, ox: 0, oy: 0 };
 function bakeMap() {
-  mapCanvas = sprCanvas(MW * TILE, MH * TILE); const g = mapCanvas.getContext('2d'); const r = mulberry32(777);
+  mapBaked = true; ANIM.conv = []; ANIM.mach = []; ANIM.steam = []; ANIM.beacon = [];
+  mapCanvas = sprCanvas(MW * TILE, MH * TILE); const g = mapCanvas.getContext('2d'); const r = mulberry32(777), F = MAPDEF.floor;
   const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = MAP[y][x], X = x * TILE, Y = y * TILE;
-    if (c === '.' || c === '=' || c === 'k' || c === 'o') {
-      px(X, Y, 16, 16, '#262b36'); px(X, Y, 16, 1, '#20242e'); px(X, Y, 1, 16, '#20242e'); px(X + 1, Y + 1, 1, 1, '#323846'); px(X + 14, Y + 14, 1, 1, '#323846');
-      if (r() < 0.12) px(X + 4 + ((r() * 6) | 0), Y + 5 + ((r() * 6) | 0), 3, 2, '#22262f');
+    if (c !== '#' && c !== 'M') {
+      px(X, Y, 16, 16, F[0]); px(X, Y, 16, 1, F[1]); px(X, Y, 1, 16, F[1]); px(X + 1, Y + 1, 1, 1, F[2]); px(X + 14, Y + 14, 1, 1, F[2]);
+      if (r() < 0.12) px(X + 4 + ((r() * 6) | 0), Y + 5 + ((r() * 6) | 0), 3, 2, F[3]);
       if (y > 0 && MAP[y - 1][x] === '#') px(X, Y, 16, 3, '#1b1e26');
     }
     if (c === '=') { px(X, Y + 2, 16, 12, '#30343e'); px(X, Y + 2, 16, 2, '#4a505c'); px(X, Y + 12, 16, 2, '#4a505c'); ANIM.conv.push([X, Y]); }
@@ -1412,6 +1476,20 @@ function bakeMap() {
       px(X, Y, 16, 16, '#3b4252'); px(X, Y, 16, 1, '#4c5568'); px(X + ((x * 5) % 16), Y + 3, 1, 6, '#343a48');
       if (below) { px(X, Y + 9, 16, 7, '#252a35'); px(X, Y + 9, 16, 1, '#566078'); if ((x + y) % 3 === 0) for (let i = 0; i < 16; i += 4) { px(X + i, Y + 14, 2, 2, '#e0b020'); px(X + i + 2, Y + 14, 2, 2, '#1a1a1a'); } }
     }
+    if (c === 'S') {  // 선반: 기둥·가로대와 칸마다 다른 색 상자
+      const up = y > 0 && MAP[y - 1][x] === 'S', dn = y + 1 < MH && MAP[y + 1][x] === 'S', lf = x > 0 && MAP[y][x - 1] === 'S';
+      px(X, Y, 16, 16, '#1c2029'); px(lf ? X : X + 1, Y, 1, 16, '#6b7488'); px(X + 15, Y, 1, 16, lf ? '#6b7488' : '#3a4252');
+      for (const yy of [1, 9]) { px(X, Y + yy + 6, 16, 1, '#566078'); const col = ['#7a5a34', '#937046', '#4d6f8f', '#8a4b4b', '#5e7d55'][(r() * 5) | 0], w = 5 + ((r() * 6) | 0), bx = 2 + ((r() * (12 - w)) | 0); px(X + bx, Y + yy, w, 6, col); px(X + bx, Y + yy, w, 1, '#c9b48a'); }
+      if (!up) px(X, Y, 16, 1, '#8a94a8'); if (!dn) px(X, Y + 14, 16, 2, '#111520');
+    }
+    if (c === 'T') {  // 실험대: 밝은 윗면, 초록 화면·플라스크
+      px(X, Y + 2, 16, 11, '#55657a'); px(X, Y + 2, 16, 2, '#8494a8'); px(X, Y + 13, 16, 2, '#161b22');
+      const k = (x + y) % 3; if (k === 0) { px(X + 4, Y + 5, 8, 5, '#0d2a1f'); px(X + 5, Y + 6, 4, 1, '#3fd08a'); px(X + 5, Y + 8, 6, 1, '#3fd08a'); } else if (k === 1) { px(X + 6, Y + 4, 3, 3, '#cfe6ff'); px(X + 5, Y + 7, 5, 4, '#5ff0ff'); px(X + 11, Y + 6, 2, 5, '#ffd84a'); } else { px(X + 3, Y + 6, 4, 4, '#ff8a2a'); px(X + 9, Y + 5, 4, 2, '#cfe6ff'); px(X + 9, Y + 8, 4, 2, '#cfe6ff'); }
+    }
+    if (c === 'p') {  // 화분
+      px(X + 4, Y + 9, 8, 6, '#6a4a2c'); px(X + 4, Y + 9, 8, 1, '#8c6640'); px(X + 5, Y + 14, 6, 2, '#16181e');
+      px(X + 3, Y + 3, 10, 6, '#2f7a48'); px(X + 5, Y + 1, 6, 3, '#3f9a5c'); px(X + 4, Y + 4, 2, 2, '#57b874'); px(X + 9, Y + 3, 2, 2, '#57b874'); px(X + 7, Y + 6, 2, 2, '#1f5a34');
+    }
     if (c === 'c') { px(X + 1, Y + 1, 14, 14, '#5e4325'); px(X + 2, Y + 2, 12, 11, '#7a5a34'); px(X + 2, Y + 2, 12, 2, '#937046'); px(X + 2, Y + 7, 12, 1, '#5e4325'); px(X + 7, Y + 2, 1, 11, '#5e4325'); px(X + 1, Y + 13, 14, 2, '#3d2b17'); }
     if (c === 'o') { px(X + 3, Y + 1, 10, 14, '#3e434e'); px(X + 4, Y + 1, 8, 12, '#6a7180'); px(X + 4, Y + 1, 3, 12, '#7d8494'); for (let i = 0; i < 8; i += 4) { px(X + 4 + i, Y + 9, 2, 2, '#e0b020'); px(X + 6 + i, Y + 9, 2, 2, '#1a1a1a'); } px(X + 3, Y + 14, 10, 2, '#16181e'); }
     if (c === 'k') { if (MAP[y][x - 1] !== 'k') ANIM.beacon.push([X + 16, Y + 2]); px(X, Y + 3, 16, 11, '#1f2633'); px(X + 1, Y + 4, 14, 6, '#2f3848'); px(X + 2, Y + 5, 5, 3, '#0e2a40'); px(X + 9, Y + 5, 5, 3, '#0e2a40'); px(X, Y + 13, 16, 2, '#111520'); ANIM.mach.push([X + 3, Y + 11], [X + 7, Y + 11], [X + 11, Y + 11]); }
@@ -1419,7 +1497,7 @@ function bakeMap() {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     if (MAP[y][x] !== 'M' || (x > 0 && MAP[y][x - 1] === 'M') || (y > 0 && MAP[y - 1][x] === 'M')) continue;
     const X = x * TILE, Y = y * TILE;
-    px(X, Y, 32, 32, '#262b36'); px(X + 1, Y + 1, 30, 30, '#1d232c'); px(X + 2, Y + 2, 28, 24, '#3d4a5a'); px(X + 2, Y + 2, 28, 5, '#52627a');
+    px(X, Y, 32, 32, MAPDEF.floor[0]); px(X + 1, Y + 1, 30, 30, '#1d232c'); px(X + 2, Y + 2, 28, 24, '#3d4a5a'); px(X + 2, Y + 2, 28, 5, '#52627a');
     px(X + 5, Y + 9, 12, 8, '#0d2a1f'); for (let i = 0; i < 3; i++) px(X + 6, Y + 10 + i * 2, 4 + i * 3, 1, '#3fd08a');
     px(X + 20, Y + 9, 7, 14, '#2c3644'); px(X + 21, Y + 10, 5, 5, '#5a6a80'); px(X + 2, Y + 26, 28, 4, '#151a21'); px(X + 8, Y + 26, 3, 5, '#6a5030'); px(X + 21, Y + 26, 3, 5, '#6a5030');
     ANIM.mach.push([X + 6, Y + 20], [X + 10, Y + 20], [X + 14, Y + 20]); ANIM.steam.push([X + 23, Y + 9]); ANIM.beacon.push([X + 4, Y + 3]);
@@ -1519,7 +1597,7 @@ function render(t) {
   const ct = ((t * 10) | 0) % 4;
   for (const [X, Y] of ANIM.conv) { const x = X - camX, y = Y - camY; if (x < -16 || y < -16 || x > vw || y > vh) continue; for (let i = 0; i < 16; i += 4) { actx.fillStyle = '#3c414c'; actx.fillRect(x + ((i + ct) % 16), y + 5, 2, 6); } }
   ANIM.mach.forEach(([X, Y], i) => { const on = h3(i, (t * 2) | 0, 5) > 0.4; actx.fillStyle = on ? ['#ff4d5e', '#4ee08a', '#ffd84a'][i % 3] : '#2a2f3a'; actx.fillRect(X - camX, Y - camY, 2, 2); });
-  for (const ry of [3, 16]) for (let k = 0; k < 3; k++) { const x = 13 * TILE + ((t * 10 + k * 53 + ry * 7) % 160) - camX, y = ry * TILE + 4 - camY; actx.fillStyle = '#3d2b17'; actx.fillRect(x, y, 8, 7); actx.fillStyle = '#7a5a34'; actx.fillRect(x + 1, y, 6, 5); actx.fillStyle = '#937046'; actx.fillRect(x + 1, y, 6, 1); }
+  for (const [bx, ry, bw] of BELTS) for (let k = 0; k < 3; k++) { const x = bx * TILE + ((t * 10 + k * 53 + ry * 7) % (bw * 16)) - camX, y = ry * TILE + 4 - camY; actx.fillStyle = '#3d2b17'; actx.fillRect(x, y, 8, 7); actx.fillStyle = '#7a5a34'; actx.fillRect(x + 1, y, 6, 5); actx.fillStyle = '#937046'; actx.fillRect(x + 1, y, 6, 1); }
   ANIM.steam.forEach(([X, Y], i) => { for (let k = 0; k < 3; k++) { const ph = (t * 0.55 + i * 0.37 + k / 3) % 1, sz = 2 + ((ph * 3) | 0); actx.fillStyle = `rgba(200,212,228,${(0.4 * (1 - ph)).toFixed(2)})`; actx.fillRect(Math.round(X - camX + Math.sin(ph * 6 + k) * 2), Math.round(Y - camY - ph * 16), sz, sz); } });
   // 로봇들 (아래쪽이 앞)
   actors.sort((a, b) => a.y - b.y);
@@ -1782,6 +1860,7 @@ function hud(t) {
   const me2 = $('#msg'); if (msg) { me2.innerHTML = msg; me2.classList.remove('hidden'); } else me2.classList.add('hidden');
 }
 function showReveal(t) {
+  { const d = mapOf((S.room.meta || {}).map); $('#revealMap').textContent = `${d.icon} 이번 맵: ${d.name} — ${d.tip}`; }
   const role = myRole(); if (!role) { $('#revealRole').textContent = '구경하기'; $('#revealSym').textContent = ''; $('#revealTip').textContent = '이번 판이 이미 시작됐어요. 다음 판부터 함께해요!'; }
   const can = $('#revealArt'), g = can.getContext('2d'); g.clearRect(0, 0, 16, 22);
   if (role === 's') { const ld = S.room.meta && S.room.meta.ld === S.pid; g.drawImage(workerSprite(0, 0, ld ? 1 : 0), 1, 0); $('#revealRole').innerHTML = ld ? '<span style="color:var(--ye)">👑 점검반장</span>' : '<span style="color:var(--or)">🔦 점검반</span>'; $('#revealSym').textContent = '고장 로봇을 찾아 스캔하세요'; $('#revealTip').textContent = (S.room.meta && S.room.meta.qz ? '쪼그려 앉아 렌치를 돌리는 로봇은 문제를 푸는 고장 로봇일 수 있어요. 하지만 정상 로봇도 가끔 그래요! ' : '') + '손전등이 비추는 곳만 보여요. 이상하게 움직이는 로봇을 눌러요. 정상 로봇을 찍으면 배터리가 줄어요' + (CONFIG.batteryRecharge ? '(' + CONFIG.batteryRecharge + '초마다 1칸씩 다시 차요)' : '') + '! ' + (ld ? '점호는 나만 할 수 있어요. 오른쪽 아래 [📢 점호]를 알맞은 때에 누르세요! ' : '점호는 👑 점검반장만 할 수 있어요. ') + '처음 몇 초는 눈을 감고 기다려요.'; }
@@ -2239,14 +2318,24 @@ $('#btnNewSeries').onclick = () => { if (confirm('쌓인 점수를 지우고 처
 $('#btnToSetup').onclick = () => { Host.again(); openSetup(); };
 
 /* ===================== 처음 화면·설정 버튼 ===================== */
+const MAP_HELP = { factory: '큰 방 3칸을 문 4개로 오가는 기본 맵이에요. 처음 하는 반에 좋아요.', warehouse: '선반이 줄지어 선 긴 통로예요. 손전등이 통로 하나만 비춰서 옆 통로는 안 보이지만, 통로 안에서 마주치면 피할 곳이 없어요.', plaza: '벽이 거의 없는 넓은 광장이에요. 천장 등도 많아서 숨기 어려워요. 정상 로봇 무리에 섞여 걷는 연기가 중요해요. (점검반에게 유리)', lab: '가운데 복도와 작은 방 8개예요. 방은 문이 하나라 점검반이 문을 막으면 갇혀요. 부품 상자는 방 안에만 나와요.', rand: '판이 시작될 때 4개 맵 중 하나를 무작위로 골라요. 바로 앞 판과 같은 맵은 나오지 않아요.' };
+function mapPreview() {  // 방 설정: 고른 맵을 작게 보여 줌 (대기실·게임 중에는 맵을 건드리지 않음)
+  const pv = $('#mapPrev'), g = pv.getContext('2d'), rnd = !MAPS[settings.map], playing = S.room.meta && S.room.meta.st !== 'lobby';
+  $('#mapHelp').textContent = MAP_HELP[settings.map] || MAP_HELP.factory;
+  g.imageSmoothingEnabled = false; g.fillStyle = '#0b0d14'; g.fillRect(0, 0, pv.width, pv.height);
+  if (rnd || playing || !mapBaked) { g.fillStyle = '#ffd84a'; g.font = '120px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rnd ? '🎲' : mapOf(settings.map).icon, pv.width / 2, pv.height / 2); return; }
+  setMap(settings.map); g.drawImage(mapCanvas, 0, 0);
+  for (const L of LAMPS) { const x = L[0] * TILE, y = L[1] * TILE, R = CONFIG.lampRadius * TILE, gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(255,236,170,.34)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.fillRect(x - R, y - R, R * 2, R * 2); }
+}
 function openSetup() {
   show('setup');
-  const segs = [['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v], ['#segQuiz', 'quiz', v => v]];
+  const segs = [['#segMap', 'map', v => v], ['#segMode', 'mode', v => v], ['#segNpc', 'npcs', Number], ['#segMin', 'minutes', Number], ['#segGauge', 'gauge', v => v], ['#segQuiz', 'quiz', v => v]];
   for (const [sel, key, conv] of segs) for (const b of document.querySelectorAll(sel + ' button')) { b.classList.toggle('on', String(settings[key]) === b.dataset.v); b.onclick = () => { settings[key] = conv(b.dataset.v); saveSettings(); openSetup(); }; }
   const adv = advOf(settings.adv);
   for (const sp of document.querySelectorAll('.advSeg')) { const k = sp.dataset.k; for (const b of sp.querySelectorAll('button')) { b.classList.toggle('on', String(adv[k]) === b.dataset.v); b.classList.toggle('def', String(ADV_DEF[k]) === b.dataset.v); b.onclick = () => { settings.adv = Object.assign(advOf(settings.adv), { [k]: Number(b.dataset.v) }); saveSettings(); openSetup(); }; } }
   const nch = advChanged(), open = !$('#advBox').classList.contains('hidden');
   $('#advTog').textContent = `⚙️ 고급 설정${nch ? ` · ${nch}개 바꿈` : ''} ${open ? '▾ 접기' : '▸ 펼치기'}`; $('#advTog').classList.toggle('chg', nch > 0); $('#advTog').setAttribute('aria-expanded', open);
+  mapPreview();
   $('#nsVal').textContent = settings.seekers;
   $('#modeHelp').textContent = settings.mode === 'infect' ? '감염 모드: 잡힌 고장 로봇이 그 자리에서 점검반이 돼요. 점검반이 점점 늘어나요!' : '기본 모드: 잡힌 고장 로봇은 고철이 되어 구경해요.';
   $('#setupNet').textContent = netText();
@@ -2307,7 +2396,7 @@ $('#codeGo').onclick = () => { const v = $('#codeIn').value.replace(/\D/g, ''); 
 $('#btnResume').onclick = () => Host.open(sessionStorage.getItem('gr.host'));
 function netText() { return Net.mode === 'fb' ? '✅ 인터넷 연결 방식: 휴대폰 여러 대가 함께 접속할 수 있어요.' : '⚠ 시험 방식: 아직 Firebase 연결 정보가 없어서, 이 컴퓨터 안의 창끼리만 연결돼요.'; }
 
-window.GR = { S, Host, Net, GD, guideShow, get view() { return view; } }; // 점검용
+window.GR = { S, Host, Net, GD, guideShow, MAPS, setMap, sim: { makeWalker, walkerAt, lampLit, coneSees, pickSpawn, seekerSpawn, mulberry32, free, isSolid, DIR_ANG, get WALK() { return WALK; }, get MAP() { return MAP; } }, get view() { return view; } }; // 점검용
 /* ===================== 시작 ===================== */
 (async () => {
   bakeMap(); resize();
