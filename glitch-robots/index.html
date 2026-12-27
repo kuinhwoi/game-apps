@@ -38,6 +38,8 @@ h2{font-family:'Galmuri14','Galmuri11',sans-serif;font-size:clamp(28px,3vw,56px)
 #homeArt{width:min(92vw,960px);height:auto}
 #joinBox{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #qzUrl{font-size:inherit;flex:1;min-width:min(100%,16em);padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
+#segMap{display:flex;flex:1;flex-wrap:nowrap;min-width:0}#segMap button{flex:1 1 auto;font-size:.7em;padding:.5em .15em;margin:1px;white-space:nowrap}
+@media(max-width:820px){#segMap{flex-wrap:wrap;flex-basis:100%}#segMap button{font-size:1em;padding:.3em .6em;margin:2px;flex:0 1 auto}}
 #mapPrev{width:min(100%,360px);height:auto;border:2px solid var(--line);border-radius:10px;background:#05060a}#mapHelp{flex:1;min-width:12em;line-height:1.5}
 #qzTabs:empty{display:none}#qzTabs .seg button{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qzStat.err{color:var(--rd)}#qzStat.ok{color:var(--gr)}
@@ -160,6 +162,8 @@ body.blind #cv{filter:brightness(0)}
 .awi{font-size:1.5em;line-height:1.1}.aw.co .awr{font-size:1.25em}.awn{color:var(--ye);font-weight:700}.awr{font-family:'Galmuri14',sans-serif;font-size:1.7em;color:#fff;line-height:1.15}.aww{color:var(--muted);font-size:.72em;word-break:keep-all}
 .chips span{background:var(--panel2);border-radius:8px;padding:2px 10px}
 .qres{grid-column:1/-1}.qres .qr{display:flex;gap:14px;align-items:baseline;margin:.25em 0;word-break:keep-all}.qres .qp{min-width:3.2em;font-weight:700;text-align:right}.qres .qn{color:var(--muted);font-size:.85em}
+#resFoot{position:sticky;bottom:calc(-1 * clamp(14px,3vw,48px));margin-top:auto;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;background:rgba(5,6,10,.93);border-top:2px solid var(--line)}
+#resMap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}#resMap .lbl{color:var(--muted)}
 #resBtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #clsIn{font-size:inherit;width:9em;padding:.3em .5em;border-radius:10px;border:2px solid var(--line);background:#0f1320}
 #numPick,#waitMain{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,20px)}
@@ -210,7 +214,7 @@ body.blind #cv{filter:brightness(0)}
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)
   </footer>
 </section>
 
@@ -219,7 +223,7 @@ body.blind #cv{filter:brightness(0)}
   <h2>📺 방 설정</h2>
   <div class="panel">
     <div class="row"><span class="lbl">반 이름</span><input id="clsIn" maxlength="10" placeholder="예: 2-3" autocomplete="off"><span class="note">(비워도 돼요)</span></div>
-    <div class="row"><span class="lbl">맵</span><span class="seg" id="segMap"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 판마다 무작위</button></span></div>
+    <div class="row"><span class="lbl">맵</span><span class="seg" id="segMap"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 무작위</button></span></div>
     <div class="row" id="mapRow"><canvas id="mapPrev" class="pix" width="576" height="320"></canvas><span class="note" id="mapHelp" style="text-align:left"></span></div>
     <div class="row"><span class="lbl">모드</span><span class="seg" id="segMode"><button data-v="basic">기본</button><button data-v="infect">감염</button></span></div>
     <div class="row note" id="modeHelp" style="text-align:left"></div>
@@ -269,7 +273,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -295,7 +299,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -348,10 +352,13 @@ body.blind #cv{filter:brightness(0)}
   <h2 id="resTitle"></h2>
   <div id="resSub"></div>
   <div id="resBody"></div>
+  <div id="resFoot">
+  <div id="resMap"><span class="lbl">🗺 다음 판 맵</span><span class="seg" id="segMapNext"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 무작위</button></span></div>
   <div id="resBtns">
     <button id="btnAgain" class="big or">▶ 다음 판</button>
     <button id="btnFinish" class="big cy">🏁 모두 끝내기</button>
     <button id="btnToSetup" class="big ghost">⚙ 설정 바꾸기</button>
+  </div>
   </div>
   <p class="note" id="resNote"></p>
 </section>
@@ -363,7 +370,7 @@ body.blind #cv{filter:brightness(0)}
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.6 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -1903,6 +1910,10 @@ function awardsHtml() {  // 🏅 오늘의 로봇 상: 상마다 한 대, 한 �
   const cards = list.filter(a => win[a[1]]).map(([ic, name, , , why]) => { const ps = win[name]; return `<div class="aw${ps.length > 1 ? ' co' : ''}"><div class="awi">${ic}</div><div class="awn">${name}${ps.length > 1 ? ' (공동)' : ''}</div><div class="awr">${ps.map(p => '#' + pad2(N[p])).join(' · ')}</div><div class="aww">${why(ps[0])}</div></div>`; });
   return cards.length ? `<div class="panel awp"><h3>🏅 오늘의 로봇 상</h3><div class="awg">${cards.join('')}</div></div>` : '';
 }
+function nextMapUI() {  // 결과 화면(TV): 다음 판 맵을 바로 고름. 방 설정의 「맵」과 같은 값
+  const cur = MAPS[settings.map] ? settings.map : 'rand';
+  for (const b of document.querySelectorAll('#segMapNext button')) { b.classList.toggle('on', b.dataset.v === cur); b.onclick = () => { settings.map = b.dataset.v; saveSettings(); nextMapUI(); }; }
+}
 function showResult() {
   const m = S.room.meta, R = S.room.roles || {}, O = S.room.out || {}, N = S.room.num || {};
   const hiders = Object.keys(R).filter(p => R[p][0] === 'h' || O[p]);
@@ -1926,7 +1937,7 @@ function showResult() {
     + `<div class="panel"><h3>🎯 잡힌 순서 (${caught.length})</h3><div class="chips">${caught.map(p => `<span>#${pad2(N[p] || 0)} · ${fmtTime(O[p].t - m.hide)}</span>`).join('') || '없음'}</div></div>`
     + `<div class="panel"><h3>❌ 헛스캔</h3><div style="font-size:1.4em;color:var(--ye)">${misses}번</div><div class="note" style="text-align:left">점호 ${S.room.calls.length}번</div></div>`
     + (S.isHost && m.qz ? quizResultHtml() : '');
-  $('#resBtns').classList.toggle('hidden', !S.isHost);
+  $('#resBtns').classList.toggle('hidden', !S.isHost); $('#resMap').classList.toggle('hidden', !S.isHost); $('#resFoot').classList.toggle('hidden', !S.isHost); nextMapUI();
   $('#resNote').textContent = S.isHost ? `${roundTag(m)} 끝! 점수가 쌓이고 있어요. 생존왕·점검왕은 [🏁 모두 끝내기]를 누르면 공개돼요. 노란 표시가 붙은 로봇이 고장 로봇이었어요. 스페이스바: 다음 판` : 'TV에서 다음 판을 시작하면 자동으로 이어져요.';
   show('result');
 }
