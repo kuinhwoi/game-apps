@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.8 (2026.12.26)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.9 (2026.12.29)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.8;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.9;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -528,6 +528,7 @@ function ai_(p) {
   var s = function (v, n) { return String(v || '').trim().slice(0, n); };
   var fields = (p.fields || []).slice(0, 8).map(function (f) {
     return { t: f.t === 'l' || f.t === 'c' ? f.t : 's', n: s(f.n, 20), h: s(f.h, 40), r: !!f.r, m: Math.max(5, Math.min(2000, parseInt(f.m, 10) || 100)),
+      z: f.t === 'l' ? Math.max(0, Math.min(20, parseInt(f.z, 10) || 0)) : 0,   // 칸 높이(줄 수), 0 = 자동
       o: (f.o || []).slice(0, 10).map(function (o) { return s(o, 30); }) };
   }).filter(function (f) { return f.n; });
   if (!s(p.task, 200) || !fields.length) fail_('AI에게 시킬 일과 학생이 채울 칸을 적어 주세요.');

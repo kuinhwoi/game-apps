@@ -149,14 +149,14 @@ details.how li{margin:.25rem 0}
 .enbtn{align-self:flex-start;justify-self:start;margin-top:-.3rem}
 .aitxt textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;padding:.55rem .7rem;border:2px solid var(--line);border-radius:.6rem;resize:vertical}
 .aifs{display:grid;gap:.55rem}
-.airow{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 6.5rem auto 2.4rem;gap:.4rem;align-items:center;border:2px solid var(--line);border-radius:.6rem;padding:.5rem;background:#fbfcfe}
+.airow{display:grid;grid-template-columns:minmax(0,1fr) 7rem 7.5rem 6.5rem auto 2.4rem;gap:.4rem;align-items:center;border:2px solid var(--line);border-radius:.6rem;padding:.5rem;background:#fbfcfe}
 .airow .h{grid-column:1/-1}
 .airow .r input{width:1.2rem;height:1.2rem}
 #pInfo{margin:0 0 .8rem}
 .airow input[type=text],.airow select,.airow input[type=number]{width:100%;min-width:0;box-sizing:border-box}
 .airow .m,.airow .r{display:flex;align-items:center;gap:.25rem;font-weight:700;white-space:nowrap}
 .airow .x{border:0;background:var(--badb);color:var(--bad);border-radius:.5rem;height:2.4rem;font-weight:700;cursor:pointer}
-@media(max-width:640px){.airow{grid-template-columns:minmax(0,1fr) minmax(0,3.2rem) 2.4rem}.airow .n{grid-column:1/3}.airow .x{grid-column:3;grid-row:1}.airow .t{grid-column:1}.airow .m{grid-column:2/4;grid-row:2}.airow .r{grid-column:1/-1;grid-row:4}}
+@media(max-width:640px){.airow{grid-template-columns:minmax(0,1fr) minmax(0,3.2rem) 2.4rem}.airow .n{grid-column:1/3}.airow .x{grid-column:3;grid-row:1}.airow .t{grid-column:1;grid-row:2}.airow .m{grid-column:2/4;grid-row:2}.airow .z{grid-column:1;grid-row:3}.airow .r{grid-column:2/4;grid-row:3}.airow .h{grid-row:4}}
 .vtext{white-space:pre-wrap;background:#fff;color:#16233b;border-radius:.8rem;padding:1.2rem 1.5rem;font-size:1.5rem;line-height:1.6;width:min(62rem,88vw);max-height:calc(100vh - 13rem);overflow:auto;box-sizing:border-box;text-align:left}
 @media(max-width:900px){.vtext{font-size:1.1rem;width:92vw}}
 @media(min-width:901px){#viewer:has(details[open]) .vtext{width:44vw}}
@@ -568,7 +568,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v2.31 (2026.12.27) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v2.4 (2026.12.29) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -609,6 +609,7 @@ footer.ft a{color:inherit}
       <label class="f">주제 (선택)<input id="aiTopic" type="text" maxlength="100" placeholder="예) 계절별 대표 별자리"></label>
       <label class="f">모두 꼭 넣을 내용 (선택)<input id="aiInfo" type="text" maxlength="200" placeholder="예) 별자리 이름, 볼 수 있는 계절"></label>
       <div><div style="font-weight:700;margin-bottom:.3rem">학생이 채울 칸</div><div id="aiFields" class="aifs"></div>
+        <div id="aiZMsg" class="small hide" style="color:var(--warn);margin-top:.4rem">⚠ 칸 크기는 서버를 새 버전으로 다시 배포해야 저장돼요. 지금은 「크기 자동」으로 나와요.</div>
         <button class="btn sm soft" type="button" id="aiAdd" style="margin-top:.5rem">＋ 칸 더하기</button></div>
       <label class="f">AI가 지킬 것 <span class="h">한 줄에 하나씩</span><textarea id="aiRules" rows="4" maxlength="400"></textarea></label>
       <label class="tog enbtn" title="학생이 읽고 고치기 어렵게, 저장할 때 영어로 바꿔 넣어요"><input type="checkbox" id="aiEn" checked>🔤 학생 글에는 영어로 넣기</label>
@@ -756,7 +757,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.8;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.9;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -1139,7 +1140,7 @@ function aiInit() {
   $('#pInfo').innerHTML = [ai.topic && `<b>주제</b> ${esc(ai.topic)}`, ai.info && `<b>모두 꼭 넣을 내용</b> ${esc(ai.info)}`].filter(Boolean).join('<br>');
   $('#pFields').innerHTML = ai.fields.map((f, i) => {
     const at = `data-i="${i}" maxlength="${f.m}" placeholder="${esc(f.h)}"`;
-    return `<label class="f">${esc(f.n)}${f.r ? '' : ' (선택)'}${f.t === 'l' ? `<textarea ${at} rows="${f.m > 300 ? 7 : 3}"></textarea>`
+    return `<label class="f">${esc(f.n)}${f.r ? '' : ' (선택)'}${f.t === 'l' ? `<textarea ${at} rows="${Number(f.z) || (f.m > 300 ? 7 : 3)}"></textarea>`
       : f.t === 'c' ? `<select data-i="${i}"><option value="">고르기</option>${f.o.map(o => `<option>${esc(o)}</option>`).join('')}<option value="*">✏️ 직접 적기</option></select><input data-i="${i}" data-own type="text" maxlength="40" placeholder="직접 적어요">`
       : `<input type="text" ${at}>`}</label>`;
   }).join('');
@@ -1702,22 +1703,33 @@ async function aiEnRules(rules) {
   return out.join('\n');
 }
 let aiBase = '';
+const AI_Z = [2, 3, 5, 8, 12, 16];
+// 예전 서버는 칸 크기를 저장하지 못하므로 고르는 자리에서 바로 알림
+const aiZNote = () => $('#aiZMsg').classList.toggle('hide', Number(T.data && T.data.ver) >= 1.9 || !$$('#aiFields .z').some(e => Number(e.value)));
 function aiRow(f) {
   const d = document.createElement('div'); d.className = 'airow';
   d.innerHTML = `<input class="n" type="text" maxlength="20" placeholder="칸 이름" aria-label="칸 이름"><select class="t" aria-label="칸 종류"><option value="s">짧은 글</option><option value="l">긴 글</option><option value="c">고르기</option></select>
+    <select class="z" aria-label="칸 크기" title="학생 화면에 보이는 칸의 높이"></select>
     <label class="m"><input type="number" min="5" max="2000" aria-label="글자 수">자</label><label class="r"><input type="checkbox">꼭 적기</label><button class="x" type="button" title="이 칸 빼기" aria-label="이 칸 빼기">✕</button>
     <input class="h" type="text">`;
   const q = s => d.querySelector(s);
   q('.n').value = f.n; q('.t').value = f.t; q('.m input').value = f.m; q('.r input').checked = f.r; q('.h').value = f.t === 'c' ? f.o.join(', ') : f.h;
-  const sync = () => { const c = q('.t').value === 'c'; q('.m').style.visibility = c ? 'hidden' : ''; q('.h').placeholder = c ? '보기 (쉼표로 나눠요)' : '예시 (선택)'; q('.h').maxLength = c ? 150 : 40; };
+  let z = Number(f.z) || 0;   // 긴 글 칸의 높이(줄 수), 0 = 글자 수에 맞춰 자동
+  const zSet = () => {
+    const t = q('.t').value, el = q('.z'); el.style.visibility = t === 'c' ? 'hidden' : ''; el.disabled = t !== 'l';
+    el.innerHTML = t === 'l' ? '<option value="0">크기 자동</option>' + [...new Set([...AI_Z, ...(z ? [z] : [])])].sort((a, b) => a - b).map(n => `<option value="${n}">${n}줄</option>`).join('') : '<option value="0">1줄</option>';
+    el.value = t === 'l' ? z : 0; aiZNote();
+  };
+  q('.z').onchange = () => { z = Number(q('.z').value); aiZNote(); };
+  const sync = () => { const c = q('.t').value === 'c'; q('.m').style.visibility = c ? 'hidden' : ''; q('.h').placeholder = c ? '보기 (쉼표로 나눠요)' : '예시 (선택)'; q('.h').maxLength = c ? 150 : 40; zSet(); };
   q('.t').onchange = sync; sync();
-  q('.x').onclick = () => { d.remove(); aiAddBtn(); };
+  q('.x').onclick = () => { d.remove(); aiAddBtn(); aiZNote(); };
   return d;
 }
 const aiAddBtn = () => { $('#aiAdd').disabled = $$('#aiFields .airow').length >= 8; };
 function aiFill(ai) {
   $('#aiTask').value = ai.task; $('#aiTopic').value = ai.topic || ''; $('#aiInfo').value = ai.info || '';
-  $('#aiFields').replaceChildren(...ai.fields.map(aiRow)); aiAddBtn();
+  $('#aiFields').replaceChildren(...ai.fields.map(aiRow)); aiAddBtn(); aiZNote();
   $('#aiRules').value = ai.rules; $('#aiEn').checked = ai.en !== false; $('#aiChecks').value = ai.checks.join('\n'); $('#aiRes').value = Number(ai.res) || 0; $('#aiFix').checked = !!ai.fix; $('#aiFixT').value = ai.fixT || '';
   aiBase = JSON.stringify(aiRead());
 }
@@ -1725,7 +1737,7 @@ function aiRead() {
   return { task: $('#aiTask').value.trim(), topic: $('#aiTopic').value.trim(), info: $('#aiInfo').value.trim(),
     fields: $$('#aiFields .airow').map(d => {
       const q = s => d.querySelector(s), t = q('.t').value, h = q('.h').value.trim();
-      return { t, n: q('.n').value.trim(), m: Number(q('.m input').value) || 100, r: q('.r input').checked, h: t === 'c' ? '' : h, o: t === 'c' ? h.split(/[,，]/).map(x => x.trim()).filter(Boolean) : [] };
+      return { t, z: t === 'l' ? Number(q('.z').value) : 0, n: q('.n').value.trim(), m: Number(q('.m input').value) || 100, r: q('.r input').checked, h: t === 'c' ? '' : h, o: t === 'c' ? h.split(/[,，]/).map(x => x.trim()).filter(Boolean) : [] };
     }),
     rules: aiLines($('#aiRules').value).join('\n'), en: $('#aiEn').checked, checks: aiLines($('#aiChecks').value), res: Number($('#aiRes').value), fix: $('#aiFix').checked, fixT: $('#aiFixT').value.trim() };
 }
@@ -2309,7 +2321,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', ver < 1.6 && 'AI 프롬프트 만들기', ver < 1.7 && 'CSV 받기', '짧은 주소를 다른 컴퓨터에서도 보기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', ver < 1.6 && 'AI 프롬프트 만들기', ver < 1.7 && 'CSV 받기', ver < 1.8 && '짧은 주소를 다른 컴퓨터에서도 보기', '학생이 채울 칸 크기 정하기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
