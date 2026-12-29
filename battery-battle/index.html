@@ -149,7 +149,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
     <div class="card"><canvas id="how3" width="400" height="200"></canvas>상대를 방전시키면 ⭐ 1개!<br>⭐이 가장 많으면 1등</div>
   </div>
   <p id="homeMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
 </section>
 
 <!-- 휴대폰: 방 번호 -->
@@ -200,13 +200,13 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
         <span>부활 대기</span><div class="seg" data-k="rev"><button data-v="5">5초</button><button data-v="8">8초</button><button data-v="12">12초</button></div>
         <span>골든 문제</span><div class="seg" data-k="gold"><button data-v="1">켜기</button><button data-v="0">끄기</button></div>
         <span>정전 구역</span><div class="seg" data-k="zone"><button data-v="1">켜기</button><button data-v="0">끄기</button></div>
-        <span>문제 시트</span><div><input id="sheetUrl" placeholder="구글 시트 주소 (비우면 예시 문제)"><div class="row" style="justify-content:flex-start;margin-top:6px"><button id="bSheet" class="big gh" type="button" style="font-size:clamp(16px,1.2vw,24px)">불러오기</button><span id="quizMsg"></span></div></div>
+        <span>문제 시트</span><div><input id="sheetUrl" placeholder="구글 시트 주소 (비우면 예시 문제)"><div class="row" style="justify-content:flex-start;margin-top:6px"><button id="bSheet" class="big gh" type="button" style="font-size:clamp(16px,1.2vw,24px)">불러오기</button><span id="quizMsg"></span></div><div id="quizTabs" class="seg" style="margin-top:6px"></div></div>
       </div>
     </div>
   </div>
   <div class="row"><button id="bStart" class="big ye" type="button" style="font-size:clamp(28px,2.6vw,52px)">▶ 시작 (스페이스)</button></div>
   <p id="lobbyMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
 </section>
 
 <!-- 게임 화면 (TV·휴대폰 공통) -->
@@ -234,7 +234,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
   <div id="awards"></div>
   <div class="card" style="width:100%"><div style="color:#c2410c">📊 많이 틀린 문제</div><table id="qstat"></table></div>
   <div id="resFoot" class="row"><button id="bNext" class="big ye" type="button">▶ 다음 판 (스페이스)</button><button id="bFinal" class="big gr" type="button">🏁 모두 끝내기</button><button id="bSet" class="big gh" type="button">⚙ 설정 바꾸기</button><button id="bNew" class="big gh hidden" type="button">처음부터 새로 하기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
 </section>
 
 <dialog id="guideDlg" class="gd"><h3>📖 게임 설명</h3>
@@ -322,7 +322,7 @@ const CONFIG = {
 const TEAMS = [null, { name: '빨강 팀', hue: 355, dot: '🔴' }, { name: '파랑 팀', hue: 215, dot: '🔵' }, { name: '초록 팀', hue: 135, dot: '🟢' }, { name: '노랑 팀', hue: 48, dot: '🟡' }];
 const teamTag = t => TEAMS[t] ? TEAMS[t].dot + ' ' + TEAMS[t].name : '';
 const colOf = (n, t) => TEAMS[t] ? TEAMS[t].hue : (n * 47) % 360;
-const DEF_SET = { team: '0', min: '3', box: 'mid', rev: '8', gold: '1', zone: '1', sheet: '' };
+const DEF_SET = { team: '0', min: '3', box: 'mid', rev: '8', gold: '1', zone: '1', sheet: '', tab: '', tabSheet: '' };
 const SAMPLE = [
   ['물이 끓어 수증기가 되는 상태 변화는?', '기화', '액화', '승화'],
   ['전류의 세기를 나타내는 단위는?', 'A(암페어)', 'V(볼트)', 'Ω(옴)'],
@@ -360,8 +360,24 @@ let SET = { ...DEF_SET }; try { SET = { ...DEF_SET, ...JSON.parse(localStorage.g
 const saveSet = () => localStorage.setItem('batteryBattle.settings.v1', JSON.stringify(SET));
 
 /* ===================== 문제 (구글 시트) ===================== */
-function sheetCsvUrl(url) {
+// 📑 시트 안의 탭 목록: 공개 화면(htmlview)에서 탭 이름과 번호(gid)를 읽음. 못 읽으면 [] → 주소에 든 탭을 그대로 씀 (「고장 로봇」과 같은 방식)
+const sheetId = url => { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); return m && m[1] !== 'e' ? m[1] : null; };
+async function sheetTabs(id) {
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`, { cache: 'no-store' }); if (!res.ok) return [];
+    const t = await res.text(), out = [];
+    for (const m of t.matchAll(/items\.push\(\{name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*?gid=(\d+)/g)) { let name = m[1]; try { name = JSON.parse('"' + m[1] + '"'); } catch (e) { } if (!out.some(x => x.gid === m[2])) out.push({ name, gid: m[2] }); }
+    return out.filter(x => !/사용\s*법|사용\s*방법/.test(x.name));   // 「사용법」 탭은 문제가 아니므로 뺌
+  } catch (e) { return []; }
+}
+function tabsRender(tabs, gid) {
+  const box = $('#quizTabs'); box.innerHTML = ''; if (tabs.length < 2) return;
+  const lb = document.createElement('span'); lb.textContent = '📑 탭'; lb.style.alignSelf = 'center'; box.append(lb);
+  for (const tb of tabs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = tb.name; b.classList.toggle('on', tb.gid === String(gid)); b.onclick = () => loadQuiz(SET.sheet, tb.gid); box.append(b); }
+}
+function sheetCsvUrl(url, gidOver) {
   url = (url || '').trim(); if (!url) throw new Error('구글 시트 주소를 넣어 주세요.');
+  if (gidOver != null) url = url.replace(/[#&?]gid=\d+/g, '') + '#gid=' + gidOver;
   let m = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
   if (m) { const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1]; return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${gid ? '&gid=' + gid : ''}`; }
   m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -393,19 +409,32 @@ function rowsToQuiz(rows) {
 }
 let QUIZ = SAMPLE;
 function quizReset() { H.QS = {}; H.deck = []; for (const n in H.P) H.P[n].deck = []; }   // 문제가 바뀌면 정답률·문제 순서를 처음부터
-async function loadQuiz(url) {
-  const m = $('#quizMsg');
-  if (!url.trim()) { QUIZ = SAMPLE; quizReset(); m.textContent = `예시 과학 문제 ${QUIZ.length}개를 써요.`; return; }
+async function loadQuiz(url, pickGid) {
+  const m = $('#quizMsg'); url = (url || '').trim();
+  if (!url) { $('#quizTabs').innerHTML = ''; QUIZ = SAMPLE; quizReset(); m.textContent = `예시 과학 문제 ${QUIZ.length}개를 써요.`; return; }
+  const my = loadQuiz.seq = (loadQuiz.seq || 0) + 1;   // 탭을 빠르게 여러 번 눌러도 마지막에 누른 것만 반영
   m.textContent = '불러오는 중…';
+  const id = sheetId(url), urlGid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
+  if (id && loadQuiz.tabsFor !== id) { const tb = await sheetTabs(id); if (my !== loadQuiz.seq) return; loadQuiz.tabs = tb; loadQuiz.tabsFor = id; }
+  const tabs = id ? loadQuiz.tabs || [] : [], has = g => g != null && tabs.some(x => x.gid === String(g));
+  let gid = pickGid;
+  if (gid == null && id && SET.tabSheet === id && SET.tab !== '' && (has(SET.tab) || !tabs.length)) gid = SET.tab;   // 지난번에 고른 탭
+  if (gid == null && urlGid != null && (has(urlGid) || !tabs.length)) gid = urlGid;                                  // 주소에 든 탭(사용법 탭이면 건너뜀)
+  if (gid == null && tabs.length) gid = tabs[0].gid;                                                                 // 첫 번째 탭
+  const tabName = (tabs.find(x => x.gid === String(gid)) || {}).name, where = tabName ? `「${tabName}」 탭에서 ` : '';
+  tabsRender(tabs, gid);
   try {
-    const res = await fetch(sheetCsvUrl(url), { cache: 'no-store' });
+    const res = await fetch(sheetCsvUrl(url, id && gid != null ? gid : null), { cache: 'no-store' });
+    if (my !== loadQuiz.seq) return;
     if (!res.ok) throw new Error('시트를 열 수 없어요. 「링크가 있는 모든 사용자 – 뷰어」로 공유했는지 확인해 주세요.');
     const text = await res.text();
+    if (my !== loadQuiz.seq) return;
     if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('시트가 공개되어 있지 않아요. 「링크가 있는 모든 사용자 – 뷰어」로 공유해 주세요.');
-    const qz = rowsToQuiz(parseCSV(text));
-    if (qz.length < 3) throw new Error('문제를 3개 이상 찾지 못했어요. 열 이름을 「문제, 정답, 오답1, 오답2」로 맞춰 주세요.');
-    QUIZ = qz; quizReset(); m.textContent = `✅ 문제 ${qz.length}개를 불러왔어요.`;
-  } catch (e) { QUIZ = SAMPLE; quizReset(); m.textContent = '⚠️ ' + (e.message === 'Failed to fetch' ? '인터넷 연결이나 시트 공유 설정을 확인해 주세요.' : e.message) + ' (지금은 예시 문제를 써요)'; }
+    const qz = rowsToQuiz(parseCSV(text.replace(/^\uFEFF/, '')));
+    if (qz.length < 3) throw new Error(where + '문제를 3개 이상 찾지 못했어요. 열 이름을 「문제, 정답, 오답1, 오답2」로 맞춰 주세요.');
+    QUIZ = qz; quizReset(); m.textContent = `✅ ${where}문제 ${qz.length}개를 불러왔어요.`;
+    if (id && gid != null) { SET.tab = String(gid); SET.tabSheet = id; saveSet(); }
+  } catch (e) { if (my !== loadQuiz.seq) return; QUIZ = SAMPLE; quizReset(); m.textContent = '⚠️ ' + (e instanceof TypeError ? '인터넷 연결이나 시트 공유 설정을 확인해 주세요.' : e.message) + ' (지금은 예시 문제를 써요)'; }
 }
 
 /* ===================== 연결 (Firebase 또는 이 컴퓨터 안 시험) ===================== */
@@ -895,7 +924,7 @@ async function hostStart(resume) {
   $('#codeLbl').textContent = code; $('#urlLbl').textContent = url.replace(/^https?:\/\//, '');
   try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { $('#qr').textContent = 'QR을 만들 수 없어요. 아래 주소로 들어오세요.'; }
   $('#sheetUrl').value = SET.sheet; if (!resume) loadQuiz(SET.sheet); else $('#quizMsg').textContent = `문제 ${QUIZ.length}개`;
-  $$('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(SET[sg.dataset.k]))));
+  $$('.seg[data-k]').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(SET[sg.dataset.k]))));
   $('#homeMsg').textContent = '';
   const st = H.meta.st;
   if (st === 'play') { show('game'); $('#tvRd').textContent = H.meta.rd + '판'; $('#bPause').textContent = H.meta.hold && H.meta.hold.why === 'pause' ? '▶ 계속' : '⏸ 멈춤'; flushSt(true); }
@@ -1320,7 +1349,7 @@ $('#bEnd').onclick = () => { if (confirm('이번 판을 지금 끝낼까요?')) 
 $('#bPause').onclick = togglePause;
 $('#bSnd').onclick = () => { H.snd = !H.snd; $('#bSnd').textContent = H.snd ? '🔊' : '🔇'; };
 $('#bSheet').onclick = () => { SET.sheet = $('#sheetUrl').value.trim(); saveSet(); loadQuiz(SET.sheet); };
-$$('.seg').forEach(sg => sg.onclick = e => { const b = e.target.closest('button'); if (!b) return; SET[sg.dataset.k] = b.dataset.v; saveSet(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+$$('.seg[data-k]').forEach(sg => sg.onclick = e => { const b = e.target.closest('button'); if (!b) return; SET[sg.dataset.k] = b.dataset.v; saveSet(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   if (sg.dataset.k === 'team') { $('#lobbyMsg').textContent = b.dataset.v === '0' ? '' : '팀은 시작할 때 자동으로 고르게 나눠요. 같은 팀끼리는 맞지 않고, 팀의 ⭐을 모두 더해 겨뤄요.' + (H.tn && H.tn !== +b.dataset.v && Object.keys(H.tt).length ? ' (팀 수를 바꾸면 팀을 새로 나누고 팀 점수도 처음부터 세요.)' : ''); lobbyRender(); } });
 $('#bOpen').onclick = tryOpen;
 $('#bUlt').onclick = () => { ME.ultOn = !ME.ultOn; };
