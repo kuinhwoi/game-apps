@@ -115,6 +115,13 @@ body:not(.tv) .tvOnly,body:not(.ph) .phOnly{display:none!important}
 #qstat td{padding:.15em .5em;border-bottom:2px solid rgba(42,36,64,.15)}#qstat td:last-child{text-align:right;white-space:nowrap}
 #resFoot{position:sticky;bottom:0;padding:.5em 1em;width:100%;background:rgba(34,20,90,.94);border-radius:18px;z-index:2}
 dialog.gd{max-width:min(900px,94vw);border:4px solid var(--ink);border-radius:22px;padding:1em 1.2em;font-family:'Jua',sans-serif;color:var(--ink);background:var(--panel);font-size:clamp(18px,1.5vw,30px);line-height:1.45}
+dialog.gd{width:min(1400px,96vw);max-width:none;max-height:97vh;overflow:auto;font-size:clamp(17px,1.9vw,38px);padding:.5em .8em}
+#gdCv{display:block;margin:0 auto;width:min(100%,100vh);aspect-ratio:2/1;border:4px solid var(--ink);border-radius:18px;background:#f9cf98}
+#gdT{font-size:1.25em;color:#c2410c;text-align:center;margin-top:.2em}
+#gdCap{margin:.1em 0 .4em;text-align:center;word-break:keep-all;min-height:2.9em;line-height:1.4}
+#gdDots{letter-spacing:.15em;color:var(--muted);white-space:nowrap}
+.gdNav .big{font-size:1em;padding:.3em .8em}
+@media (max-height:520px){#gdCv{width:min(100%,82vh)}dialog.gd h3{font-size:1em}#gdCap{min-height:0}}
 dialog.gd::backdrop{background:rgba(15,10,40,.6)}
 dialog.gd h3{margin:0 0 .3em;font-weight:400;font-size:1.4em;color:#c2410c}
 dialog.gd li{margin:.25em 0;word-break:keep-all}
@@ -149,7 +156,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
     <div class="card"><canvas id="how3" width="400" height="200"></canvas>상대를 방전시키면 ⭐ 1개!<br>⭐이 가장 많으면 1등</div>
   </div>
   <p id="homeMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.30)</footer>
 </section>
 
 <!-- 휴대폰: 방 번호 -->
@@ -206,7 +213,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
   </div>
   <div class="row"><button id="bStart" class="big ye" type="button" style="font-size:clamp(28px,2.6vw,52px)">▶ 시작 (스페이스)</button></div>
   <p id="lobbyMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.30)</footer>
 </section>
 
 <!-- 게임 화면 (TV·휴대폰 공통) -->
@@ -234,22 +241,13 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
   <div id="awards"></div>
   <div class="card" style="width:100%"><div style="color:#c2410c">📊 많이 틀린 문제</div><table id="qstat"></table></div>
   <div id="resFoot" class="row"><button id="bNext" class="big ye" type="button">▶ 다음 판 (스페이스)</button><button id="bFinal" class="big gr" type="button">🏁 모두 끝내기</button><button id="bSet" class="big gh" type="button">⚙ 설정 바꾸기</button><button id="bNew" class="big gh hidden" type="button">처음부터 새로 하기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3 (2026.12.30)</footer>
 </section>
 
-<dialog id="guideDlg" class="gd"><h3>📖 게임 설명</h3>
-<ol>
-<li><b>들어가기</b> — TV의 QR을 찍고 내 출석번호를 눌러요. 시작하면 휴대폰을 옆으로 돌려요.</li>
-<li><b>움직이고 쏘기</b> — 화면 왼쪽을 끌면 이동, 오른쪽을 끌었다 놓으면 그 방향으로 발사! 톡 누르면 가까운 상대를 자동으로 겨눠요. 탄은 3발, 조금 기다리면 다시 차요.</li>
-<li><b>무기</b> — 판마다 무작위예요. 번개 총(멀리 한 발) · 스파크 분무기(가까이 세 갈래) · 자석 폭탄(벽 너머로 던짐).</li>
-<li><b>부품 상자</b> — 가까이 가서 [상자 열기]를 누르고 문제를 맞히면 이득이 나와요: 완전 충전, 무기 강화, 빠른 발, 보호막, 자동 수리, 필살기. 틀리면 3초 얼어요.</li>
-<li><b>방전과 부활</b> — 배터리가 0이 되면 방전! 문제를 맞히면 바로 부활하고, 틀리면 조금 기다려요. 상대를 방전시키면 ⭐ 1개.</li>
-<li><b>풀숲</b> — 풀숲 안에서는 남에게 안 보여요. 쏘거나 맞으면 잠깐 보여요.</li>
-<li><b>골든 문제·정전 구역</b> — 한가운데 시간에 모두 함께 푸는 골든 문제(맞히면 ⭐과 필살기), 마지막에는 바깥부터 정전! 가운데로 모여요.</li>
-<li><b>팀전</b> — 선생님이 팀전을 고르면 시작할 때 팀을 자동으로 나눠요. 로봇 색이 팀 색! 같은 팀끼리는 맞지 않고, 팀의 ⭐을 모두 더해 겨뤄요.</li>
-<li><b>끝</b> — ⭐이 가장 많은 로봇이 1등. 퀴즈왕·명사수·철벽 같은 상도 있어요.</li>
-</ol>
-<div style="text-align:right"><button class="big ye" type="button" data-close>닫기</button></div></dialog>
+<dialog id="guideDlg" class="gd"><h3>📖 게임 설명 <span id="gdNo" style="color:var(--muted)"></span></h3>
+<canvas id="gdCv" width="1200" height="600"></canvas>
+<div id="gdT"></div><p id="gdCap"></p>
+<div class="row gdNav"><button class="big gh" type="button" id="gdPrev">◀ 이전</button><span id="gdDots"></span><button class="big ye" type="button" id="gdNext">다음 ▶</button><button class="big gh" type="button" data-close>닫기</button></div></dialog>
 
 <dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
 <p><b>「찌릿! 배터리 대전」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
@@ -1331,9 +1329,132 @@ function homeArt() {
   c = $('#how3').getContext('2d'); c.fillStyle = '#f9cf98'; rr(c, 0, 0, 400, 200, 24); c.fill(); drawBot(c, 200, 135, 110, { n: 3, a: -.5, wp: 'bolt', lv: 2, hue: hue(3), hp: 100, walk: 0, crown: true }); c.font = '54px Jua'; c.textAlign = 'center'; c.fillText('⭐', 80, 110); c.fillText('⭐', 325, 110);
 }
 
+/* ===================== 📖 움직이는 게임 설명 =====================
+   GUIDE의 한 칸이 그림 한 장: t 제목, cap 설명 글, P 한 바퀴 시간(초), d(c, k, t) 그리기(k는 0~1로 되풀이). 그림판은 가로 800·세로 400 기준. */
+const GT = 50, gSeg = (k, a, b) => clamp((k - a) / (b - a), 0, 1), gLerp = (a, b, k) => a + (b - a) * k;
+function gFloor(c) { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { c.fillStyle = (x + y) % 2 ? '#f6c68a' : '#f9cf98'; c.fillRect(x * GT, y * GT, GT, GT); } }
+function gBush(c, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (const [ox, oy, r] of [[.28, .32, .34], [.72, .3, .32], [.5, .62, .38], [.22, .74, .28], [.8, .76, .27]]) { c.fillStyle = (i + j) % 2 ? '#3fd06e' : '#36c463'; c.beginPath(); c.arc(x + (i + ox) * GT, y + (j + oy) * GT, r * GT, 0, 7); c.fill(); } }
+function gBolt(c, x, y, a) { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = '#fff36b'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(-34, 0); c.lineTo(-16, -8); c.lineTo(-6, 7); c.lineTo(14, 0); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); c.restore(); }
+function gDot(c, x, y, r) { c.fillStyle = 'rgba(125,249,255,.45)'; c.beginPath(); c.arc(x, y, r * 1.7, 0, 7); c.fill(); c.fillStyle = '#e8feff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function gText(c, txt, x, y, size, col) { c.font = `${size}px Jua`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = size * .28; c.strokeStyle = '#2a2440'; c.strokeText(txt, x, y); c.fillStyle = col || '#fff'; c.fillText(txt, x, y); }
+function gBoom(c, x, y, r, k) { if (k <= 0 || k >= 1) return; c.globalAlpha = 1 - k; c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(x, y, r * (.4 + k * .6), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 6; c.stroke(); c.globalAlpha = 1; }
+function gCard(c, x, y, w, h, title, pickK) {   // 작은 문제 카드: 보기 3개, pickK가 1이면 가운데 보기가 초록(정답)
+  c.fillStyle = '#fff8e8'; c.strokeStyle = '#2a2440'; c.lineWidth = 4; rr(c, x, y, w, h, 14); c.fill(); c.stroke();
+  c.fillStyle = '#c2410c'; c.font = '22px Jua'; c.textAlign = 'center'; c.fillText(title, x + w / 2, y + 30);
+  c.fillStyle = '#cfc7e6'; rr(c, x + 20, y + 42, w - 40, 10, 5); c.fill(); rr(c, x + 40, y + 58, w - 80, 10, 5); c.fill();
+  for (let i = 0; i < 3; i++) { const bw = (w - 40) / 3 - 6; c.fillStyle = i === 1 && pickK ? '#3ddc84' : '#fff'; rr(c, x + 20 + i * (bw + 9), y + h - 46, bw, 32, 8); c.fill(); c.stroke(); }
+  if (pickK) gText(c, '⭕', x + w / 2, y + h - 22, 24);
+}
+function gStick(c, x, y, dx, dy, col, on) { c.globalAlpha = on ? .8 : .45; c.fillStyle = 'rgba(42,36,64,.55)'; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill(); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(x + dx, y + dy, 21, 0, 7); c.fill(); c.stroke(); if (on) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x + dx + 8, y + dy + 12, 26, 0, 7); c.fill(); } c.globalAlpha = 1; }
+const gB = (c, x, y, o) => drawBot(c, x, y, 65, { n: 7, a: 0, wp: 'bolt', lv: 1, hue: hue(7), hp: 100, walk: 0, ...o });
+const GUIDE = [
+  { t: '어떤 게임인가요?', cap: '휴대폰으로 내 로봇을 움직여 전기 구슬을 쏘는 대결! 상대 배터리를 0으로 만들면(방전) ⭐ 1개. ⭐이 가장 많은 로봇이 1등이에요.', P: 4.5, d(c, k, t) {
+    gFloor(c); gBush(c, 50, 50, 3, 2); gBush(c, 600, 300, 3, 2); drawBlock(c, 350, 70, GT, 5, 5); drawBlock(c, 400, 70, GT, 5, 5); drawBox(c, 720, 110, GT, false);
+    const shots = [.08, .26, .44], hits = shots.filter(s => k > s + .12).length, dead = k > .58;
+    gB(c, 200, 270, { me: true, crown: k > .66 });
+    if (!dead) gB(c, 600, 270, { n: 21, a: Math.PI, hue: hue(21), wp: 'spark', hp: 100 - 33 * hits, flash: shots.some(s => k > s + .12 && k < s + .16) });
+    else { gText(c, '💤', 600, 280, 40); gBoom(c, 600, 262, 70, gSeg(k, .58, .7)); }
+    for (const s of shots) if (k > s && k < s + .12) gBolt(c, gLerp(255, 565, gSeg(k, s, s + .12)), 272, 0);
+    if (k > .62) gText(c, '⭐ +1', 200, gLerp(175, 140, gSeg(k, .62, 1)), 40, '#ffe45c');
+  } },
+  { t: '들어가는 방법', cap: 'TV의 QR을 찍고 → 내 출석번호를 누르고 → 시작하면 휴대폰을 옆으로 돌려 잡아요.', P: 6, d(c, k, t) {
+    c.fillStyle = '#4a2bb0'; c.fillRect(0, 0, 800, 400);
+    c.fillStyle = '#1b1340'; c.strokeStyle = '#fff'; c.lineWidth = 5; rr(c, 40, 60, 340, 220, 14); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.fillRect(190, 280, 40, 30); rr(c, 140, 308, 140, 14, 7); c.fill();
+    c.fillStyle = '#fff'; rr(c, 65, 90, 130, 130, 8); c.fill(); c.fillStyle = '#2a2440';
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i * 7 + j * 13 + i * j) % 3 === 0 || (i < 3 && j < 3) || (i > 5 && j < 3) || (i < 3 && j > 5)) c.fillRect(74 + i * 12.5, 99 + j * 12.5, 11, 11);
+    gText(c, '1234', 290, 175, 52, '#ff4d6d'); gText(c, 'TV', 210, 50, 26);
+    const ph = k < .3 ? 0 : k < .62 ? 1 : 2, e = gSeg(k, .64, .8), ang = -Math.PI / 2 * e * e * (3 - 2 * e);
+    if (ph === 0) { c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.setLineDash([12, 10]); c.lineDashOffset = -t * 40; c.beginPath(); c.moveTo(200, 155); c.lineTo(520, 180); c.stroke(); c.setLineDash([]); }
+    c.save(); c.translate(590, 200); c.rotate(ang);
+    c.fillStyle = '#2a2440'; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, -80, -140, 160, 280, 20); c.fill(); c.stroke();
+    c.fillStyle = ph === 2 ? '#f9cf98' : '#fff8e8'; rr(c, -68, -122, 136, 244, 8); c.fill();
+    if (ph === 0) { c.strokeStyle = '#3ddc84'; c.lineWidth = 6; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.moveTo(sx * 45, sy * 20); c.lineTo(sx * 45, sy * 45); c.lineTo(sx * 20, sy * 45); c.stroke(); } c.fillStyle = '#ff4d6d'; c.fillRect(-45, -40 + (t * 60) % 80, 90, 4); c.fillStyle = '#2a2440'; c.font = '20px Jua'; c.textAlign = 'center'; c.fillText('QR 찍기', 0, 90); }
+    if (ph === 1) { c.font = '18px Jua'; c.textAlign = 'center'; c.fillStyle = '#c2410c'; c.fillText('내 출석번호', 0, -92); for (let i = 0; i < 12; i++) { const x = -54 + (i % 3) * 38, y = -76 + (i / 3 | 0) * 44, hit = i === 6 && k > .46; c.fillStyle = hit ? '#ffd23f' : '#fff'; c.strokeStyle = '#2a2440'; c.lineWidth = 3; rr(c, x, y, 32, 36, 7); c.fill(); c.stroke(); c.fillStyle = '#2a2440'; c.fillText(i + 1, x + 16, y + 25); } if (k > .42) { c.fillStyle = 'rgba(120,120,160,.45)'; c.beginPath(); c.arc(-54 + 22, -76 + 2 * 44 + 30, 20, 0, 7); c.fill(); } }
+    if (ph === 2) { c.rotate(Math.PI / 2); gB(c, 0, 20, { me: true }); }
+    c.restore();
+    if (ph === 2 && e >= 1) gText(c, '옆으로 돌려 잡기!', 590, 340, 30, '#ffe45c');
+    gText(c, ['① QR 찍기', '② 번호 누르기', '③ 옆으로 돌리기'][ph], 590, 40, 28);
+  } },
+  { t: '움직이고 쏘기', cap: '화면 왼쪽을 끌면 이동, 오른쪽을 끌었다 놓으면 그 방향으로 발사! 톡 누르면 가까운 상대를 자동으로 겨눠요. 탄은 3발, 조금 기다리면 다시 차요.', P: 5, d(c, k, t) {
+    c.fillStyle = '#2a2440'; rr(c, 14, 8, 772, 384, 34); c.fill();
+    c.save(); rr(c, 40, 24, 720, 352, 16); c.clip(); gFloor(c); drawBlock(c, 250, 80, GT, 5, 5); gBush(c, 500, 250, 2, 2);
+    const x = gLerp(300, 430, gSeg(k, .05, .25)), y = gLerp(250, 190, gSeg(k, .25, .45)), ex = 640, ey = 120, a = Math.atan2(ey - y, ex - x), aim = k > .52 && k < .76, sk = gSeg(k, .76, .88), hit = k > .88;
+    if (aim) { c.save(); c.globalAlpha = .5; c.fillStyle = '#fff'; c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(25, -8); c.lineTo(300, -12); c.lineTo(300, 12); c.lineTo(25, 8); c.fill(); c.restore(); }
+    gB(c, ex, ey, { n: 21, a: Math.PI * .8, hue: hue(21), wp: 'bomb', hp: hit ? 74 : 100, flash: hit && k < .92 });
+    gB(c, x, y, { me: true, a: k > .5 ? a : k > .25 ? -Math.PI / 2 : 0, walk: k > .05 && k < .45 ? t * 14 : 0 });
+    if (sk > 0 && sk < 1) gBolt(c, gLerp(x + 40, ex - 30, sk), gLerp(y, ey, sk), a);
+    if (hit) gText(c, '-26', ex, ey - 70 - gSeg(k, .88, 1) * 20, 30, '#ff5c7a');
+    const mv = k > .05 && k < .25 ? [28, 0] : k > .25 && k < .45 ? [0, -28] : [0, 0], ad = aim ? gSeg(k, .52, .62) : 0;
+    gStick(c, 130, 300, mv[0], mv[1], '#3db8ff', mv[0] || mv[1]); gStick(c, 670, 300, Math.cos(a) * 30 * ad, Math.sin(a) * 30 * ad, '#ff4d6d', aim);
+    gText(c, '이동', 130, 236, 26); gText(c, aim ? '끌어서 조준…' : k >= .76 ? '놓으면 발사!' : '조준', 670, 236, 26, k >= .76 ? '#ffe45c' : '#fff');
+    c.restore();
+  } },
+  { t: '무기는 3가지', cap: '무기는 판마다 무작위로 정해져요. 번개 총은 멀리 한 발, 스파크 분무기는 가까이 세 갈래, 자석 폭탄은 벽 너머로 던져요.', P: 2.4, d(c, k, t) {
+    gFloor(c); c.fillStyle = 'rgba(42,36,64,.25)'; c.fillRect(264, 0, 4, 400); c.fillRect(532, 0, 4, 400);
+    gText(c, '번개 총', 133, 60, 32, '#ffe45c'); gText(c, '스파크 분무기', 400, 60, 32, '#ffe45c'); gText(c, '자석 폭탄', 667, 60, 32, '#ffe45c');
+    gText(c, '멀리 한 발', 133, 95, 22); gText(c, '가까이 세 갈래', 400, 95, 22); gText(c, '벽 너머로 펑!', 667, 95, 22);
+    gB(c, 55, 270, { n: 3, hue: hue(3) }); if (k < .7) gBolt(c, gLerp(105, 250, k / .7), 272, 0);
+    gB(c, 320, 270, { n: 12, hue: hue(12), wp: 'spark' }); if (k < .7) for (const da of [-.3, 0, .3]) { const d = gLerp(45, 150, k / .7); gDot(c, 320 + Math.cos(da) * d, 272 + Math.sin(da) * d, 8); }
+    gB(c, 580, 270, { n: 25, hue: hue(25), wp: 'bomb' }); drawBlock(c, 650, 240, GT, 5, 5);
+    c.strokeStyle = 'rgba(255,77,109,.8)'; c.lineWidth = 4; c.setLineDash([9, 7]); c.beginPath(); c.arc(745, 275, 42, 0, 7); c.stroke(); c.setLineDash([]);
+    if (k < .6) { const f = k / .6; c.fillStyle = '#3b3357'; c.strokeStyle = '#2a2440'; c.lineWidth = 3; c.beginPath(); c.arc(gLerp(620, 745, f), 270 - Math.sin(f * Math.PI) * 120, 13, 0, 7); c.fill(); c.stroke(); } else gBoom(c, 745, 275, 50, gSeg(k, .6, .95));
+  } },
+  { t: '부품 상자 = 문제', cap: '상자 가까이에서 [📦 상자 열기]를 누르고 문제를 맞히면 이득이 나와요: 완전 충전, 무기 강화, 빠른 발, 보호막, 자동 수리, 필살기. 틀리면 3초 동안 얼어요!', P: 5.5, d(c, k, t) {
+    gFloor(c); gBush(c, 50, 300, 3, 2); const x = gLerp(160, 400, gSeg(k, 0, .22)), got = k > .62;
+    if (!got) drawBox(c, 490, 250, GT * 1.2, k > .2);
+    gB(c, x, 260, { me: true, walk: k < .22 ? t * 14 : 0, solving: k > .26 && !got, lv: got ? 2 : 1 });
+    if (k > .26 && !got) gCard(c, 500, 40, 260, 140, '📦 부품 상자 문제', k > .52);
+    if (got) { gBoom(c, 490, 250, 60, gSeg(k, .62, .72)); gText(c, '⚡ 무기 강화!', 400, gLerp(170, 120, gSeg(k, .62, .9)), 40, '#ffe45c'); for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 2; gText(c, '✨', 400 + Math.cos(a) * 80, 250 + Math.sin(a) * 60, 22); } }
+  } },
+  { t: '방전돼도 문제를 맞히면 부활!', cap: '배터리가 0이 되면 방전! 탈락은 없어요. 문제를 맞히면 바로 부활하고, 틀리면 조금 기다렸다가 돌아와요. 부활 직후에는 잠깐 무적!', P: 6, d(c, k, t) {
+    gFloor(c); drawBlock(c, 100, 100, GT, 5, 5); const shots = [.04, .13, .22], hits = shots.filter(s => k > s + .08).length, dead = k > .3 && k < .68, back = k >= .68;
+    gB(c, 690, 260, { n: 21, a: Math.PI, hue: hue(21) });
+    for (const s of shots) if (k > s && k < s + .08) gBolt(c, gLerp(640, 440, gSeg(k, s, s + .08)), 262, Math.PI);
+    if (k <= .3) gB(c, 400, 260, { me: true, hp: Math.max(4, 100 - 34 * hits), flash: shots.some(s => k > s + .08 && k < s + .11) });
+    if (dead) { gBoom(c, 400, 255, 70, gSeg(k, .3, .4)); gText(c, '💤', 400, 275, 44); gCard(c, 270, 30, 260, 140, '⚡ 방전! 부활 문제', k > .58); }
+    if (back) { gB(c, 220, 260, { me: true, spawn: true }); gText(c, '부활!', 220, gLerp(150, 125, gSeg(k, .68, 1)), 40, '#9dffb8'); }
+  } },
+  { t: '풀숲에 숨기', cap: '풀숲 안에 있으면 멀리 있는 상대에게 보이지 않아요. 하지만 쏘거나 맞으면 잠깐 보이고, 바로 옆까지 오면 들켜요.', P: 6.5, d(c, k, t) {
+    gFloor(c); gBush(c, 300, 170, 4, 3); const x = gLerp(110, 400, gSeg(k, 0, .25)), hid = x > 310, ex = gLerp(770, 90, gSeg(k, .3, .85));
+    gB(c, ex, 100, { n: 21, a: Math.PI, hue: hue(21), wp: 'spark', walk: k > .3 && k < .85 ? t * 14 : 0 });
+    if (k > .42 && k < .7) gText(c, '어디 갔지?', ex, 30, 24);
+    gB(c, x, 260, { me: true, walk: k < .25 ? t * 14 : 0, alpha: hid ? .45 : 1 });
+    if (hid) gText(c, '🤫 숨는 중', 400, 365, 28, '#9dffb8');
+  } },
+  { t: '골든 문제와 정전 구역', cap: '한가운데 시간에 싸움이 멈추고 모두 함께 푸는 ⚡ 골든 문제! 맞히면 ⭐과 필살기를 받아요. 마지막에는 바깥부터 정전 — 가운데로 모여요!', P: 7, d(c, k, t) {
+    gFloor(c); gBush(c, 350, 150, 2, 2); const z = gSeg(k, .42, .95), mx = z * 170, my = z * 75, cs = [[90, 80, 7], [710, 90, 21], [100, 330, 12], [700, 320, 3]];
+    cs.forEach(([x, y, n], i) => gB(c, gLerp(x, 400 + (i % 2 ? 90 : -90), z), gLerp(y, 215 + (i < 2 ? -40 : 60), z), { n, hue: hue(n), me: i === 0, a: Math.atan2(200 - y, 400 - x), walk: z > 0 && z < 1 ? t * 14 : 0, ult: k > .36 && i === 0 }));
+    if (z > 0) { c.fillStyle = 'rgba(24,10,60,.62)'; c.fillRect(0, 0, 800, my); c.fillRect(0, 400 - my, 800, my); c.fillRect(0, my, mx, 400 - 2 * my); c.fillRect(800 - mx, my, mx, 400 - 2 * my); c.strokeStyle = (t * 3 | 0) % 2 ? '#fff36b' : '#ff4d6d'; c.lineWidth = 6; c.setLineDash([22, 14]); c.lineDashOffset = -t * 40; c.strokeRect(mx, my, 800 - 2 * mx, 400 - 2 * my); c.setLineDash([]); gText(c, '⚠️ 정전 구역!', 400, 40, 30, '#ffe45c'); }
+    if (k < .36) { c.fillStyle = 'rgba(20,10,50,.55)'; c.fillRect(0, 0, 800, 400); gCard(c, 230, 110, 340, 170, '⚡ 골든 문제! 모두 함께', k > .24); if (k > .26) gText(c, '⭐ +1  🌟 필살기', 400, 330, 34, '#ffe45c'); }
+  } },
+  { t: '팀전 (선생님이 고르면)', cap: '팀전에서는 로봇 색이 팀 색! 같은 팀끼리는 맞지 않고 구슬이 그냥 지나가요. 팀원이 얻은 ⭐을 모두 더해 팀끼리 겨뤄요.', P: 4.5, d(c, k, t) {
+    gFloor(c); gBush(c, 350, 300, 2, 2); const R = TEAMS[1].hue, B = TEAMS[2].hue, sk = gSeg(k, .12, .5), hit = k > .5;
+    gB(c, 110, 260, { n: 7, hue: R, me: true }); gB(c, 330, 260, { n: 12, hue: R }); gB(c, 180, 120, { n: 3, hue: R, a: .4 });
+    gB(c, 640, 260, { n: 21, hue: B, a: Math.PI, hp: hit ? 74 : 100, flash: hit && k < .55 }); gB(c, 700, 120, { n: 30, hue: B, a: Math.PI, wp: 'spark' });
+    if (sk > 0 && sk < 1) gBolt(c, gLerp(165, 600, sk), 262, 0);
+    if (k > .2 && k < .5) gText(c, '같은 팀은 통과!', 330, 330, 28, '#9dffb8'); if (hit) gText(c, '-26', 640, 190 - gSeg(k, .5, .8) * 20, 30, '#ff5c7a');
+    c.fillStyle = 'rgba(42,36,64,.88)'; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, 300, 14, 200, 50, 25); c.fill(); c.stroke(); gText(c, '🔴 3   🔵 2', 400, 51, 28);
+  } },
+  { t: '끝나면 시상식!', cap: '판이 끝나면 ⭐ 순위와 함께 퀴즈왕·명사수·철벽 같은 상이 나와요. 여러 판을 하고 [모두 끝내기]를 누르면 👑 배터리 왕이 정해져요.', P: 4, d(c, k, t) {
+    c.fillStyle = '#4a2bb0'; c.fillRect(0, 0, 800, 400);
+    for (let i = 0; i < 14; i++) { c.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 2 + i * 1.7)); gText(c, '⭐', 60 + (i * 137) % 700, 40 + (i * 89) % 150, 20 + (i % 3) * 6); } c.globalAlpha = 1;
+    c.strokeStyle = '#2a2440'; c.lineWidth = 4;
+    for (const [x, y, h, col] of [[225, 270, 100, '#fff8e8'], [345, 220, 150, '#ffd23f'], [465, 300, 70, '#fff8e8']]) { c.fillStyle = col; rr(c, x, y, 110, h + 30, [14, 14, 0, 0]); c.fill(); c.stroke(); }
+    gB(c, 280, 240, { n: 12, hue: hue(12), wp: 'spark' }); gB(c, 400, 190 - Math.abs(Math.sin(t * 5)) * 12, { n: 7, crown: true, lv: 3 }); gB(c, 520, 270, { n: 3, hue: hue(3), wp: 'bomb' });
+    gText(c, '2', 280, 345, 40, '#6b6485'); gText(c, '1', 400, 330, 52, '#c2410c'); gText(c, '3', 520, 360, 36, '#6b6485');
+    gText(c, '🧠 퀴즈왕', 110, 330, 26, '#ffe45c'); gText(c, '🎯 명사수', 690, 300, 26, '#ffe45c'); gText(c, '🛡️ 철벽', 690, 350, 26, '#ffe45c'); gText(c, '🔥 연속 정답왕', 115, 375, 22, '#ffe45c');
+  } },
+];
+let gdI = 0, gdT0 = 0, gdRaf = 0;
+function gdDraw(now) { const c = $('#gdCv').getContext('2d'), g = GUIDE[gdI], t = (now - gdT0) / 1000; c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.clearRect(0, 0, 800, 400); c.save(); try { g.d(c, (t % g.P) / g.P, t); } catch (e) { console.error('게임 설명 그림 오류', gdI, e); } c.restore(); c.globalAlpha = 1; c.setLineDash([]); }
+function gdShow(i) { gdI = clamp(i, 0, GUIDE.length - 1); gdT0 = performance.now(); const g = GUIDE[gdI]; $('#gdNo').textContent = `(${gdI + 1}/${GUIDE.length})`; $('#gdT').textContent = g.t; $('#gdCap').textContent = g.cap; $('#gdPrev').disabled = gdI === 0; $('#gdNext').disabled = gdI === GUIDE.length - 1; $('#gdDots').textContent = GUIDE.map((_, j) => j === gdI ? '●' : '○').join(''); gdDraw(gdT0); }
+function gdLoop(now) { if (!$('#guideDlg').open) { gdRaf = 0; return; } gdRaf = requestAnimationFrame(gdLoop); gdDraw(now); }
+$('#gdPrev').onclick = () => gdShow(gdI - 1); $('#gdNext').onclick = () => gdShow(gdI + 1);
+$('#guideDlg').addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); gdShow(gdI + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); gdShow(gdI - 1); } });
+
 /* ===================== 버튼 ===================== */
 const fs = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); };
-const openGuide = () => $('#guideDlg').showModal();
+const openGuide = () => { $('#guideDlg').showModal(); gdShow(0); if (!gdRaf) gdRaf = requestAnimationFrame(gdLoop); };
 $('#bGuide').onclick = openGuide; $('#bGuide2').onclick = openGuide; $('#guideDlg [data-close]').onclick = () => $('#guideDlg').close();
 $('#bHost').onclick = () => hostStart(null);
 $('#bJoin').onclick = () => { show('join'); $('#codeIn').focus(); };
@@ -1380,7 +1501,7 @@ requestAnimationFrame(frame);
   if (Q.get('r')) { $('#codeIn').value = Q.get('r'); show('join'); phoneJoin(Q.get('r').replace(/\D/g, '').slice(0, 4)); return; }
   if (location.hash === '#tv') { let sv = null; try { sv = JSON.parse(localStorage.getItem('batteryBattle.host') || 'null'); } catch (e) { } if (sv && sv.code && Date.now() - sv.at < 30 * 60e3) { await hostStart(sv); return; } }
 })();
-window.BB = { H, S, ME, V, Net, keys: () => keys, phoneUpdate, nearBox, autoAim, shoot, tryOpen, hostStart, CONFIG, MAP, gt, hostTick, startRound, endRound, answer, hurt, TEAMS, assignTeams, teamScore, get QUIZ() { return QUIZ; }, get ROLE() { return ROLE; } };
+window.BB = { H, S, ME, V, Net, keys: () => keys, phoneUpdate, nearBox, autoAim, shoot, tryOpen, hostStart, CONFIG, MAP, gt, hostTick, startRound, endRound, answer, hurt, GUIDE, gdShow, gdDraw, TEAMS, assignTeams, teamScore, get QUIZ() { return QUIZ; }, get ROLE() { return ROLE; } };
 </script>
 </body>
 </html>
