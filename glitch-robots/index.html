@@ -214,7 +214,7 @@ body.blind #cv{filter:brightness(0)}
   <footer class="credit">
     <a href="../">← 수업 게임 앱</a> ·
     제작: 과학교사 구인회 · 글꼴: 갈무리(Galmuri) ·
-    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)
+    <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.7 (2026.12.29)
   </footer>
 </section>
 
@@ -223,7 +223,7 @@ body.blind #cv{filter:brightness(0)}
   <h2>📺 방 설정</h2>
   <div class="panel">
     <div class="row"><span class="lbl">반 이름</span><input id="clsIn" maxlength="10" placeholder="예: 2-3" autocomplete="off"><span class="note">(비워도 돼요)</span></div>
-    <div class="row"><span class="lbl">맵</span><span class="seg" id="segMap"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 무작위</button></span></div>
+    <div class="row"><span class="lbl">맵</span><span class="seg" id="segMap"><button data-v="factory">🏭 공장</button><button data-v="warehouse">📦 창고</button><button data-v="plaza">🏟 광장</button><button data-v="lab">🔬 연구실</button><button data-v="terminal">🔄 컨베이어</button><button data-v="rand">🎲 무작위</button></span></div>
     <div class="row" id="mapRow"><canvas id="mapPrev" class="pix" width="576" height="320"></canvas><span class="note" id="mapHelp" style="text-align:left"></span></div>
     <div class="row"><span class="lbl">모드</span><span class="seg" id="segMode"><button data-v="basic">기본</button><button data-v="infect">감염</button></span></div>
     <div class="row note" id="modeHelp" style="text-align:left"></div>
@@ -273,7 +273,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <p class="note">스페이스바: 시작 · 학생 화면에는 이름을 넣지 않아요. 로봇 번호로만 표시돼요.</p>
   <div class="homeBtns"><button class="big cy guideBtn" type="button">📖 게임 설명</button><button id="btnLobbyBack" class="big ghost">⚙ 설정 바꾸기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.7 (2026.12.29)</footer>
 </section>
 
 <!-- ========== 학생: 기다리기 ========== -->
@@ -299,7 +299,7 @@ body.blind #cv{filter:brightness(0)}
   </div>
   <button id="btnSnd2" class="big ghost">🔇 소리 켜기</button>
   <p class="note" id="waitNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.7 (2026.12.29)</footer>
 </section>
 
 <!-- ========== 학생: 역할 공개 ========== -->
@@ -353,7 +353,7 @@ body.blind #cv{filter:brightness(0)}
   <div id="resSub"></div>
   <div id="resBody"></div>
   <div id="resFoot">
-  <div id="resMap"><span class="lbl">🗺 다음 판 맵</span><span class="seg" id="segMapNext"><button data-v="factory">🏭 로봇 공장</button><button data-v="warehouse">📦 물류 창고</button><button data-v="plaza">🏟 중앙 광장</button><button data-v="lab">🔬 연구실 복도</button><button data-v="rand">🎲 무작위</button></span></div>
+  <div id="resMap"><span class="lbl">🗺 다음 판 맵</span><span class="seg" id="segMapNext"><button data-v="factory">🏭 공장</button><button data-v="warehouse">📦 창고</button><button data-v="plaza">🏟 광장</button><button data-v="lab">🔬 연구실</button><button data-v="terminal">🔄 컨베이어</button><button data-v="rand">🎲 무작위</button></span></div>
   <div id="resBtns">
     <button id="btnAgain" class="big or">▶ 다음 판</button>
     <button id="btnFinish" class="big cy">🏁 모두 끝내기</button>
@@ -370,7 +370,7 @@ body.blind #cv{filter:brightness(0)}
   <div id="finBody"></div>
   <div id="finBtns" class="homeBtns"><button id="btnNewSeries" class="big or">처음부터 새로 하기</button></div>
   <p class="note" id="finNote"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.61 (2026.12.28)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v2.7 (2026.12.29)</footer>
 </section>
 
 <!-- 저작권 안내 -->
@@ -503,6 +503,7 @@ const CONFIG = {
   infectBattery: 3,      // 감염 모드에서 새로 점검반이 된 학생의 배터리
   awaySec: 8,            // 고장 로봇 휴대폰에서 이 시간(초) 넘게 소식이 없으면(화면 끔·나감) 마지막 자리에 「멈춘 로봇」으로 남겨 둠
   awayOutSec: 20,        // 「멈춘 로봇」으로 있던 시간이 한 판에 모두 합쳐 이만큼(초)을 넘으면 고장 처리(잡힌 것과 같음)
+  beltSpeed: 0.8,        // 컨베이어 터미널: 벨트가 로봇을 미는 속도(칸/초). 걷는 속도보다 느려야 거슬러 걸을 수 있음
   batteryRecharge: 30,   // 배터리가 줄면 이 시간(초)마다 1칸씩 다시 참 (처음 칸 수보다 더 차지는 않음)
   scanCooldown: 1.2,     // 스캔 뒤 다시 스캔하기까지(초)
   scanRange: [3, 4.5],   // 스캔 거리(칸): [처음, 고장 로봇을 다 잡아 갈 때]
@@ -724,7 +725,24 @@ const MAPS = {
     boxOk: (x, y) => y < 7 || y > 12,  // 부품 상자는 방 안에만 (복도를 건너야 함)
   },
 };
+MAPS.terminal = {
+  name: '컨베이어 터미널', icon: '🔄', tip: '벨트 위에 서면 저절로 밀려가요. 점호 때는 벨트도 멈춰요.', flow: true,
+  floor: ['#2a2b33', '#22232a', '#393b46', '#25262d'],
+  build(g, R) {
+    // 큰 벨트 한 바퀴(시계 방향) + 안쪽 세로 벨트 2줄. 모서리 칸은 다음 방향으로 두어 로봇이 벨트를 따라 돎
+    R(4, 3, 28, 2, '>'); R(4, 15, 28, 2, '<'); R(30, 3, 2, 12, 'v'); R(4, 5, 2, 12, '^'); R(4, 3, 2, 2, '>'); R(30, 15, 2, 2, '<');
+    R(12, 6, 2, 8, 'v'); R(22, 6, 2, 8, '^');
+    R(7, 7, 2, 2, 'M'); R(26, 7, 2, 2, 'M'); R(7, 11, 2, 2, 'M'); R(26, 11, 2, 2, 'M');
+    R(15, 6, 2, 1, 'c'); R(19, 13, 2, 1, 'c'); R(1, 1, 2, 1, 'c'); R(33, 18, 2, 1, 'c'); R(1, 9, 1, 2, 'c'); R(34, 9, 1, 2, 'c'); R(17, 1, 2, 1, 'c'); R(17, 18, 2, 1, 'c');
+    g[9][10] = 'o'; g[10][25] = 'o';
+  },
+  lamps: [[2.5, 2], [18, 2.2], [33.5, 2], [2.5, 18], [18, 17.8], [33.5, 18], [9.5, 9.8], [26.5, 9.8], [17.5, 10]],
+  center: [17.5, 10], belts: [], zx: [12, 24], zy: [10, 10, 10], zones: ZONE6,
+};
 const MAP_IDS = Object.keys(MAPS);
+// 움직이는 벨트: 그 칸 위에 선 로봇을 화살표 쪽으로 밂 (학생·정상 로봇 모두 같은 규칙)
+const FLOW = { '>': [1, 0], '<': [-1, 0], '^': [0, -1], 'v': [0, 1] };
+function beltAt(x, y) { const row = MAP[Math.floor(y)], f = row && FLOW[row[Math.floor(x)]]; return f ? [f[0] * CONFIG.beltSpeed, f[1] * CONFIG.beltSpeed] : null; }
 const mapOf = id => MAPS[id] || MAPS.factory;
 const mapLabel = id => { const d = mapOf(id); return `${d.icon} ${d.name}`; };
 let MAP = [], WALK = [], LAMPS = [], CENTER = [17.5, 10.6], ZONES = ZONE6, BELTS = [], MAPDEF = null, mapId = null, mapBaked = false;
@@ -759,7 +777,35 @@ const DIR_ANG = [Math.PI / 2, Math.PI, 0, -Math.PI / 2];
 
 /* ===================== 정해진 규칙으로 걷는 로봇 (모든 화면에서 똑같이 계산) ===================== */
 function makeWalker(r, x, y, v) { return { r, v, segs: [{ k: 0, t0: -1, t1: 0, x, y, d: (r() * 4) | 0, looks: [] }], cur: 0, ph: r() }; }
+// 벨트가 있는 맵: 걷는 길을 0.1초씩 미리 계산해 둠(벨트에 밀리는 것까지). 서 있어도 벨트 위면 밀려감
+const WH = 0.1;
+function walkerNextFlow(w) {
+  const L = w.segs[w.segs.length - 1], r = w.r, P = L.pts;
+  const x = P ? P[P.length - 2] : L.x, y = P ? P[P.length - 1] : L.y, t0 = L.t1, lastD = L.d;
+  const sim = (vx, vy, dur, walk) => {
+    const pts = [x, y]; let px = x, py = y; const n = Math.max(1, Math.round(dur / WH));
+    for (let i = 0; i < n; i++) {
+      if (walk && !free(px + vx * WH, py + vy * WH)) break;  // 걷는 쪽이 막히면 거기서 멈춤
+      const b = beltAt(px, py), nx = px + (vx + (b ? b[0] : 0)) * WH, ny = py + (vy + (b ? b[1] : 0)) * WH;
+      if (free(nx, py)) px = nx; if (free(px, ny)) py = ny; pts.push(px, py);
+    }
+    return pts;
+  };
+  if (L.k === 0 || r() < 0.35) {
+    for (let tries = 0; tries < 8; tries++) {
+      const ang = r() * Math.PI * 2, want = 1.5 + r() * 4.5, dx = Math.cos(ang), dy = Math.sin(ang);
+      const pts = sim(dx * w.v, dy * w.v, want / w.v, true), n = pts.length / 2 - 1;
+      if (n * WH * w.v >= 0.8) { w.segs.push({ k: 1, t0, t1: t0 + n * WH, pts, d: dirOf(dx, dy) }); return; }
+    }
+  }
+  const fx = r() < CONFIG.quiz.npcFix ? 1 : 0, Q = CONFIG.quiz;
+  let dur = fx ? Q.npcFixMin + r() * (Q.npcFixMax - Q.npcFixMin) : 0.6 + r() * 3.2; const looks = [], nl = !fx && r() < 0.6 ? 1 + ((r() * 2) | 0) : 0;
+  let pts = null; if (beltAt(x, y)) { pts = sim(0, 0, dur, false); dur = (pts.length / 2 - 1) * WH; }
+  for (let j = 0; j < nl; j++) looks.push({ t: t0 + dur * (j + 1) / (nl + 1), d: (r() * 4) | 0 });
+  w.segs.push({ k: 0, t0, t1: t0 + dur, x, y, pts, d: fx ? 0 : lastD, looks, fx });
+}
 function walkerNext(w) {
+  if (MAPDEF.flow) return walkerNextFlow(w);
   const L = w.segs[w.segs.length - 1], r = w.r;
   const x = L.k ? L.x1 : L.x, y = L.k ? L.y1 : L.y, t0 = L.t1, lastD = L.d;
   if (L.k === 0 || r() < 0.35) {
@@ -778,6 +824,11 @@ function walkerAt(w, tau) {
   while (w.segs[w.segs.length - 1].t1 <= tau) walkerNext(w);
   let c = w.cur; while (c > 0 && w.segs[c].t0 > tau) c--; while (w.segs[c].t1 <= tau) c++; w.cur = c;
   const s = w.segs[c];
+  if (s.pts) {
+    const n = s.pts.length / 2 - 1, f = clamp((tau - s.t0) / WH, 0, n), i = Math.min(n - 1, Math.floor(f)), u = f - i, q = s.pts;
+    let d = s.d; if (!s.k) for (const l of s.looks) if (tau >= l.t) d = l.d;
+    return { x: lerp(q[i * 2], q[i * 2 + 2], u), y: lerp(q[i * 2 + 1], q[i * 2 + 3], u), d, w: s.k, fx: s.fx };
+  }
   if (s.k === 1) { const f = (tau - s.t0) / (s.t1 - s.t0); return { x: lerp(s.x0, s.x1, f), y: lerp(s.y0, s.y1, f), d: s.d, w: 1 }; }
   let d = s.d; for (const l of s.looks) if (tau >= l.t) d = l.d;
   return { x: s.x, y: s.y, d, w: 0, fx: s.fx };
@@ -884,6 +935,7 @@ function workerSprite(d, leg, ld = 0, fr = 0) {
 }
 // 한 로봇의 그림 정보 (움직임 효과 포함)
 function robotLook(st, t) {
+  t = Math.abs(t);  // 준비 시간(시작 전)에는 시간이 0보다 작음: 앞 판에서 폭주하던 로봇이 남아 있어도 그림이 깨지지 않게
   let d = st.d | 0, leg = st.a === 'w' ? 1 + (((t + st.ph * 10) * 7) | 0) % 2 : 0, arms = 'dn', sq = 0, v = 0, hy = 0, bulb = 0, ox = 0, oy = 0, bang = 0;
   const a = st.a || 'i', k = +a[1], tt = t + st.ph * 5;
   if (a === 'F') { d = 0; sq = 1; arms = ((tt * 5) | 0) % 2 ? 'ru' : 'dn'; return { img: robotSprite(d, leg, arms, sq, v, hy, bulb), ox, oy, bang, fix: 1 }; }
@@ -1337,6 +1389,10 @@ function playerTick(t, dt) {
     if (!me.converted) { me.converted = true; me.x = o.lx; me.y = o.ly; toast('🔦 이제 점검반이에요! 고장 로봇을 찾으세요', 3); }
   }
   if (t < 0 || m.pz || m.st !== 'play') return;
+  if (MAPDEF.flow && !(role === 's' && t < m.hide)) {  // 벨트 위에 서 있으면 밀려감. 점호 때는 벨트도 멈춤(정상 로봇이 자세를 잡는 때와 비슷하게)
+    const c = activeCall(t), b = c && (role === 's' || me.poseUntil > t || t - c.t > 0.45) ? null : beltAt(me.x, me.y);
+    if (b) { const nx = me.x + b[0] * dt, ny = me.y + b[1] * dt; if (free(nx, me.y)) me.x = nx; if (free(me.x, ny)) me.y = ny; }
+  }
   let vx = S.input.jx, vy = S.input.jy;
   const K = S.input.keys; if (K.has('ArrowLeft') || K.has('KeyA')) vx -= 1; if (K.has('ArrowRight') || K.has('KeyD')) vx += 1; if (K.has('ArrowUp') || K.has('KeyW')) vy -= 1; if (K.has('ArrowDown') || K.has('KeyS')) vy += 1;
   const mag = Math.hypot(vx, vy); const moving = mag > 0.3; if (moving) { vx /= mag; vy /= mag; }
@@ -1464,10 +1520,10 @@ function doScan(sx, sy) {
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const art = document.createElement('canvas'), actx = art.getContext('2d');
 const lc = document.createElement('canvas'), lctx = lc.getContext('2d');
-let mapCanvas = null; const ANIM = { conv: [], mach: [], steam: [], beacon: [] };
+let mapCanvas = null; const ANIM = { flow: [], conv: [], mach: [], steam: [], beacon: [] };
 let view = { s: 1, vw: 0, vh: 0, camX: 0, camY: 0, ox: 0, oy: 0 };
 function bakeMap() {
-  mapBaked = true; ANIM.conv = []; ANIM.mach = []; ANIM.steam = []; ANIM.beacon = [];
+  mapBaked = true; ANIM.flow = []; ANIM.conv = []; ANIM.mach = []; ANIM.steam = []; ANIM.beacon = [];
   mapCanvas = sprCanvas(MW * TILE, MH * TILE); const g = mapCanvas.getContext('2d'); const r = mulberry32(777), F = MAPDEF.floor;
   const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -1482,6 +1538,12 @@ function bakeMap() {
       const below = y + 1 < MH && MAP[y + 1][x] !== '#';
       px(X, Y, 16, 16, '#3b4252'); px(X, Y, 16, 1, '#4c5568'); px(X + ((x * 5) % 16), Y + 3, 1, 6, '#343a48');
       if (below) { px(X, Y + 9, 16, 7, '#252a35'); px(X, Y + 9, 16, 1, '#566078'); if ((x + y) % 3 === 0) for (let i = 0; i < 16; i += 4) { px(X + i, Y + 14, 2, 2, '#e0b020'); px(X + i + 2, Y + 14, 2, 2, '#1a1a1a'); } }
+    }
+    if (FLOW[c]) {  // 움직이는 벨트: 바탕만 굽고, 줄무늬는 그릴 때마다 움직임
+      const f = FLOW[c]; px(X, Y, 16, 16, '#2b2f39');
+      const same = (xx, yy) => yy >= 0 && yy < MH && xx >= 0 && xx < MW && FLOW[MAP[yy][xx]];
+      if (!same(x, y - 1)) px(X, Y, 16, 2, '#59606e'); if (!same(x, y + 1)) px(X, Y + 14, 16, 2, '#59606e'); if (!same(x - 1, y)) px(X, Y, 2, 16, '#59606e'); if (!same(x + 1, y)) px(X + 14, Y, 2, 16, '#59606e');
+      ANIM.flow.push([X, Y, f[0], f[1]]);
     }
     if (c === 'S') {  // 선반: 기둥·가로대와 칸마다 다른 색 상자
       const up = y > 0 && MAP[y - 1][x] === 'S', dn = y + 1 < MH && MAP[y + 1][x] === 'S', lf = x > 0 && MAP[y][x - 1] === 'S';
@@ -1602,6 +1664,15 @@ function render(t) {
   actx.fillStyle = '#05060a'; actx.fillRect(0, 0, vw, vh);
   actx.drawImage(mapCanvas, -camX, -camY);
   const ct = ((t * 10) | 0) % 4;
+  if (ANIM.flow.length) {  // 벨트 줄무늬: 미는 방향으로 흐름 (점호 때는 멈춤)
+    const ph = ((call ? call.t : t) * CONFIG.beltSpeed * TILE) % 8;
+    for (const [X, Y, fx, fy] of ANIM.flow) {
+      const x = X - camX, y = Y - camY; if (x < -16 || y < -16 || x > vw || y > vh) continue;
+      for (let i = 0; i < 2; i++) { const o = Math.floor(((fx + fy > 0 ? ph : 8 - ph) + i * 8) % 16); actx.fillStyle = '#454b58'; if (fx) actx.fillRect(x + o, y + 3, 2, 10); else actx.fillRect(x + 3, y + o, 10, 2); }
+      actx.fillStyle = '#e0b020'; const a = Math.floor((fx + fy > 0 ? ph : 8 - ph)) % 8;  // 작은 노란 화살표
+      if (fx) { const ax = x + 4 + a; actx.fillRect(ax, y + 7, 2, 2); actx.fillRect(ax + (fx > 0 ? -1 : 2), y + 6, 1, 4); } else { const ay = y + 4 + a; actx.fillRect(x + 7, ay, 2, 2); actx.fillRect(x + 6, ay + (fy > 0 ? -1 : 2), 4, 1); }
+    }
+  }
   for (const [X, Y] of ANIM.conv) { const x = X - camX, y = Y - camY; if (x < -16 || y < -16 || x > vw || y > vh) continue; for (let i = 0; i < 16; i += 4) { actx.fillStyle = '#3c414c'; actx.fillRect(x + ((i + ct) % 16), y + 5, 2, 6); } }
   ANIM.mach.forEach(([X, Y], i) => { const on = h3(i, (t * 2) | 0, 5) > 0.4; actx.fillStyle = on ? ['#ff4d5e', '#4ee08a', '#ffd84a'][i % 3] : '#2a2f3a'; actx.fillRect(X - camX, Y - camY, 2, 2); });
   for (const [bx, ry, bw] of BELTS) for (let k = 0; k < 3; k++) { const x = bx * TILE + ((t * 10 + k * 53 + ry * 7) % (bw * 16)) - camX, y = ry * TILE + 4 - camY; actx.fillStyle = '#3d2b17'; actx.fillRect(x, y, 8, 7); actx.fillStyle = '#7a5a34'; actx.fillRect(x + 1, y, 6, 5); actx.fillStyle = '#937046'; actx.fillRect(x + 1, y, 6, 1); }
@@ -2329,10 +2400,10 @@ $('#btnNewSeries').onclick = () => { if (confirm('쌓인 점수를 지우고 처
 $('#btnToSetup').onclick = () => { Host.again(); openSetup(); };
 
 /* ===================== 처음 화면·설정 버튼 ===================== */
-const MAP_HELP = { factory: '큰 방 3칸을 문 4개로 오가는 기본 맵이에요. 처음 하는 반에 좋아요.', warehouse: '선반이 줄지어 선 긴 통로예요. 손전등이 통로 하나만 비춰서 옆 통로는 안 보이지만, 통로 안에서 마주치면 피할 곳이 없어요.', plaza: '벽이 거의 없는 넓은 광장이에요. 천장 등도 많아서 숨기 어려워요. 정상 로봇 무리에 섞여 걷는 연기가 중요해요. (점검반에게 유리)', lab: '가운데 복도와 작은 방 8개예요. 방은 문이 하나라 점검반이 문을 막으면 갇혀요. 부품 상자는 방 안에만 나와요.', rand: '판이 시작될 때 4개 맵 중 하나를 무작위로 골라요. 바로 앞 판과 같은 맵은 나오지 않아요.' };
+const MAP_HELP = { terminal: '컨베이어 벨트가 맵을 한 바퀴 돌아요. 벨트 위에 서 있으면 화살표 쪽으로 저절로 밀려가서, 가만히 있어도 움직여요. 정상 로봇도 똑같이 밀려가요. 점호 때는 벨트도 멈춰요.', factory: '큰 방 3칸을 문 4개로 오가는 기본 맵이에요. 처음 하는 반에 좋아요.', warehouse: '선반이 줄지어 선 긴 통로예요. 손전등이 통로 하나만 비춰서 옆 통로는 안 보이지만, 통로 안에서 마주치면 피할 곳이 없어요.', plaza: '벽이 거의 없는 넓은 광장이에요. 천장 등도 많아서 숨기 어려워요. 정상 로봇 무리에 섞여 걷는 연기가 중요해요. (점검반에게 유리)', lab: '가운데 복도와 작은 방 8개예요. 방은 문이 하나라 점검반이 문을 막으면 갇혀요. 부품 상자는 방 안에만 나와요.', rand: '판이 시작될 때 5개 맵 중 하나를 무작위로 골라요. 바로 앞 판과 같은 맵은 나오지 않아요.' };
 function mapPreview() {  // 방 설정: 고른 맵을 작게 보여 줌 (대기실·게임 중에는 맵을 건드리지 않음)
   const pv = $('#mapPrev'), g = pv.getContext('2d'), rnd = !MAPS[settings.map], playing = S.room.meta && S.room.meta.st !== 'lobby';
-  $('#mapHelp').textContent = MAP_HELP[settings.map] || MAP_HELP.factory;
+  $('#mapHelp').textContent = (MAPS[settings.map] ? `「${MAPS[settings.map].name}」 ` : '') + (MAP_HELP[settings.map] || MAP_HELP.factory);
   g.imageSmoothingEnabled = false; g.fillStyle = '#0b0d14'; g.fillRect(0, 0, pv.width, pv.height);
   if (rnd || playing || !mapBaked) { g.fillStyle = '#ffd84a'; g.font = '120px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rnd ? '🎲' : mapOf(settings.map).icon, pv.width / 2, pv.height / 2); return; }
   setMap(settings.map); g.drawImage(mapCanvas, 0, 0);
@@ -2407,7 +2478,7 @@ $('#codeGo').onclick = () => { const v = $('#codeIn').value.replace(/\D/g, ''); 
 $('#btnResume').onclick = () => Host.open(sessionStorage.getItem('gr.host'));
 function netText() { return Net.mode === 'fb' ? '✅ 인터넷 연결 방식: 휴대폰 여러 대가 함께 접속할 수 있어요.' : '⚠ 시험 방식: 아직 Firebase 연결 정보가 없어서, 이 컴퓨터 안의 창끼리만 연결돼요.'; }
 
-window.GR = { S, Host, Net, GD, guideShow, MAPS, setMap, sim: { makeWalker, walkerAt, lampLit, coneSees, pickSpawn, seekerSpawn, mulberry32, free, isSolid, DIR_ANG, get WALK() { return WALK; }, get MAP() { return MAP; } }, get view() { return view; } }; // 점검용
+window.GR = { S, Host, Net, GD, guideShow, MAPS, setMap, sim: { beltAt, makeWalker, walkerAt, lampLit, coneSees, pickSpawn, seekerSpawn, mulberry32, free, isSolid, DIR_ANG, get WALK() { return WALK; }, get MAP() { return MAP; } }, get view() { return view; } }; // 점검용
 /* ===================== 시작 ===================== */
 (async () => {
   bakeMap(); resize();
