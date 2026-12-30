@@ -6,12 +6,12 @@
 <html lang="ko"><head><meta name="author" content="과학교사 구인회"><meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DJ 부스</title>
 <style>body{margin:0;background:#17151d;color:#f5f0e6;font:20px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;text-align:center;padding:15vh 20px}a{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:10px;background:#ffd04a;color:#221c05;font-weight:700;text-decoration:none}</style></head>
-<body><h1>DJ 부스가 이사했어요</h1><p>새 주소로 옮겨 가는 중입니다.</p><a id="go" href="https://dj-booth-player.netlify.app/">새 주소로 가기</a>
+<body><h1>DJ 부스가 이사했어요</h1><p>새 주소로 옮겨 가는 중입니다.</p><a id="go" href="https://dj-booth-player.vercel.app/">새 주소로 가기</a>
 <script>
 {
 let h=/^#list=[\w,-]+$/.test(location.hash)?location.hash:'';
 // 이 주소에서 쓰던 유튜브 목록이 있으면 함께 넘김
 if(!h)try{const l=(JSON.parse(localStorage.getItem('djbooth.songs'))||[]).map(s=>s.id).filter(i=>/^[\w-]{11}$/.test(i));if(l.length)h='#list='+l.join(',')}catch{}
-const u='https://dj-booth-player.netlify.app/'+h;document.getElementById('go').href=u;location.replace(u);
+const u='https://dj-booth-player.vercel.app/'+h;document.getElementById('go').href=u;location.replace(u);
 }
 </script></body></html>

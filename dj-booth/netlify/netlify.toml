@@ -1,4 +1,7 @@
-# Netlify 저장소 연결용: Base directory = dj-booth/netlify
+# DJ 부스는 2026-12-30부터 Vercel(dj-booth-player.vercel.app)에서 자동 배포함.
+# 옛 Netlify 주소는 v1.02 상태로 남겨 두고, 크레딧을 쓰지 않게 자동 배포만 멈춤.
+# 다시 Netlify에 올리려면 ignore 줄을 지울 것.
 [build]
   publish = "dist"
   command = "mkdir -p dist && cp index.html dist/"
+  ignore = "exit 0"
