@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<!--
+  영상 꾸러미 플레이어
+  Copyright (c) 2026 과학교사 구인회. All rights reserved.
+  수업·교육 목적의 비영리 사용(링크 공유 포함)은 자유롭게 할 수 있습니다.
+  제작자의 허락 없이 복제·수정·재배포하거나 상업적으로 이용할 수 없습니다.
+-->
+<html lang="ko">
+<head><meta name="author" content="과학교사 구인회"><meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 유튜브는 어느 사이트에서 재생하는지 확인하므로 이 줄이 필요함 -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>영상 꾸러미 플레이어</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231c1d20'/><path d='M7 9h11M7 16h8M7 23h8' stroke='white' stroke-width='3'/><path d='M18 14l9 5.5-9 5.5z' fill='%237fd1c7'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{--accent:#0b6e69;--tint:#e6f1ef;--ink:#1c1d20;--mute:#66686f;--line:#e4e4e7;--ground:#f4f4f5;--panel:#232428;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600;cursor:pointer}
+button:hover{background:var(--ground)}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+button.main:hover{background:#3a3b40}
+input,textarea,select{min-height:44px;padding:9px 12px;border:1px solid #c9cace;border-radius:8px;background:#fff;width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cover :focus-visible{outline-color:#fff}
+h1,h2,p{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line)}
+.bar h1{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-right:auto}
+.bar h1 small{font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute);margin-left:8px;display:inline-block}
+.bar select{width:auto;max-width:260px}
+.note{background:var(--tint);padding:12px 24px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:stretch;min-height:calc(100vh - 68px)}
+.stage{background:var(--ground);padding:24px}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;max-height:calc(100vh - 250px);margin:0 auto;width:100%}
+.screen iframe,.screen #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;background:var(--panel);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+.cover p{font-size:clamp(20px,2.4vw,36px);letter-spacing:-.02em;font-weight:700;line-height:1.3;overflow-wrap:anywhere;max-width:26em}
+.cover small{color:#c9cace;font-size:clamp(15px,1.4vw,21px);max-width:34em}
+.cover div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cover button,.cover a{min-height:56px;padding:0 28px;font-size:20px;background:#fff;border:0;color:var(--ink);border-radius:10px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.stage.big{position:fixed;inset:0;z-index:4;width:100%;height:100%;background:#000;color:#fff;padding:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto}
+.big .screen{grid-column:1/-1;max-height:none;height:100%;border-radius:0;aspect-ratio:auto}
+.big .now{margin:0;padding:0 20px;align-self:center;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .ctl{padding:6px 12px;flex-wrap:nowrap}.big .ctl label{display:none}
+.big .ctl button{min-height:44px;background:#2e2f34;border-color:#2e2f34;color:#fff}.big .ctl button:hover{background:#45464d}.big .ctl button.play{background:var(--accent)}
+@media(max-width:700px){.stage.big{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}.big .now{padding:8px 12px 0;font-size:16px}.big .ctl{justify-content:center;gap:6px}.big .ctl button{padding:0 10px;font-size:15px;min-width:0}}
+.now{font-size:clamp(20px,2.2vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.3;margin:18px 0 14px;overflow-wrap:anywhere}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl button{min-height:48px;font-size:17px}
+.ctl button.play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:120px}.ctl button.play:hover{background:#085550}
+.ctl label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+.side{padding:20px;display:flex;flex-direction:column;gap:18px}
+.name{display:flex;gap:8px}.name button{flex:none}
+.name input{font-weight:700;font-size:19px}
+.vname{font-size:24px;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
+.add{display:grid;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.add label,.edit label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.add textarea{resize:vertical;min-height:72px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.src{display:grid;grid-template-columns:1fr 1fr;background:var(--ground);border-radius:10px;padding:4px}
+.src button{border:0;background:none;color:var(--mute)}
+.src button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.line{display:flex;gap:8px}.line button{flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow-y:auto;padding:2px}
+.tabs button{display:inline-flex;gap:8px;align-items:center;max-width:100%;text-align:left}
+.tabs span{font-weight:400;font-size:14px;color:var(--mute);flex:none}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.tabs button[aria-pressed=true] span{color:#fff}
+details{font-size:15px}summary{cursor:pointer;min-height:32px;font-weight:600;color:var(--mute)}
+details ol{list-style:decimal;padding-left:22px}details li{border:0!important;padding:3px 0}
+.eg{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}.eg td,.eg th{border:1px solid var(--line);padding:4px 6px;text-align:left;font-weight:400}.eg th{background:var(--ground);font-weight:600}
+.msg{font-size:15px;font-weight:600;white-space:pre-line}
+.msg.bad{color:var(--bad)}
+.count{font-size:14px;color:var(--mute)}
+ol{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:10px 8px}
+li:first-child{border-color:transparent}
+li.on{background:var(--tint);border-radius:10px;border-color:transparent}li.on+li{border-color:transparent}li.on .n,li.on .go small:not(.bad){color:var(--accent)}
+li.over{box-shadow:inset 0 3px var(--accent)}
+.go:hover{background:none}.go:hover b{color:var(--accent)}
+.go{display:grid;grid-template-columns:26px 104px 1fr;gap:10px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left;font-weight:600;min-height:58px}
+.go .n{color:var(--mute);font-weight:600;text-align:center}
+.go img{width:104px;height:58px;object-fit:cover;border-radius:5px;background:#ccc;display:block}
+.go b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
+.go small{color:var(--mute);font-weight:400;font-size:14px}
+.go small.bad{color:var(--bad);font-weight:600}
+.ops{display:flex;gap:2px;margin:2px 0 0 138px}
+.ops button{min-height:44px;min-width:44px;padding:0 10px;font-size:14px;font-weight:500;color:var(--mute);background:none;border:0}.ops button:hover:not(:disabled){color:var(--ink);background:rgba(0,0,0,.05)}
+.edit{display:grid;gap:10px;padding:10px 0 4px 36px}
+.empty{color:var(--mute);padding:16px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;z-index:5;max-width:calc(100vw - 32px)}
+.toast button{border:0}
+.share{display:grid;gap:8px;padding:14px 24px;background:var(--ground)}
+.share div{display:flex;flex-wrap:wrap;gap:8px}
+.share input{flex:1 1 260px;width:auto}
+.share a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent)}
+footer{padding:12px 24px;font-size:14px;color:var(--mute)}
+footer a{color:inherit}footer .cpy-btn{min-height:0;font-weight:400}footer .cpy-btn:hover{background:none}
+#cpyDlg li{border:0;padding:0}
+body.view .maker{display:none}
+@media(min-width:961px){.side{max-height:calc(100vh - 68px);overflow-y:auto}}
+/* 교실 TV: 목록과 버튼 글씨를 키움 */
+@media(min-width:1600px){.bar,.side,.ctl,.share,.note,footer,.toast{zoom:1.25}main{grid-template-columns:minmax(0,1fr) 520px;min-height:calc(100vh - 86px)}.side{max-height:calc((100vh - 86px)/1.25)}.screen{max-height:calc(100vh - 270px)}}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);min-height:0}.stage{padding:14px}.bar{padding:12px 14px}.side{padding:16px 14px}.screen{max-height:none}}
+@media(max-width:420px){.go{grid-template-columns:22px 84px 1fr}.go img{width:84px;height:48px}.ops{margin-left:22px}.edit{padding-left:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>영상 꾸러미 플레이어 <small>유튜브 영상을 묶어 차례로 재생</small></h1>
+  <select id="pick" class="maker" aria-label="재생목록 고르기"></select>
+  <button id="newList" class="maker">새 목록</button>
+  <button id="share" class="maker main">링크 만들기</button>
+  <button id="keep" class="main" hidden>내 목록에 저장하고 편집</button>
+</header>
+<div class="note" id="fileNote" hidden>이 파일을 컴퓨터에서 바로 열면 유튜브가 재생을 막습니다(오류 153). 인터넷 주소에 올린 뒤 열어 주세요. 목록 만들기는 지금도 됩니다.</div>
+<section class="share" id="sharePanel" hidden>
+  <p id="shareMsg" class="msg" role="status"></p>
+  <div><input id="shareUrl" readonly aria-label="공유 링크"><button id="copy">링크 복사</button><a id="preview" target="_blank" rel="noopener">미리보기</a><button id="shareClose">닫기</button></div>
+</section>
+<main>
+  <section class="stage" id="stage" aria-label="플레이어">
+    <div class="screen" id="screen"><div id="player"></div><div class="cover" id="cover"></div></div>
+    <p class="now" id="now"></p>
+    <div class="ctl">
+      <button id="prev">이전</button>
+      <button id="play" class="play">재생</button>
+      <button id="next">다음</button>
+      <button id="full">전체 화면</button>
+      <label><input type="checkbox" id="auto">이어서 재생</label>
+      <label><input type="checkbox" id="loop">목록 반복</label>
+    </div>
+  </section>
+  <section class="side" aria-label="재생목록">
+    <div class="name maker"><input id="listName" maxlength="60" aria-label="목록 이름"><button id="delList">목록 삭제</button></div>
+    <h2 class="vname" id="viewName" hidden></h2>
+    <div class="src maker" role="group" aria-label="영상 넣는 방법"><button id="byUrl" type="button">주소 붙여 넣기</button><button id="bySheet" type="button">구글 시트</button></div>
+    <form class="add maker" id="sheet" hidden>
+      <label>구글 시트 주소<span class="line"><input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off"><button class="main" id="sheetGo">불러오기</button></span></label>
+      <p class="msg" id="sheetMsg" role="status" hidden></p>
+      <div class="tabs" id="tabs" role="group" aria-label="시트 탭 고르기"></div>
+      <details id="how"><summary>시트 만드는 법</summary>
+        <table class="eg"><tr><th>주소</th><th>제목</th><th>시작</th><th>종료</th></tr><tr><td>https://youtu.be/...</td><td>광합성 실험</td><td>1:20</td><td>3:05</td></tr></table>
+        <ol><li>첫 줄에 위처럼 적고 둘째 줄부터 영상을 한 줄에 하나씩 넣습니다. 주소만 있어도 됩니다.</li><li>탭을 단원이나 차시별로 나눕니다. 탭 하나가 재생목록 하나가 됩니다.</li><li>시트의 [공유]에서 '링크가 있는 모든 사용자 - 뷰어'로 바꾸고 주소를 복사해 위에 붙여 넣습니다.</li></ol>
+        <p>주소를 아는 사람은 시트의 모든 탭을 볼 수 있으니, 학생 정보가 없는 영상 전용 시트를 쓰세요.</p></details>
+    </form>
+    <form class="add maker" id="add">
+      <label>유튜브 주소 (여러 개는 줄을 바꿔 붙여 넣기)<textarea id="urls" rows="2" placeholder="https://youtu.be/..."></textarea></label>
+      <div class="two">
+        <label>시작 시간<input id="s" placeholder="1:20 또는 80" autocomplete="off"></label>
+        <label>종료 시간<input id="e" placeholder="비우면 끝까지" autocomplete="off"></label>
+      </div>
+      <button class="main">목록에 추가</button>
+      <p class="msg" id="addMsg" role="status" hidden></p>
+    </form>
+    <div><p class="count" id="count"></p><ol id="list"></ol><p class="empty" id="empty" hidden>아직 영상이 없습니다. 위에서 유튜브 주소를 붙여 넣거나 구글 시트를 불러와 주세요.</p></div>
+  </section>
+</main>
+<footer><a href="../">← 수업 도구 앱</a> · 제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.11 (2026.12.30)</footer>
+<div class="toast" id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='yt-playlist-v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const okId=x=>typeof x==='string'&&/^[\w-]{11}$/.test(x);
+
+/* ---------- 시간·주소 읽기 ---------- */
+function parseTime(t){            // '' → 0, '80' → 80, '1:20' → 80, '1:02:03', '1m20s' / 잘못되면 null
+  t=String(t??'').trim(); if(!t)return 0;
+  if(/^\d+(:[0-5]?\d){0,2}$/.test(t))return t.split(':').reduce((a,b)=>a*60+ +b,0);
+  const m=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):null;
+}
+function fmt(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`}
+function parseUrl(t){
+  t=t.trim(); if(okId(t))return{id:t,s:0};
+  if(!/^https?:\/\//i.test(t))t='https://'+t;
+  let u;try{u=new URL(t)}catch{return null}
+  const h=u.hostname.toLowerCase().replace(/^(www|m|music)\./,''),p=u.pathname.split('/').filter(Boolean);let id;
+  if(h==='youtu.be')id=p[0];
+  else if(h==='youtube.com'||h==='youtube-nocookie.com')id=u.searchParams.get('v')||(/^(shorts|embed|live|v)$/.test(p[0])?p[1]:null);
+  return okId(id)?{id,s:parseTime(u.searchParams.get('t')||u.searchParams.get('start'))||0}:null;
+}
+
+/* ---------- 저장 ---------- */
+let db=null, view=null, saveOk=true;
+const fresh=n=>({id:uid(),name:n,items:[]});
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.lists)&&d.lists.length)db=d}catch{}
+if(!db){const l=fresh('새 목록');db={lists:[l],cur:l.id,auto:true,loop:false}}
+function save(){if(view)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{if(saveOk){saveOk=false;toast('이 브라우저에 저장할 수 없습니다. 링크 만들기로 보관해 주세요.')}}}
+const L=()=>view||db.lists.find(l=>l.id===db.cur)||db.lists[0];
+
+/* ---------- 공유 링크: 목록 전체를 주소 뒤에 담음 ---------- */
+function encode(l){
+  const b=new TextEncoder().encode(JSON.stringify([l.name,l.items.map(i=>[i.id,i.s,i.e,i.t])]));let s='';b.forEach(c=>s+=String.fromCharCode(c));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decode(h){
+  try{
+    const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+    const num=n=>Number.isInteger(n)&&n>0?n:0;
+    const items=d[1].filter(i=>okId(i[0])).map(i=>({k:uid(),id:i[0],s:num(i[1]),e:num(i[2]),t:String(i[3]||'').slice(0,200)}));
+    return items.length?{id:uid(),name:String(d[0]||'재생목록').slice(0,60),items}:null;
+  }catch{return null}
+}
+
+/* ---------- 플레이어 ---------- */
+let player=null,ready=false,apiAsked=false,curK=null,want=null,started=false,playing=false,armed=false,failed={},apiTimer;
+const idx=()=>L().items.findIndex(i=>i.k===curK), cur=()=>L().items[idx()];
+const title=i=>i.t||'제목 없는 영상';
+function loadApi(){
+  if(apiAsked)return;apiAsked=true;
+  const bad=()=>{if(ready)return;apiAsked=false;want=null;playing=false;cover('유튜브에 연결하지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요. 학교 망에서 유튜브가 막혀 있을 수도 있습니다.',[['다시 시도',()=>start(curK)]]);ctl()};
+  clearTimeout(apiTimer);apiTimer=setTimeout(bad,15000);
+  if(window.YT?.Player)return make();
+  window.onYouTubeIframeAPIReady=make;
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();clearTimeout(apiTimer);bad()};document.head.append(s);
+}
+function make(){
+  if(player){try{player.destroy()}catch{}player=null}
+  if(!$('player')){const d=document.createElement('div');d.id='player';$('screen').prepend(d)}
+  player=new YT.Player('player',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
+    playerVars:{rel:0,playsinline:1,fs:1},
+    events:{onReady(){ready=true;clearTimeout(apiTimer);if(want)run()},onStateChange:state,onError:fail}});
+}
+function start(k){
+  const i=L().items.find(x=>x.k===k);if(!i)return;
+  curK=k;want=k;started=true;armed=false;delete failed[k];
+  cover('불러오는 중…');if(ready)run();else loadApi();
+  render();
+}
+function run(){const i=L().items.find(x=>x.k===want);want=null;if(!i)return;armed=false;$('cover').hidden=true;player.loadVideoById({videoId:i.id,startSeconds:i.s})}
+function state(e){
+  if(!started||want)return;
+  if(e.data===1){
+    armed=true;playing=true;
+    const i=cur(),t=player.getVideoData?.();
+    if(i&&!i.t&&t?.title&&t.video_id===i.id){i.t=t.title;save();render()}
+  }else if(e.data===2)playing=false;
+  else if(e.data===0&&armed)return finish();
+  ctl();
+}
+setInterval(()=>{const i=cur();if(armed&&playing&&i?.e&&player.getCurrentTime()>=i.e)finish()},200);
+function finish(){
+  armed=false;playing=false;
+  const a=L().items,n=idx()+1,nx=a[n]||(db.loop?a[0]:null);
+  if(db.auto&&nx)return start(nx.k);
+  halt();
+  if(nx)cover('다음 영상: '+title(nx),'',[['다음 영상 재생',()=>start(nx.k)],['다시 보기',()=>start(curK)]]);
+  else cover('재생목록이 끝났습니다','',[['처음부터 재생',()=>start(L().items[0]?.k)],['마지막 영상 다시 보기',()=>start(curK)]]);
+  ctl();
+}
+function halt(){if(document.fullscreenElement?.tagName==='IFRAME')document.exitFullscreen().catch(()=>{});armed=playing=started=false;want=null;if(ready)try{player.stopVideo()}catch{}}
+function fail(e){
+  const i=cur();if(!i||!started)return;
+  const c=e.data,why=c===100?'삭제되었거나 비공개인 영상입니다.':c===101||c===150?'올린 사람이 다른 사이트에서의 재생을 막아 둔 영상입니다.':c===153?'파일을 컴퓨터에서 바로 열어 유튜브가 재생을 막았습니다. 인터넷 주소로 열어 주세요.':'영상을 재생할 수 없습니다.';
+  failed[i.k]=why;halt();const nx=L().items[idx()+1],b=nx?[['다음 영상 재생',()=>start(nx.k)]]:[];
+  cover('재생할 수 없는 영상입니다',why,b,c===153?null:'https://www.youtube.com/watch?v='+i.id);render();
+}
+function cover(t,sub='',btns=[],href){
+  const c=$('cover');c.hidden=false;c.replaceChildren();
+  const p=document.createElement('p');p.textContent=t;c.append(p);
+  if(sub){const s=document.createElement('small');s.textContent=sub;c.append(s)}
+  const d=document.createElement('div');
+  btns.forEach(([x,f])=>{const b=document.createElement('button');b.textContent=x;b.onclick=f;d.append(b)});
+  if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent='유튜브에서 보기';d.append(a)}
+  if(d.children.length)c.append(d);
+}
+function idle(){                    // 재생 전 첫 화면
+  const i=cur()||L().items[0];curK=i?.k||null;
+  if(i)cover(title(i),`영상 ${L().items.length}개`,[['재생',()=>start(curK)]]);
+  else cover('영상을 추가하면 여기에서 재생됩니다');
+}
+function ctl(){
+  const n=L().items.length,x=idx();
+  $('play').textContent=playing?'일시 정지':'재생';$('play').disabled=!n;
+  $('prev').disabled=!n||(x<=0&&!db.loop);$('next').disabled=!n||(x>=n-1&&!db.loop);
+  $('now').textContent=n&&x>=0?`${x+1}. ${title(cur())}`:'';
+  $('auto').checked=!!db.auto;$('loop').checked=!!db.loop;
+}
+function step(d){const a=L().items;if(!a.length)return;let n=idx()+d;if(db.loop)n=(n+a.length)%a.length;if(a[n])start(a[n].k)}
+function toggle(){if(!curK)return;if(!started)return start(curK);if(!ready||want)return;playing?player.pauseVideo():player.playVideo()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=toggle;
+$('auto').onchange=e=>{db.auto=e.target.checked;save()};$('loop').onchange=e=>{db.loop=e.target.checked;save();ctl()};
+/* 전체 화면: 브라우저가 막으면(아이폰, 일부 미리보기) 창을 가득 채우는 방식으로 대신함 */
+const isBig=()=>$('stage').classList.contains('big');
+function big(on){$('stage').classList.toggle('big',on);$('full').textContent=on?'전체 화면 끝내기':'전체 화면';document.body.style.overflow=on?'hidden':''}
+$('full').onclick=()=>{
+  if(isBig()){big(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
+  big(true);try{$('stage').requestFullscreen?.()?.catch(()=>{})}catch{}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&isBig())big(false)});
+addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select')||(e.key===' '&&e.target.closest('button,a,summary')))return;
+  if(e.key==='Escape'&&isBig()&&!document.fullscreenElement)return big(false);
+  const f={' ':toggle,ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),PageDown:()=>step(1),PageUp:()=>step(-1),f:()=>$('full').click(),F:()=>$('full').click()}[e.key];
+  if(f){e.preventDefault();f()}
+});
+
+/* ---------- 목록 화면 ---------- */
+let editing=null,dragK=null;
+const mk=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+function render(){
+  const l=L();
+  $('pick').replaceChildren(...db.lists.map(x=>mk('option',{value:x.id,textContent:`${x.name} (${x.items.length})`})));$('pick').value=db.cur;drawTabs();
+  if(document.activeElement!==$('listName'))$('listName').value=l.name;
+  $('viewName').textContent=l.name;
+  $('count').textContent=l.items.length?`영상 ${l.items.length}개`:'';$('empty').hidden=!!l.items.length;$('share').disabled=!l.items.length;
+  $('list').replaceChildren(...l.items.map(row));ctl();
+}
+function row(i,n){
+  const a=L().items,on=i.k===curK,li=mk('li',{className:on?'on':''});li.dataset.k=i.k;
+  const range=i.s||i.e?`${fmt(i.s)} ~ ${i.e?fmt(i.e):'끝'}`:'처음부터 끝까지';
+  const img=mk('img',{src:`https://i.ytimg.com/vi/${i.id}/mqdefault.jpg`,alt:'',loading:'lazy',draggable:false});
+  const go=mk('button',{type:'button',className:'go',onclick:()=>start(i.k)},mk('span',{className:'n',textContent:n+1}),img,
+    mk('span',{},mk('b',{textContent:title(i)}),mk('small',{className:failed[i.k]?'bad':'',textContent:failed[i.k]?'재생할 수 없음':range})));
+  if(on)go.setAttribute('aria-current','true');
+  li.append(go);if(view)return li;
+  const op=(t,label,f,dis)=>{const b=mk('button',{type:'button',textContent:t,onclick:f,disabled:!!dis});b.setAttribute('aria-label',`${n+1}번 영상 ${label}`);b.dataset.op=label;return b};
+  li.append(mk('div',{className:'ops'},op('▲','위로',()=>move(i.k,n-1,'위로'),n===0),op('▼','아래로',()=>move(i.k,n+1,'아래로'),n===a.length-1),
+    op(editing===i.k?'닫기':'수정','수정',()=>{editing=editing===i.k?null:i.k;render();$('eT')?.focus()}),op('삭제','삭제',()=>del(i.k))));
+  if(editing===i.k)li.append(editor(i));
+  li.draggable=editing===null;
+  li.ondragstart=e=>{dragK=i.k;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',i.k)};
+  li.ondragover=e=>{if(dragK){e.preventDefault();li.classList.add('over')}};
+  li.ondragleave=()=>li.classList.remove('over');
+  li.ondrop=e=>{if(!dragK)return;e.preventDefault();const from=a.findIndex(x=>x.k===dragK);move(dragK,from<n?n-1:n)};
+  li.ondragend=()=>{dragK=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};
+  return li;
+}
+function editor(i){
+  const t=mk('input',{id:'eT',value:i.t,maxLength:200}),s=mk('input',{id:'eS',value:i.s?fmt(i.s):'',placeholder:'1:20 또는 80'}),e=mk('input',{id:'eE',value:i.e?fmt(i.e):'',placeholder:'비우면 끝까지'}),m=mk('p',{className:'msg bad',hidden:true});
+  return mk('form',{className:'edit',onsubmit(ev){ev.preventDefault();const r=times(s.value,e.value);if(r.err){m.textContent=r.err;m.hidden=false;return}
+    Object.assign(i,{t:t.value.trim(),s:r.s,e:r.e});mine();editing=null;if(!started&&i.k===curK)idle();changed()}},
+    mk('label',{},'제목',t),mk('div',{className:'two'},mk('label',{},'시작 시간',s),mk('label',{},'종료 시간',e)),m,mk('button',{className:'main',textContent:'저장'}));
+}
+function times(a,b){const s=parseTime(a),e=parseTime(b);
+  if(s===null||e===null)return{err:'시간은 1:20 또는 80처럼 적어 주세요.'};
+  if(e&&e<=s)return{err:'종료 시간은 시작 시간보다 뒤여야 합니다.'};return{s,e}}
+function mine(l=L()){if(l.src)l.edited=true}
+function changed(){save();$('sharePanel').hidden=true;render()}
+function move(k,to,focus){const a=L().items,f=a.findIndex(x=>x.k===k);if(f<0||to<0||to>=a.length)return;a.splice(to,0,a.splice(f,1)[0]);mine();dragK=null;changed();
+  if(focus){const r=$('list').children[to],b=r.querySelector(`[data-op="${focus}"]`);(b.disabled?r.querySelector('[data-op]:not(:disabled)'):b).focus()}}
+function del(k){
+  const l=L(),n=l.items.findIndex(x=>x.k===k),it=l.items[n],was=k===curK;l.items.splice(n,1);mine(l);if(editing===k)editing=null;
+  if(was){halt();curK=(l.items[n]||l.items[n-1])?.k||null}
+  if(!started)idle();changed();
+  toast('영상을 목록에서 뺐습니다.',()=>{l.items.splice(Math.min(n,l.items.length),0,it);if(!started&&L()===l)idle();changed()});
+}
+let toastT;function toast(t,undo){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!undo;b.lastElementChild.onclick=()=>{b.hidden=true;undo()};clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,8000)}
+
+/* ---------- 추가 ---------- */
+function say(t,bad){const m=$('addMsg');m.hidden=!t;m.textContent=t;m.className='msg'+(bad?' bad':'')}
+$('add').onsubmit=e=>{
+  e.preventDefault();const words=$('urls').value.split(/[\s,]+/).filter(Boolean);
+  if(!words.length)return say('유튜브 주소를 붙여 넣어 주세요.',true);
+  const good=[],bad=[];words.forEach(w=>{const p=parseUrl(w);p?good.push(p):bad.push(w)});
+  const typed=$('s').value.trim()||$('e').value.trim();
+  if(typed&&good.length>1)return say('시작·종료 시간은 주소를 하나만 넣을 때 쓸 수 있습니다. 여러 개를 넣은 뒤 영상마다 [수정]에서 정해 주세요.',true);
+  const r=times($('s').value,$('e').value);if(r.err)return say(r.err,true);
+  const l=L(),add=good.map(p=>({k:uid(),id:p.id,s:$('s').value.trim()?r.s:p.s,e:r.e,t:''}));
+  if(add[0]?.e&&add[0].e<=add[0].s)return say('종료 시간은 시작 시간보다 뒤여야 합니다. 주소에 시작 시간이 들어 있는지도 확인해 주세요.',true);
+  l.items.push(...add);if(add.length)mine(l);
+  if(add.length){$('s').value=$('e').value='';if(!started)idle();changed();add.forEach(i=>getTitle(i,l))}
+  $('urls').value=bad.join('\n');
+  say((add.length?`영상 ${add.length}개를 추가했습니다.`:'')+(bad.length?`${add.length?'\n':''}주소 ${bad.length}개는 유튜브 영상 주소가 아니어서 남겨 두었습니다. 재생목록 주소는 쓸 수 없으니 영상 주소를 넣어 주세요.`:''),!!bad.length);
+};
+$('urls').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&$('urls').value.trim()){e.preventDefault();$('add').requestSubmit()}};
+async function getTitle(i){
+  try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+i.id));if(!r.ok)return;
+    const t=(await r.json()).title;if(t&&!i.t){i.t=String(t).slice(0,200);save();$('sharePanel').hidden=true;if(editing===null)render();if(!started&&i.k===curK)idle()}}catch{}
+}
+
+/* ---------- 목록 여러 개 ---------- */
+function open(id){halt();db.cur=id;curK=null;editing=null;say('');idle();changed()}
+$('pick').onchange=e=>open(e.target.value);
+$('newList').onclick=()=>{let n='새 목록',c=2;while(db.lists.some(l=>l.name===n))n='새 목록 '+c++;const l=fresh(n);db.lists.push(l);open(l.id);$('listName').focus();$('listName').select()};
+$('listName').oninput=e=>{L().name=e.target.value.trim()||'이름 없는 목록';changed()};$('listName').onblur=()=>$('listName').value=L().name;
+$('delList').onclick=()=>{const l=L(),n=db.lists.indexOf(l);db.lists.splice(n,1);let made=null;if(!db.lists.length)db.lists.push(made=fresh('새 목록'));open(db.lists[Math.max(0,n-1)].id);
+  toast(`'${l.name}' 목록을 삭제했습니다.`,()=>{if(made&&!made.items.length)db.lists=db.lists.filter(x=>x!==made);db.lists.splice(n,0,l);open(l.id)})};
+
+/* ---------- 구글 시트: 시트 전체를 한 번에 받아 탭마다 목록으로 ---------- */
+let sheet=null,sheetBusy=0;          // sheet = {id, tabs:[{name, items}]}
+const XL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js',XLSUM='sha384-6fBkVFQw1YKyYpZpKf7bguegzeJqso45fTePEWGNuVaGy70fxEhICA/yswrPjW4+';
+function sheetId(t){const m=String(t).match(/\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]{20,})/);return m?m[1]:null}
+function sheetSay(t,bad){const m=$('sheetMsg');m.hidden=!t;m.textContent=t;m.className='msg'+(bad?' bad':'')}
+function mode2(m){db.by=m;$('sheet').hidden=m!=='sheet';$('add').hidden=m==='sheet';$('bySheet').setAttribute('aria-pressed',m==='sheet');$('byUrl').setAttribute('aria-pressed',m!=='sheet')}
+$('byUrl').onclick=()=>{mode2('url');save()};$('bySheet').onclick=()=>{mode2('sheet');save();if(!sheet)$('sheetUrl').focus()};
+function loadXL(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=XL;s.integrity=XLSUM;s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();no(Error('lib'))};document.head.append(s)})}
+const text=c=>c?String(c.w??c.v??'').trim():'';
+function cellUrl(c){                 // 주소 글자, 글자에 걸린 링크, HYPERLINK 함수 모두 읽음
+  for(const t of [text(c),c?.l?.Target,c?.f])for(const u of String(t||'').match(/(?:https?:\/\/)?[\w.-]*youtu[\w.-]*\/[^\s"',<>]+/gi)||[]){const p=parseUrl(u.replace(/&amp;/g,'&'));if(p)return p}
+  return null;
+}
+function cellTime(c){                // 시트가 1:20을 '시각'으로 바꿔 두어도 1분 20초로 읽음
+  const p=parseTime(text(c));if(p!==null)return p;
+  if(typeof c?.v==='number'&&c.v>0&&c.v<3){const n=Math.round(c.v*86400);return n%60?n:n/60}
+  return null;
+}
+function readTab(ws){
+  const out={items:[],bad:0};if(!ws['!ref'])return out;
+  const R=XLSX.utils.decode_range(ws['!ref']),W=Math.min(R.e.c,R.s.c+40),at=(y,x)=>x<0?undefined:ws[XLSX.utils.encode_cell({r:y,c:x})];
+  let T=-1,S=-1,E=-1,head=false;
+  for(let y=R.s.r;y<=R.e.r;y++){
+    let ux=-1,u=null;for(let x=R.s.c;x<=W&&!u;x++){u=cellUrl(at(y,x));if(u)ux=x}
+    if(!u){
+      let any=false;for(let x=R.s.c;x<=W;x++){const t=text(at(y,x));if(/youtu/i.test(t))out.bad+=any?0:(any=true,1)}
+      if(!out.items.length&&!head){const f=re=>{for(let x=R.s.c;x<=W;x++){const t=text(at(y,x));if(t.length<20&&re.test(t))return x}return-1};
+        const t=f(/제목|title/i),s=f(/시작|start/i),e=f(/종료|끝|end/i);if(t>=0||s>=0||e>=0||f(/주소|링크|url|link/i)>=0){head=true;T=t;S=s;E=e}}
+      continue;
+    }
+    let t='',s=0,e=0;
+    if(head){t=T>=0&&T!==ux?text(at(y,T)):'';s=S>=0?cellTime(at(y,S)):0;e=E>=0?cellTime(at(y,E)):0}
+    else{const n=[];for(let x=ux+1;x<=W;x++){const c=at(y,x);if(!text(c))continue;const v=cellTime(c);if(v!==null)n.push([x-ux,v]);else t=t||text(c)}
+      if(!t)for(let x=R.s.c;x<ux;x++)if(!/^[\d.\s-]*$/.test(text(at(y,x))))t=t||text(at(y,x));
+      if(n.length===1&&n[0][0]>=3)e=n[0][1];else{s=n[0]?.[1]||0;e=n[1]?.[1]||0}}
+    if(!t&&ux>=0){const w=text(at(y,ux));if(!/youtu/i.test(w))t=w}
+    s=s||u.s;if(s===null||e===null||(e&&e<=s)){out.badTime=(out.badTime||0)+1;s=s||u.s;e=0}
+    out.items.push({id:u.id,s,e,t:t.slice(0,200)});
+  }
+  return out;
+}
+async function loadSheet(id,auto){
+  const run=++sheetBusy;$('sheetGo').disabled=true;sheetSay('시트를 읽는 중…');
+  try{
+    const [r]=await Promise.all([fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(25000)}),loadXL()]);
+    if(!r.ok||/html/.test(r.headers.get('content-type')||''))throw Error(r.status===404?'404':'deny');
+    const wb=XLSX.read(await r.arrayBuffer(),{type:'array'});if(run!==sheetBusy)return;
+    const tabs=wb.SheetNames.filter((n,i)=>!wb.Workbook?.Sheets?.[i]?.Hidden).map(n=>({name:n,...readTab(wb.Sheets[n])}));
+    sheet={id,tabs};db.sheet=id;save();
+    const n=tabs.filter(t=>t.items.length).length,l=L(),same=!view&&l.src?.id===id&&tabs.find(t=>t.name===l.src.tab);
+    sheetSay(n?(same?`시트를 새로 읽었습니다.`:'재생할 탭을 고르세요.'):'시트에서 유튜브 주소를 찾지 못했습니다.',!n);
+    if(same&&same.items.length&&!(auto&&(l.edited||started)))pickTab(same);else drawTabs();
+  }catch(e){
+    if(run!==sheetBusy)return;const m=e.message;
+    sheetSay(!navigator.onLine||m==='lib'?'인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.':e.name==='TimeoutError'?'시트를 읽는 데 너무 오래 걸립니다. 잠시 뒤 다시 눌러 주세요.':m==='404'?'시트를 찾지 못했습니다. 주소가 잘리지 않았는지 확인해 주세요.':
+      "시트를 읽지 못했습니다. 시트의 [공유]에서 '링크가 있는 모든 사용자 - 뷰어'로 바꿔 주세요. 학교 계정이라 이 항목이 없으면 개인 계정으로 만든 시트를 써 주세요.",true);
+  }finally{if(run===sheetBusy)$('sheetGo').disabled=false}
+}
+function drawTabs(){
+  const l=L();$('tabs').replaceChildren(...(sheet?.tabs||[]).map(t=>{const b=mk('button',{type:'button',disabled:!t.items.length,onclick:()=>{pickTab(t);[...$('tabs').children].find(x=>x.getAttribute('aria-pressed')==='true')?.focus()}},mk('b',{textContent:t.name}),mk('span',{textContent:t.items.length?`${t.items.length}개`:'영상 없음'}));
+    b.setAttribute('aria-pressed',l.src?.id===sheet.id&&l.src.tab===t.name);return b}));
+}
+function pickTab(t){
+  let l=db.lists.find(x=>x.src?.id===sheet.id&&x.src.tab===t.name);const prev=L(),old=l?l.items:[],was=l?.edited,left=[...old];
+  const items=t.items.map(x=>{const n=left.findIndex(o=>o.id===x.id&&o.s===x.s&&o.e===x.e),o=n>=0?left.splice(n,1)[0]:null;return{k:o?o.k:uid(),...x,t:x.t||o?.t||''}});
+  if(!l){l=fresh(t.name.slice(0,60));l.src={id:sheet.id,tab:t.name};db.lists.push(l);if(!prev.items.length&&!prev.src&&/^새 목록/.test(prev.name))db.lists=db.lists.filter(x=>x!==prev)}
+  l.items=items;l.edited=false;
+  if(prev===l&&items.some(i=>i.k===curK)){editing=null;if(!started)idle();changed()}else open(l.id);
+  items.filter(i=>!i.t).forEach(getTitle);
+  sheetSay([t.bad?`유튜브 영상 주소가 아닌 줄 ${t.bad}개는 뺐습니다.`:'',t.badTime?`시간을 읽지 못한 줄 ${t.badTime}개는 종료 시간 없이 넣었습니다.`:''].filter(Boolean).join('\n'),true);
+  if(was)toast('시트 내용으로 바꿨습니다. 앱에서 고친 내용은 빠졌습니다.',()=>{l.items=old;l.edited=true;if(L()===l&&!started)idle();changed()});
+}
+$('sheet').onsubmit=e=>{
+  e.preventDefault();const v=$('sheetUrl').value.trim();
+  if(!v){sheetBusy++;$('sheetGo').disabled=false;sheet=null;delete db.sheet;save();drawTabs();return sheetSay('구글 시트 주소를 붙여 넣어 주세요.',true)}
+  const id=sheetId(v);if(!id)return sheetSay('구글 시트 주소가 아닙니다. 시트를 연 화면의 주소를 그대로 복사해 주세요. (웹에 게시한 주소는 쓸 수 없습니다.)',true);
+  loadSheet(id);
+};
+
+/* ---------- 링크 ---------- */
+$('share').onclick=()=>{const u=location.href.split('#')[0]+'#p='+encode(L());$('shareUrl').value=u;$('preview').href=u;$('sharePanel').hidden=false;copy()};
+async function copy(){let ok=false;try{await navigator.clipboard.writeText($('shareUrl').value);ok=true}catch{$('shareUrl').select();try{ok=document.execCommand('copy')}catch{}}
+  $('shareMsg').textContent=(ok?'링크를 복사했습니다. ':'아래 링크를 직접 복사해 주세요. ')+'링크를 연 사람은 재생만 할 수 있습니다. 목록을 고치면 링크를 다시 만들어야 합니다.'}
+$('copy').onclick=copy;$('shareClose').onclick=()=>$('sharePanel').hidden=true;
+$('keep').onclick=()=>{const l=view;view=null;db.lists.push(l);history.replaceState(null,'',location.href.split('#')[0]);mode();open(l.id);toast('내 목록에 저장했습니다.')};
+function mode(){document.body.classList.toggle('view',!!view);$('keep').hidden=$('viewName').hidden=!view;document.title=view?view.name+' - 영상 꾸러미 플레이어':'영상 꾸러미 플레이어'}
+function boot(){
+  view=null;const m=location.hash.match(/^#p=(.+)/);if(m){view=decode(m[1]);if(!view)toast('링크가 잘렸거나 잘못되어 목록을 읽지 못했습니다.')}
+  halt();curK=null;editing=null;mode();idle();render();
+}
+addEventListener('hashchange',boot);
+mode2(db.by||'url');
+$('fileNote').hidden=location.protocol!=='file:';
+boot();
+if(db.sheet){$('sheetUrl').value=`https://docs.google.com/spreadsheets/d/${db.sheet}/edit`;if(!view)loadSheet(db.sheet,true)}
+}
+</script>
+<!-- 저작권 안내 -->
+<style>
+.cpy-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;pointer-events:auto}
+#cpyDlg{max-width:min(40em,92vw);max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#18233a;background:#fff;line-height:1.55;font-size:clamp(15px,1.05vw,21px);text-align:left;text-shadow:none}
+#cpyDlg::backdrop{background:rgba(15,20,35,.55)}
+#cpyDlg h3{margin:0 0 .4em;font-size:1.35em}
+#cpyDlg h4{margin:.8em 0 .1em;font-size:1em}
+#cpyDlg ul{margin:.2em 0 .5em;padding-left:1.4em}
+#cpyDlg p{margin:.4em 0}
+#cpyDlg .cpy-s{color:#5d6b82;font-size:.9em}
+#cpyDlg .cpy-ok{color:#237032}#cpyDlg .cpy-no{color:#c92a2a}
+#cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
+<p><b>「영상 꾸러미 플레이어」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
+<p class="cpy-s">화면 디자인, 문구, 프로그램 코드는 제작자가 만들었습니다.</p><p class="cpy-s">재생되는 영상의 저작권은 각 영상을 올린 분에게 있으며, 유튜브 플레이어로 재생합니다. 이 앱은 유튜브가 만들거나 보증한 앱이 아닙니다.</p><p class="cpy-s">글꼴: 프리텐다드 (길형진, SIL 오픈 폰트 라이선스) · 구글 시트 읽기: SheetJS (Apache License 2.0)</p>
+<h4 class="cpy-ok">✅ 자유롭게 할 수 있어요</h4>
+<ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li><li>이 앱의 주소(링크)를 나누기</li><li>화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)</li></ul>
+<h4 class="cpy-no">⛔ 허락 없이 할 수 없어요</h4>
+<ul><li>앱 파일을 복제해 다른 사이트나 저장소에 올리기</li><li>내용이나 코드를 고쳐서 배포하기</li><li>판매·유료 강의·광고 등 상업적으로 이용하기</li><li>제작자 표기를 지우거나 바꾸기</li></ul>
+<p class="cpy-s">위에 없는 방법으로 쓰려면 제작자에게 먼저 허락을 받아 주세요.</p>
+<button class="cpy-cb" type="button">닫기</button></dialog>
+<script>
+document.addEventListener('click',function(e){if(!e.target.closest)return;var b=e.target.closest('.cpy-btn');if(b){e.preventDefault();e.stopPropagation();var d=document.getElementById('cpyDlg');if(d.showModal)d.showModal();else d.setAttribute('open','');}
+if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg');if(d2.close)d2.close();else d2.removeAttribute('open');}},true);
+</script>
+</body>
+</html>
