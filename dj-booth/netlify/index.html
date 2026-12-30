@@ -26,7 +26,7 @@ header small{color:var(--mut);flex:1}
 #msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 20px);box-shadow:0 6px 24px #000a;pointer-events:none;background:var(--y);color:#221c05;border-radius:7px;padding:8px 12px;font-weight:600;display:none}
 .rig{display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);gap:10px}
 .deck,.mix,.box{background:var(--pan);border-radius:10px;padding:10px;min-width:0}
-.deck{border-top:5px solid var(--c)}.A{--c:var(--a)}.B{--c:var(--b)}
+.deck{border-top:5px solid var(--c);overflow:hidden}.A{--c:var(--a)}.B{--c:var(--b)}
 .deck.drag{outline:3px dashed var(--c)}
 .load{display:flex;gap:6px;margin-bottom:8px}.load button{flex:none}
 .stage{display:grid;grid-template-columns:minmax(200px,1fr) 170px;gap:10px;align-items:center}
@@ -95,7 +95,7 @@ button{min-height:44px}.xf{position:fixed;left:0;right:0;bottom:0;z-index:5;bord
 <div class="row"><button id="add">유튜브 추가</button><button id="addf">음악 파일 추가</button></div><input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
 <p class="hint" style="margin-top:8px">음악 파일은 이 기기 안에서만 쓰이고, 새로고침하면 다시 넣어야 합니다.</p></div>
 <div><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">곡 목록</h2><button id="share">목록 링크 복사</button></div><ul id="list"></ul></div></section>
-<footer>제작: 과학교사 구인회 · v1.01 (2026.12.30) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button></footer>
+<footer>제작: 과학교사 구인회 · v1.02 (2026.12.30) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button></footer>
 <dialog id="dlg"><h2 style="margin-top:0">첫 믹스 따라 하기</h2><ol>
 <li>곡 두 개를 목록에 넣고 하나는 <b>A</b>, 하나는 <b>B</b>에 올립니다.</li>
 <li>크로스페이더를 왼쪽 끝으로 밀고 A를 재생합니다.</li>
