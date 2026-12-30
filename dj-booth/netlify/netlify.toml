@@ -1,0 +1,5 @@
+# Netlify 저장소 연결용: Base directory = dj-booth/netlify
+[build]
+  publish = "dist"
+  command = "mkdir -p dist && cp index.html dist/"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."

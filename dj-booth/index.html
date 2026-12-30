@@ -95,7 +95,7 @@ button{min-height:44px}.xf{position:fixed;left:0;right:0;bottom:0;z-index:5;bord
 <div class="row"><button id="add">유튜브 추가</button><button id="addf">음악 파일 추가</button></div><input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
 <p class="hint" style="margin-top:8px">음악 파일은 이 기기 안에서만 쓰이고, 새로고침하면 다시 넣어야 합니다.</p></div>
 <div><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">곡 목록</h2><button id="share">목록 링크 복사</button></div><ul id="list"></ul></div></section>
-<footer>제작: 과학교사 구인회 · v1.0 (2026.12.30) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button></footer>
+<footer>제작: 과학교사 구인회 · v1.01 (2026.12.30) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button></footer>
 <dialog id="dlg"><h2 style="margin-top:0">첫 믹스 따라 하기</h2><ol>
 <li>곡 두 개를 목록에 넣고 하나는 <b>A</b>, 하나는 <b>B</b>에 올립니다.</li>
 <li>크로스페이더를 왼쪽 끝으로 밀고 A를 재생합니다.</li>
@@ -218,10 +218,10 @@ class Deck{
   this.el.classList.toggle('isyt',s.t==='yt');this.q('.empty').style.display='none';this.q('.yt').hidden=s.t!=='yt';const cv=this.q('canvas');cv.style.display=s.t==='file'?'block':'none';
   this.q('.name').textContent=(s.title||'불러오는 중')+(s.t==='file'?' (불러오는 중)':'');this.ui();
   if(s.t==='yt'){this.lastV=this.lastM=null;needYT(()=>{if(tok!==this.tok)return;if(this.yt){if(this.ytReady){this.yt.cueVideoById(s.id);this.ready=true}else this.pend=s.id;return}
-    this.yt=new YT.Player('yt'+this.id,{width:'100%',height:'100%',videoId:s.id,playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,...(location.protocol==='file:'?{}:{origin:location.origin})},events:{
+    this.yt=new YT.Player('yt'+this.id,{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:s.id,playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,...(location.protocol==='file:'?{}:{origin:location.origin})},events:{
      onReady:()=>{this.ytReady=true;if(this.pend){this.yt.cueVideoById(this.pend);this.pend=0}if(this.kind==='yt')this.ready=true;this.lastV=null;this.apply();this.title()},
-     onStateChange:e=>{if(this.kind!=='yt'){if(e.data===1)this.yt.pauseVideo();return}this.playing=e.data===1||(e.data===3&&this.playing);if(e.data===1){this.lastV=this.lastM=null;this.apply();this.yt.setPlaybackRate(this.rate)}this.title();this.ui()},
-     onError:e=>{if(this.kind!=='yt')return;this.playing=false;this.ready=false;const m=e.data===153?'인터넷 주소로 연 앱에서만 유튜브가 됩니다. 받은 파일을 바로 열지 말고 앱 주소로 여세요.':e.data===101||e.data===150?'이 곡은 유튜브 밖에서 재생하지 못하게 막혀 있습니다. 같은 노래의 다른 영상을 넣어 보세요.':e.data===100?'삭제되었거나 비공개인 영상입니다.':'이 영상을 열 수 없습니다. (오류 '+e.data+')';this.q('.name').textContent='재생할 수 없음';say(this.id+' 덱: '+m,10000);this.ui()}}})})}
+     onStateChange:e=>{if(this.kind!=='yt'){if(e.data===1)this.yt.pauseVideo();return}this.playing=e.data===1||(e.data===3&&this.playing);if(e.data===1||e.data===2||e.data===0)this.want=0;if(e.data===1){this.lastV=this.lastM=null;this.apply();this.yt.setPlaybackRate(this.rate)}this.title();this.ui()},
+     onError:e=>{if(this.kind!=='yt')return;this.playing=false;this.ready=false;this.want=0;const m=e.data===153?'인터넷 주소로 연 앱에서만 유튜브가 됩니다. 받은 파일을 바로 열지 말고 앱 주소로 여세요.':e.data===101||e.data===150?'이 곡은 유튜브 밖에서 재생하지 못하게 막혀 있습니다. 같은 노래의 다른 영상을 넣어 보세요.':e.data===100?'삭제되었거나 비공개인 영상입니다.':'이 영상을 열 수 없습니다. (오류 '+e.data+')';this.q('.name').textContent='재생할 수 없음';say(this.id+' 덱: '+m,10000);this.ui()}}})})}
   else{try{const buf=await s.file.arrayBuffer();const b=await new Promise((r,j)=>{const p=ac.decodeAudioData(buf,r,j);p&&p.catch&&p.catch(j)});await workReady;if(tok!==this.tok)return;
     this.chain();const L=b.getChannelData(0).slice(),R=(b.numberOfChannels>1?b.getChannelData(1):L).slice();this.len=b.duration;this.peaks=peaks(L,600);if(!s.bpm)s.bpm=bpmOf(L,b.sampleRate);this.bpm=s.bpm;this.node.port.postMessage({L,R},[L.buffer,R.buffer]);this.node.port.postMessage({rate:1});this.ready=true;this.q('.name').textContent=s.title;this.apply();this.ui()}
    catch(x){if(tok!==this.tok)return;console.warn(x);this.kind=null;this.q('.name').textContent='열 수 없음';say('이 파일은 열 수 없습니다. MP3, M4A, WAV 파일인지 확인하세요.',9000)}}}
@@ -234,9 +234,9 @@ class Deck{
  time(){if(this.kind==='file')return this.pos;try{return this.yt.getCurrentTime()||0}catch(e){return 0}}
  dur(){if(this.kind==='file')return this.len||0;try{return this.yt.getDuration()||0}catch(e){return 0}}
  seek(t){t=cl(t,0,Math.max(0,this.dur()-.1));if(this.kind==='file'){this.pos=t;this.node.port.postMessage({seek:t})}else this.yt.seekTo(t,true)}
- play(){if(!this.ready)return;if(this.bt)this.endBrake();if(this.kind==='file'){if(this.pos>=this.len-.05)this.seek(0);this.node.port.postMessage({on:true});this.playing=true;this.apply()}else{this.apply();this.yt.playVideo()}this.ui()}
- pause(){if(this.kind==='file'&&this.node)this.node.port.postMessage({on:false});if(this.kind==='yt'&&this.ytReady)this.yt.pauseVideo();this.playing=false;this.ui()}
- toggle(){if(!this.kind)return this.has();if(!this.ready)return say('아직 불러오는 중입니다.');this.playing?this.pause():this.play()}
+ play(){if(!this.ready)return;if(this.bt)this.endBrake();if(this.kind==='file'){if(this.pos>=this.len-.05)this.seek(0);this.node.port.postMessage({on:true});this.playing=true;this.apply()}else{this.want=performance.now();this.told=0;this.apply();this.yt.playVideo()}this.ui()}
+ pause(){if(this.kind==='file'&&this.node)this.node.port.postMessage({on:false});if(this.kind==='yt'&&this.ytReady)this.yt.pauseVideo();this.playing=false;this.want=0;this.ui()}
+ toggle(){if(!this.kind)return this.has();if(!this.ready)return say('아직 불러오는 중입니다.');this.playing||this.want?this.pause():this.play()}
  setRate(r){r=cl(r,.5,1.5);if(this.kind==='yt')r=Math.round(r*20)/20;this.rate=r;if(this.kind==='file'&&this.node){this.node.port.postMessage({rate:r});this.eq()}
   if(this.kind==='yt'&&this.ytReady){this.yt.setPlaybackRate(r);clearTimeout(this.rt);this.rt=setTimeout(()=>{const x=this.yt.getPlaybackRate();if(x&&this.kind==='yt'&&!this.bt&&Math.abs(x-this.rate)>.01){this.rate=x;this.ui()}},600)}this.ui()}
  setLoop(l){this.loop=l;if(this.node)this.node.port.postMessage(l?{ls:l.s,le:l.e}:{ls:-1,le:-1});this.ui()}
@@ -252,8 +252,8 @@ class Deck{
   p.onpointermove=e=>{if(!this.hold)return;let a=an(e),d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;acc+=d;this.ang+=d;const s=d/(2*Math.PI)*1.8;
    if(this.kind==='file')this.node.port.postMessage({move:s});else{sc+=d;const n=performance.now();if(Math.abs(sc)>.18&&n-lt>55){const v=cl(Math.abs(sc)/((n-lt)/1000)/12,.2,1.6),f=600+v*1500;scrN(ac,fxBus,ac.currentTime,.09,sc>0?f*.6:f,sc>0?f:f*.6,1.3);sc=0;lt=n}}};
   p.onpointerup=p.onpointercancel=()=>{if(!this.hold)return;this.hold=0;if(this.kind==='file')this.node.port.postMessage({scr:false});else{this.k.scr=1;this.apply();if(Math.abs(acc)>.5)this.seek(was+acc/(2*Math.PI)*1.8)}}}
- ui(){const q=this.q;q('.play').textContent=this.playing?'멈춤':'재생';q('.plat').classList.toggle('on',this.playing);this.el.querySelectorAll('.cue').forEach((b,n)=>{const c=this.cues[n];b.classList.toggle('on1',c!=null);b.textContent=c==null?'큐 '+(n+1):fmt(c)});this.el.querySelectorAll('.lp').forEach(b=>b.classList.toggle('on1',!!this.loop&&this.loop.n==b.dataset.n));q('.gate').classList.toggle('on1',!!this.gt);q('.rv').textContent=this.rate.toFixed(2)+'배';if(document.activeElement!==q('.rate')||Math.abs(q('.rate').value-this.rate*100)>3)q('.rate').value=this.rate*100;q('.bpm').textContent='BPM '+(this.bpm?(this.bpm*this.rate).toFixed(1):this.taps.length?'…'+this.taps.length:'--')}
- frame(dt){if(!this.kind)return;const t=this.time(),d=this.dur();this.q('.tm').textContent=fmt(t)+' / '+fmt(d);if(!this.sk)this.q('.seek').value=d?t/d*1000:0;
+ ui(){const q=this.q;q('.play').textContent=this.playing?'멈춤':this.want?(this.told?'광고 중':'준비 중'):'재생';q('.plat').classList.toggle('on',this.playing);this.el.querySelectorAll('.cue').forEach((b,n)=>{const c=this.cues[n];b.classList.toggle('on1',c!=null);b.textContent=c==null?'큐 '+(n+1):fmt(c)});this.el.querySelectorAll('.lp').forEach(b=>b.classList.toggle('on1',!!this.loop&&this.loop.n==b.dataset.n));q('.gate').classList.toggle('on1',!!this.gt);q('.rv').textContent=this.rate.toFixed(2)+'배';if(document.activeElement!==q('.rate')||Math.abs(q('.rate').value-this.rate*100)>3)q('.rate').value=this.rate*100;q('.bpm').textContent='BPM '+(this.bpm?(this.bpm*this.rate).toFixed(1):this.taps.length?'…'+this.taps.length:'--')}
+ frame(dt){if(!this.kind)return;if(this.want&&!this.told&&performance.now()-this.want>2500&&this.time()>.5){this.told=1;this.ui();say(this.id+' 덱에 유튜브 광고가 나오고 있습니다. 광고가 끝나거나 [건너뛰기]를 누르면 곡이 시작됩니다.',7000)}const t=this.time(),d=this.dur();this.q('.tm').textContent=fmt(t)+' / '+fmt(d);if(!this.sk)this.q('.seek').value=d?t/d*1000:0;
   if(!this.hold){const v=this.kind==='file'?(this.vel||0):this.playing?this.rate:0;this.ang+=v*dt/1.8*2*Math.PI}this.q('.plat').style.transform=`rotate(${this.ang}rad)`;
   if(this.kind==='file')this.wave(t,d)}
  wave(t,d){const c=this.q('canvas'),r=devicePixelRatio||1,w=c.clientWidth*r|0,h=c.clientHeight*r|0;if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.clearRect(0,0,w,h);if(!this.peaks||!d)return;const col=this.i?'#35d0bd':'#ff7447',n=this.peaks.length,p=t/d;
@@ -272,8 +272,8 @@ const applyAll=()=>D.forEach(d=>d.apply());
 /* ---------- 믹서 ---------- */
 let autoT=0;const stopAuto=()=>{clearInterval(autoT);autoT=0;$('#auto').textContent='자동 믹스';$('#auto').classList.remove('on1')};
 $('#xf').oninput=()=>{stopAuto();applyAll()};$('#volA').oninput=$('#volB').oninput=applyAll;$('#fxv').oninput=$('#fxe').oninput=fxSet;
-$('#auto').onclick=()=>{if(autoT)return stopAuto();const x0=+$('#xf').value,pl=D.map(d=>d.playing),to=pl[0]&&!pl[1]?1:pl[1]&&!pl[0]?0:x0<=50?1:0,n=D[to],o=D[1-to];if(!n.has())return n.kind&&say('아직 불러오는 중입니다.');if(!n.playing)n.play();const t0=performance.now(),T=$('#autoS').value*1000;$('#auto').textContent=(to?'A → B':'B → A')+' 섞는 중';$('#auto').classList.add('on1');
- autoT=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/T);$('#xf').value=x0+(to*100-x0)*p;applyAll();if(p===1){stopAuto();o.pause()}},50)};
+$('#auto').onclick=()=>{if(autoT)return stopAuto();const x0=+$('#xf').value,pl=D.map(d=>d.playing),to=pl[0]&&!pl[1]?1:pl[1]&&!pl[0]?0:x0<=50?1:0,n=D[to],o=D[1-to];if(!n.has())return n.kind&&say('아직 불러오는 중입니다.');if(!n.playing)n.play();const w0=performance.now();let t0=w0,T=$('#autoS').value*1000;$('#auto').textContent=(to?'A → B':'B → A')+' 섞는 중';$('#auto').classList.add('on1');
+ autoT=setInterval(()=>{if(!n.playing){if(!n.want||performance.now()-w0>90000)stopAuto();else t0=performance.now();return}const p=Math.min(1,(performance.now()-t0)/T);$('#xf').value=x0+(to*100-x0)*p;applyAll();if(p===1){stopAuto();o.pause()}},50)};
 let bT=0;$('#drop').onclick=()=>{if(bT)return;const c=audio(),t=c.currentTime,t0=performance.now();FX[6][4](c,fxBus,t);for(let i=0;i<20;i++){const x=i<8?i*.25:2+(i-8)*(1/12);FX[13][4](c,fxBus,t+x)}$('#drop').disabled=true;$('#drop').textContent='올라간다…';
  bT=setInterval(()=>{const s=(performance.now()-t0)/1000;for(const d of D){if(s<3){d.k.build=1-.55*s/3;d.bf=s/3*.75}else d.k.build=0;d.eq()}if(s>=3.25){clearInterval(bT);bT=0;for(const d of D){d.k.build=1;d.bf=0;d.eq()}FX[7][4](c,fxBus,c.currentTime);$('#drop').disabled=false;$('#drop').textContent='빌드업 → 드롭!'}applyAll()},40)};
 
