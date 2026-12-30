@@ -22,7 +22,7 @@ small{color:#66686f;font-weight:400}input{font:inherit;width:100%;box-sizing:bor
 <main>
 <h1>영상 꾸러미 플레이어가 이사했어요</h1>
 <p>새 주소를 즐겨찾기에 넣어 주세요.</p>
-<a class="main" id="go" href="https://video-bundle-player.netlify.app/">새 주소로 가기</a>
+<a class="main" id="go" href="https://video-bundle-player.vercel.app/">새 주소로 가기</a>
 <div id="old" hidden>
 <h2>이 브라우저에 저장된 목록</h2>
 <p>누르면 새 주소에서 열립니다. 오른쪽 위 [내 목록에 저장하고 편집]을 누르면 옮겨집니다.</p>
@@ -32,7 +32,7 @@ small{color:#66686f;font-weight:400}input{font:inherit;width:100%;box-sizing:bor
 </main>
 <script>
 {
-const NEW='https://video-bundle-player.netlify.app/';
+const NEW='https://video-bundle-player.vercel.app/';
 // 나눠 준 링크(#p=…)는 목록을 그대로 들고 새 주소로 넘어감
 if(/^#p=/.test(location.hash))location.replace(NEW+location.hash);
 else{
