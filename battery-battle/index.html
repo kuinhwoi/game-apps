@@ -156,7 +156,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
     <div class="card"><canvas id="how3" width="400" height="200"></canvas>상대를 방전시키면 ⭐ 1개!<br>⭐이 가장 많으면 1등</div>
   </div>
   <p id="homeMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.61 (2027.01.01)</footer>
 </section>
 
 <!-- 휴대폰: 방 번호 -->
@@ -213,7 +213,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
   </div>
   <div class="row"><button id="bStart" class="big ye" type="button" style="font-size:clamp(28px,2.6vw,52px)">▶ 시작 (스페이스)</button></div>
   <p id="lobbyMsg" class="msg"></p>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.61 (2027.01.01)</footer>
 </section>
 
 <!-- 게임 화면 (TV·휴대폰 공통) -->
@@ -241,7 +241,7 @@ dialog.gd li{margin:.25em 0;word-break:keep-all}
   <div id="awards"></div>
   <div class="card" style="width:100%"><div style="color:#c2410c">📊 많이 틀린 문제</div><table id="qstat"></table></div>
   <div id="resFoot" class="row"><button id="bNext" class="big ye" type="button">▶ 다음 판 (스페이스)</button><button id="bFinal" class="big gr" type="button">🏁 모두 끝내기</button><button id="bSet" class="big gh" type="button">⚙ 설정 바꾸기</button><button id="bNew" class="big gh hidden" type="button">처음부터 새로 하기</button></div>
-  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5 (2026.12.30)</footer>
+  <footer class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.61 (2027.01.01)</footer>
 </section>
 
 <dialog id="guideDlg" class="gd"><h3>📖 게임 설명 <span id="gdNo" style="color:var(--muted)"></span></h3>
@@ -1077,77 +1077,108 @@ let W = 0, HH = 0, DPR = 1, groundCv = null, groundT = 0;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; HH = innerHeight; cv.width = W * DPR; cv.height = HH * DPR; }
 addEventListener('resize', resize); resize();
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
-// 그림 스타일(v1.5): 부드러운 색의 작은 도시 모형 — 보도·찻길, 지붕이 있는 건물, 둥근 나무 덤불, 연못
-const ROAD = { v: 17, h: [6, 13] };   // 장식용 찻길(세로 2칸: 17·18번 줄, 가로 1칸) — 벽·풀숲이 없는 줄에만 둘 것
-const PAL = [   // 건물 색: 지붕·지붕 테두리·앞면 위/아래·창문·창틀
-  { roof: '#8ec9a6', rim: '#f4ead4', f0: '#efe3cb', f1: '#d3c2a2', win: '#5b6f84', fr: '#fbf5e6' },
-  { roof: '#cf8163', rim: '#e6a98b', f0: '#bd6a4e', f1: '#9b4f39', win: '#4d5d70', fr: '#f6ead6' },
-  { roof: '#cfcdc7', rim: '#ecebe5', f0: '#e2ded6', f1: '#bcb7ab', win: '#62788d', fr: '#ffffff' },
-  { roof: '#ead9b4', rim: '#f8f0dc', f0: '#d2bf9a', f1: '#b29f7a', win: '#5b6f84', fr: '#fbf5e6' },
-  { roof: '#9cc3dd', rim: '#eef3f5', f0: '#e9e6df', f1: '#c6c1b5', win: '#56708a', fr: '#ffffff' }];
-const FENCE = { roof: '#cdbf9f', rim: '#e0d4b8', f0: '#b5a68a', f1: '#968970' };
-const GRP = (() => {   // 붙어 있는 벽 블록끼리 한 건물로 묶음(같은 색, 지붕이 이어짐)
+// 그림 스타일(v1.6): 점 그림 느낌의 옛 마을 — 돌바닥·돌길, 기와지붕 집, 꽃 핀 나무 덤불, 돌 우물. 그림 파일 없이 모두 코드로 그림
+const ROAD = { v: 17, h: [6, 13] };   // 장식용 돌길(세로 2칸: 17·18번 줄, 가로 1칸) — 벽·풀숲이 없는 줄에만 둘 것
+const hsh = (x, y, k = 0) => (((x | 0) * 73856093) ^ ((y | 0) * 19349663) ^ (k * 83492791)) >>> 0;
+const PAL = [   // 집: 기와 색(어두움·보통·밝음), 벽 종류(t 나무 기둥 집 / s 돌집), 벽 위·아래 색
+  { r: ['#8f3a2c', '#b5503a', '#cd6a4b'], k: 't', f0: '#eadcb9', f1: '#c7b78c' },
+  { r: ['#5f4330', '#82603f', '#9d7750'], k: 's', f0: '#b5afa3', f1: '#8a847a' },
+  { r: ['#3f4f61', '#586c81', '#73889b'], k: 't', f0: '#e3d6b4', f1: '#bfae86' },
+  { r: ['#9a4a25', '#c06733', '#da8447'], k: 's', f0: '#c4b79d', f1: '#968a73' },
+  { r: ['#7d3440', '#a24a54', '#bc656a'], k: 't', f0: '#ead9c0', f1: '#c6b394' }];
+const FENCE = { r: ['#5f5d57', '#85837b', '#9c9a90'], k: 'f', f0: '#7f7c74', f1: '#595750' };
+const STONE = ['#c2ae82', '#b7a276', '#cbb88e', '#ad9a70'], PATHC = ['#9a968c', '#8c887f', '#a6a298', '#817d75'], FLW = ['#e8504f', '#f2c94c', '#f29bb8', '#fff6e6'], WOOD = '#573823';
+const GRP = (() => {   // 붙어 있는 벽 블록끼리 한 집으로 묶음(같은 색, 지붕이 이어짐)
   const G = MAP.map(r => r.map(() => -1)); let n = 0;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (MAP[y][x] === '#' && G[y][x] < 0) { const q = [[x, y]]; G[y][x] = n; while (q.length) { const [a, b] = q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + i, Y = b + j; if (X >= 0 && Y >= 0 && X < MW && Y < MH && MAP[Y][X] === '#' && G[Y][X] < 0) { G[Y][X] = n; q.push([X, Y]); } } } n++; }
   return G;
 })();
-function ball(c, x, y, r, ry = r) {   // 둥근 나무 덤불 하나(위가 밝고 아래가 어두움)
-  c.fillStyle = '#58a046'; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill();
-  c.fillStyle = '#74bb56'; c.beginPath(); c.ellipse(x - r * .1, y - ry * .14, r * .8, ry * .8, 0, 0, 7); c.fill();
-  c.fillStyle = '#93d36d'; c.beginPath(); c.ellipse(x - r * .28, y - ry * .36, r * .4, ry * .36, 0, 0, 7); c.fill();
+function ball(c, x, y, r, ry = r, fl) {   // 나무 덤불 한 덩이(위가 밝고 아래가 어두움). fl: 꽃 색
+  c.fillStyle = '#28602f'; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill();
+  c.fillStyle = '#3d873b'; c.beginPath(); c.ellipse(x - r * .1, y - ry * .14, r * .8, ry * .8, 0, 0, 7); c.fill();
+  c.fillStyle = '#69ad48'; c.beginPath(); c.ellipse(x - r * .28, y - ry * .36, r * .42, ry * .36, 0, 0, 7); c.fill();
+  c.fillStyle = '#8fcf5c'; c.fillRect(x - r * .5, y - ry * .55, r * .2, ry * .16); c.fillRect(x + r * .1, y - ry * .3, r * .18, ry * .14); c.fillRect(x - r * .2, y + ry * .1, r * .16, ry * .12);
+  if (fl) { c.fillStyle = fl; for (const [ox, oy] of [[-.45, -.1], [.3, -.5], [.35, .25], [-.1, .45]]) c.fillRect(x + (ox - .1) * r, y + (oy - .1) * ry, r * .24, ry * .22); }
+}
+function cobbles(c, T, cols, rows, isPath) {   // 돌바닥: 벽돌처럼 어긋나게 깐 돌(칸마다 3줄)
+  c.fillStyle = '#86754f'; c.fillRect(0, 0, cols * T, rows * T); const g = Math.max(1, T * .04);
+  for (let R = 0; R < rows * 3; R++) for (let C = -1; C < cols * 2; C++) {
+    const x0 = (C * .5 + (R % 2) * .25) * T, y0 = R * T / 3, pth = isPath(Math.floor((x0 + T * .25) / T), (R / 3) | 0), pal = pth ? PATHC : STONE;
+    c.fillStyle = pal[hsh(C, R) % 4]; c.fillRect(x0 + g, y0 + g, T * .5 - g, T / 3 - g);
+    c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(x0 + g, y0 + g, T * .5 - g, g);
+    if (hsh(C, R, 3) % 11 === 0) { c.fillStyle = 'rgba(70,95,45,.45)'; c.fillRect(x0 + T * .1, y0 + T * .2, T * .16, T * .1); }   // 돌 틈 이끼
+  }
 }
 function buildGround(T) {
   const g = document.createElement('canvas'); g.width = MW * T; g.height = MH * T; const c = g.getContext('2d'), K = 1 / TILT;
-  c.fillStyle = '#ecdfc6'; c.fillRect(0, 0, MW * T, MH * T);                                  // 보도
-  c.strokeStyle = 'rgba(150,125,85,.17)'; c.lineWidth = Math.max(1, T * .03); c.beginPath();   // 보도 블록 줄눈
-  for (let x = 1; x < MW; x++) { c.moveTo(x * T, 0); c.lineTo(x * T, MH * T); } for (let y = 1; y < MH; y++) { c.moveTo(0, y * T); c.lineTo(MW * T, y * T); } c.stroke();
-  const vx = ROAD.v * T;
-  c.fillStyle = '#f7f0df'; for (const ry of ROAD.h) c.fillRect(T, (ry - .07) * T, (MW - 2) * T, T * 1.14); c.fillRect(vx - T * .07, T, T * 2.14, (MH - 2) * T);   // 연석
-  c.fillStyle = '#aeaba6'; for (const ry of ROAD.h) c.fillRect(T, ry * T, (MW - 2) * T, T); c.fillRect(vx, T, T * 2, (MH - 2) * T);                               // 찻길
-  c.lineWidth = T * .06; c.setLineDash([T * .42, T * .34]); c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath();
-  for (const ry of ROAD.h) { c.moveTo(T * 1.3, (ry + .5) * T); c.lineTo((MW - 1.3) * T, (ry + .5) * T); } c.stroke(); c.setLineDash([]);
-  c.strokeStyle = '#e9c24d'; c.beginPath(); c.moveTo(vx + T * .93, T * 1.2); c.lineTo(vx + T * .93, (MH - 1.2) * T); c.moveTo(vx + T * 1.07, T * 1.2); c.lineTo(vx + T * 1.07, (MH - 1.2) * T); c.stroke();
-  for (const ry of ROAD.h) {   // 네거리: 차선을 지우고 건널목 줄무늬
-    c.fillStyle = '#aeaba6'; c.fillRect(vx - T * 1.05, ry * T, T * 4.1, T); c.fillRect(vx, (ry - 1.05) * T, T * 2, T * 3.1);
-    c.fillStyle = 'rgba(255,255,255,.9)';
-    for (let i = 0; i < 4; i++) { c.fillRect(vx - T * .9, (ry + .08 + i * .23) * T, T * .75, T * .13); c.fillRect(vx + T * 2.15, (ry + .08 + i * .23) * T, T * .75, T * .13); }
-    for (let i = 0; i < 8; i++) { c.fillRect(vx + (.08 + i * .24) * T, (ry - .9) * T, T * .13, T * .75); c.fillRect(vx + (.08 + i * .24) * T, (ry + 1.15) * T, T * .13, T * .75); }
+  const road = (x, y) => ROAD.h.includes(y) || x === ROAD.v || x === ROAD.v + 1;
+  cobbles(c, T, MW, MH, road); c.fillStyle = 'rgba(178,160,122,.42)'; c.fillRect(0, 0, MW * T, MH * T);   // 돌 무늬를 차분하게 눌러 로봇이 잘 보이게
+  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {   // 풀밭: 풀숲 자리는 넓게, 빈 바닥에는 군데군데
+    const t = MAP[y][x], h = hsh(x, y, 5);
+    if (t === 'g') { c.fillStyle = '#3f6c33'; rr(c, x * T - T * .14, y * T - T * .14, T * 1.28, T * 1.28, T * .3); c.fill(); }
+    else if (t === '.' && !road(x, y) && h % 6 === 0) {
+      c.fillStyle = '#3f6c33'; for (const [ox, oy, r] of [[.35, .45, .34], [.68, .55, .3], [.5, .3, .26]]) { c.beginPath(); c.ellipse((x + ox) * T, (y + oy) * T, r * T, r * T * .8, 0, 0, 7); c.fill(); }
+    }
   }
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {   // 연못 테두리, 풀숲 잔디
-    const t = MAP[y][x];
-    if (t === 'w') { c.fillStyle = '#f7f0df'; rr(c, x * T - T * .1, y * T - T * .1, T * 1.2, T * 1.2, T * .28); c.fill(); }
-    if (t === 'g') { c.fillStyle = '#c3dd94'; rr(c, x * T - T * .05, y * T - T * .05, T * 1.1, T * 1.1, T * .22); c.fill(); }
+  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+    const t = MAP[y][x], h = hsh(x, y, 5);
+    if (t === 'g') { c.fillStyle = '#4f8240'; rr(c, x * T - T * .06, y * T - T * .06, T * 1.12, T * 1.12, T * .24); c.fill(); }
+    else if (t === '.' && !road(x, y) && h % 6 === 0) {
+      c.fillStyle = '#4f8240'; for (const [ox, oy, r] of [[.35, .43, .28], [.68, .53, .24], [.5, .29, .2]]) { c.beginPath(); c.ellipse((x + ox) * T, (y + oy) * T, r * T, r * T * .8, 0, 0, 7); c.fill(); }
+      c.fillStyle = '#6da64c'; c.fillRect((x + .3) * T, (y + .35) * T, T * .06, T * .12); c.fillRect((x + .62) * T, (y + .5) * T, T * .06, T * .12); c.fillRect((x + .48) * T, (y + .22) * T, T * .06, T * .1);
+      if (h % 2) { c.fillStyle = FLW[h % 4]; c.fillRect((x + .4) * T, (y + .5) * T, T * .09, T * .09); c.fillRect((x + .7) * T, (y + .42) * T, T * .09, T * .09); c.fillRect((x + .52) * T, (y + .3) * T, T * .08, T * .08); }
+    }
+    if (t === 'w') { c.fillStyle = '#5c5a54'; rr(c, x * T - T * .16, y * T - T * .16, T * 1.32, T * 1.32, T * .2); c.fill(); }   // 우물 돌 테두리
   }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (MAP[y][x] === 'w') { c.fillStyle = hsh(x, y) % 2 ? '#a19e94' : '#8f8c83'; rr(c, x * T - T * .11, y * T - T * .11, T * 1.22, T * 1.22, T * .16); c.fill(); }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (MAP[y][x] === 'w') {
-    c.fillStyle = '#7fcbe6'; rr(c, x * T - T * .01, y * T - T * .01, T * 1.02, T * 1.02, T * .16); c.fill();
-    c.fillStyle = 'rgba(40,110,150,.32)'; if (tileAt(x, y - 1) !== 'w') c.fillRect(x * T, y * T, T, T * .22); if (tileAt(x - 1, y) !== 'w') c.fillRect(x * T, y * T, T * .12, T);   // 물이 낮아 보이게 안쪽 그늘
-    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = T * .05; c.lineCap = 'round'; c.beginPath(); c.moveTo((x + .22) * T, (y + .45) * T); c.lineTo((x + .5) * T, (y + .45) * T); c.moveTo((x + .48) * T, (y + .75) * T); c.lineTo((x + .8) * T, (y + .75) * T); c.stroke();
+    c.fillStyle = '#3b8aa3'; c.fillRect(x * T - 1, y * T - 1, T + 2, T + 2);
+    c.fillStyle = 'rgba(15,45,70,.45)'; if (tileAt(x, y - 1) !== 'w') c.fillRect(x * T, y * T, T, T * .26); if (tileAt(x - 1, y) !== 'w') c.fillRect(x * T, y * T, T * .13, T);   // 물이 낮아 보이게 안쪽 그늘
+    c.fillStyle = '#9fe0ea'; c.fillRect((x + .22) * T, (y + .48) * T, T * .28, T * .05); c.fillRect((x + .5) * T, (y + .76) * T, T * .3, T * .05); c.fillStyle = '#5fb0c4'; c.fillRect((x + .6) * T, (y + .4) * T, T * .2, T * .05);
   }
-  c.fillStyle = 'rgba(96,72,44,.3)'; c.beginPath();   // 건물이 바닥에 드리우는 긴 그림자(오른쪽 아래로)
+  c.fillStyle = 'rgba(24,24,44,.36)'; c.beginPath();   // 집이 바닥에 드리우는 긴 그림자(오른쪽 아래로)
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (MAP[y][x] === '#') { const e = GRP[y][x] === GRP[0][0], d = (e ? .28 : .62) * T, v = (e ? .26 : .58) * T, X0 = x * T, Y0 = y * T; c.moveTo(X0, Y0); c.lineTo(X0 + T, Y0); c.lineTo(X0 + T + d, Y0 + v); c.lineTo(X0 + T + d, Y0 + T + v); c.lineTo(X0 + d, Y0 + T + v); c.lineTo(X0, Y0 + T); c.closePath(); }
   c.fill();
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (MAP[y][x] === 'g') {   // 풀숲 뒤쪽 덤불(앞쪽은 drawTuft가 로봇 위에 그림)
-    for (const [ox, oy, r] of [[.26, .3, .29], [.74, .27, .27], [.5, .52, .25]]) { c.fillStyle = 'rgba(60,90,40,.25)'; c.beginPath(); c.ellipse((x + ox + .08) * T, (y + oy) * T + r * T * K * .75, r * T, r * T * .4 * K, 0, 0, 7); c.fill(); ball(c, (x + ox) * T, (y + oy) * T, r * T, r * T * K); }
+    let i = 0; for (const [ox, oy, r] of [[.26, .3, .29], [.74, .27, .27], [.5, .52, .25]]) { c.fillStyle = 'rgba(20,40,25,.3)'; c.beginPath(); c.ellipse((x + ox + .08) * T, (y + oy) * T + r * T * K * .75, r * T, r * T * .4 * K, 0, 0, 7); c.fill(); ball(c, (x + ox) * T, (y + oy) * T, r * T, r * T * K, hsh(x, y, ++i) % 4 === 0 ? FLW[hsh(x, y) % 4] : null); }
   }
   return g;
 }
-function drawBlock(c, sx, sy, T, x, y, TH = T) {   // 건물 한 칸. TH: 한 칸의 세로 길이(비스듬한 시점이면 T보다 짧음)
+function drawBlock(c, sx, sy, T, x, y, TH = T) {   // 집 한 칸. TH: 한 칸의 세로 길이(비스듬한 시점이면 T보다 짧음)
   const real = !!MAP[y] && MAP[y][x] === '#' && TH !== T, id = real ? GRP[y][x] : -2, edge = real && id === GRP[0][0];
   const same = (i, j) => real && !!MAP[y + j] && MAP[y + j][x + i] === '#' && GRP[y + j][x + i] === id;
-  const P = edge ? FENCE : PAL[real ? id % PAL.length : 0], h = T * CONFIG.wallH * (edge ? .5 : 1), fy = sy + TH - h, m = T * .1;
+  const P = edge ? FENCE : PAL[real ? id % PAL.length : 0], h = T * CONFIG.wallH * (edge ? .5 : 1), fy = sy + TH - h, u = Math.max(1, T * .04), hh = hsh(x, y, 9);
   const g = c.createLinearGradient(0, fy, 0, fy + h); g.addColorStop(0, P.f0); g.addColorStop(1, P.f1);
-  c.fillStyle = g; c.fillRect(sx, fy, T + 1, h + 1);                                             // 앞면
-  if (!edge && !same(0, 1)) {
-    for (const wy of [.16, .56]) for (const wx of [.14, .58]) { c.fillStyle = P.fr; c.fillRect(sx + T * (wx - .03), fy + h * (wy - .04), T * .34, h * .34); c.fillStyle = P.win; c.fillRect(sx + T * wx, fy + h * wy, T * .28, h * .26); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(sx + T * wx, fy + h * wy, T * .28, h * .07); }
-    c.fillStyle = 'rgba(60,40,20,.16)'; c.fillRect(sx, fy + h - Math.max(2, h * .08), T + 1, Math.max(2, h * .08));   // 바닥과 만나는 어두운 줄
+  c.fillStyle = g; c.fillRect(sx, fy, T + 1, h + 1);                                             // 앞벽
+  if (!same(0, 1)) {
+    if (P.k === 't') {   // 나무 기둥이 드러난 흰 벽 집
+      c.fillStyle = WOOD; c.fillRect(sx, fy, T + 1, h * .1); c.fillRect(sx, fy + h * .9, T + 1, h * .1); c.fillRect(sx + T * .46, fy, T * .08, h);
+      if (!same(-1, 0)) c.fillRect(sx, fy, T * .09, h); if (!same(1, 0)) c.fillRect(sx + T * .91, fy, T * .09 + 1, h);
+      const win = wx => { c.fillStyle = WOOD; c.fillRect(sx + T * (wx - .03), fy + h * .24, T * .3, h * .42); c.fillStyle = '#2c3b49'; c.fillRect(sx + T * wx, fy + h * .29, T * .24, h * .32); c.fillStyle = '#f0d58a'; c.fillRect(sx + T * wx, fy + h * .29, T * .1, h * .13); c.fillStyle = WOOD; c.fillRect(sx + T * (wx + .105), fy + h * .29, T * .03, h * .32);
+        c.fillStyle = '#3d873b'; c.fillRect(sx + T * (wx - .04), fy + h * .64, T * .32, h * .12); c.fillStyle = FLW[hh % 4]; c.fillRect(sx + T * wx, fy + h * .62, T * .06, h * .08); c.fillRect(sx + T * (wx + .12), fy + h * .65, T * .06, h * .08); c.fillRect(sx + T * (wx + .2), fy + h * .62, T * .05, h * .07); };
+      win(.14);
+      if (hh % 3 === 0) { c.fillStyle = '#3f2818'; c.fillRect(sx + T * .6, fy + h * .3, T * .26, h * .7); c.fillStyle = '#6b4a2e'; c.fillRect(sx + T * .63, fy + h * .36, T * .2, h * .64); c.fillStyle = '#e2b84c'; c.fillRect(sx + T * .78, fy + h * .66, T * .04, h * .07); } else win(.62);
+    } else {             // 돌집·돌담: 돌 줄눈
+      c.fillStyle = 'rgba(0,0,0,.2)'; for (let j = 1; j < 3; j++) c.fillRect(sx, fy + h * j / 3, T + 1, u); for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c.fillRect(sx + T * (i * .5 + (j % 2 ? .25 : 0)), fy + h * j / 3, u, h / 3);
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(sx, fy, T + 1, u);
+      if (P.k === 's') { c.fillStyle = WOOD; c.fillRect(sx + T * .3, fy + h * .26, T * .4, h * .46); c.fillStyle = '#2c3b49'; c.fillRect(sx + T * .35, fy + h * .32, T * .3, h * .34); c.fillStyle = '#f0d58a'; c.fillRect(sx + T * .35, fy + h * .32, T * .13, h * .14); c.fillStyle = WOOD; c.fillRect(sx + T * .485, fy + h * .32, T * .03, h * .34); }
+      else if (hh % 4 === 0) { c.fillStyle = 'rgba(70,110,50,.7)'; c.fillRect(sx + T * .2, fy + h * .5, T * .3, h * .5); c.fillRect(sx + T * .35, fy + h * .25, T * .14, h * .3); }   // 담쟁이
+    }
+    c.fillStyle = 'rgba(20,15,10,.28)'; c.fillRect(sx, fy + h - Math.max(2, h * .08), T + 1, Math.max(2, h * .08));   // 바닥과 만나는 어두운 줄
   }
-  c.fillStyle = P.rim; c.fillRect(sx, sy - h, T + 1, TH + 1);                                    // 지붕 테두리(난간)
-  const l = same(-1, 0) ? 0 : m, r = same(1, 0) ? 0 : m, t = same(0, -1) ? 0 : m * TH / T, b = same(0, 1) ? 0 : m * TH / T;
-  c.fillStyle = P.roof; c.fillRect(sx + l, sy - h + t, T + 1 - l - r, TH + 1 - t - b);           // 지붕
-  if (!edge && (x * 7 + y * 13) % 4 === 0) { c.fillStyle = 'rgba(40,30,20,.18)'; c.fillRect(sx + T * .4, sy - h + TH * .42, T * .34, TH * .34); c.fillStyle = '#d5d0c4'; c.fillRect(sx + T * .34, sy - h + TH * .4, T * .3, TH * .3); c.fillStyle = '#faf7f0'; c.fillRect(sx + T * .34, sy - h + TH * .3, T * .3, TH * .28); }   // 지붕 위 작은 상자
+  const top = sy - h, rh = TH / 4;
+  c.fillStyle = P.r[0]; c.fillRect(sx, top, T + 1, TH + 1);                                       // 기와지붕
+  for (let j = 0; j < 4; j++) for (let i = -1; i < 4; i++) {
+    const a = sx + (i * .25 + (j % 2) * .125) * T, x0 = Math.max(sx, a), x1 = Math.min(sx + T + 1, a + T * .25 - u); if (x1 <= x0) continue;
+    const k = hsh(x * 4 + i, y * 4 + j, 2) % 5; c.fillStyle = P.r[k === 0 ? 2 : k === 1 ? 0 : 1]; c.fillRect(x0, top + j * rh, x1 - x0, rh - u);
+  }
+  if (!same(0, -1)) { c.fillStyle = 'rgba(255,235,200,.22)'; c.fillRect(sx, top, T + 1, rh * .45); }
+  if (!same(0, 1)) { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(sx, top + TH - u * 2, T + 1, u * 2 + 1); }
+  c.fillStyle = 'rgba(0,0,0,.28)'; if (!same(-1, 0)) c.fillRect(sx, top, u, TH + 1); if (!same(1, 0)) c.fillRect(sx + T + 1 - u, top, u, TH + 1);
+  if (!edge && real && hh % 5 === 0) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(sx + T * .62, top + TH * .4, T * .3, TH * .34); c.fillStyle = '#6a675f'; c.fillRect(sx + T * .54, top + TH * .34, T * .28, TH * .32); c.fillStyle = '#a7a49a'; c.fillRect(sx + T * .54, top + TH * .16, T * .28, TH * .3); c.fillStyle = '#36342f'; c.fillRect(sx + T * .6, top + TH * .22, T * .16, TH * .16); }   // 굴뚝
 }
 function drawTuft(c, sx, sy, T, TH, x, y) {   // 풀숲 앞쪽 덤불: 로봇 발을 가려 풀숲 안에 서 있는 것처럼
-  for (const [ox, oy, r] of [[.2, .82, .26], [.53, .92, .28], [.85, .8, .25]]) ball(c, sx + ox * T, sy + oy * TH - T * .04, r * T);
+  let i = 3; for (const [ox, oy, r] of [[.2, .82, .26], [.53, .92, .28], [.85, .8, .25]]) ball(c, sx + ox * T, sy + oy * TH - T * .04, r * T, r * T, hsh(x, y, ++i) % 4 === 0 ? FLW[hsh(x, y) % 4] : null);
 }
 function drawWeapon(c, wp, lv, T, ult) {
   const ol = '#2a2440'; c.lineWidth = T * .05; c.strokeStyle = ol;
@@ -1159,7 +1190,9 @@ function drawWeapon(c, wp, lv, T, ult) {
 function drawBot(c, sx, sy, T, o) {
   const r = T * .42, ol = '#2a2440', H1 = o.hue, bob = Math.sin(o.walk) * T * .035;
   c.save(); c.globalAlpha = o.alpha == null ? 1 : o.alpha;
-  c.fillStyle = 'rgba(40,20,10,.25)'; c.beginPath(); c.ellipse(sx, sy + r * .8, r * .95, r * .4, 0, 0, 7); c.fill();
+  c.fillStyle = 'rgba(20,12,8,.42)'; c.beginPath(); c.ellipse(sx, sy + r * .82, r * 1.08, r * .46, 0, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = T * .17; c.lineJoin = 'round';   // 흰 테두리: 무늬 많은 바닥에서도 로봇이 눈에 띄게
+  rr(c, sx - r * .75, sy + r * .45, r * 1.5, r * .4, r * .15); c.stroke(); rr(c, sx - r * .8, sy - r * .25 + bob, r * 1.6, r * .95, r * .3); c.stroke(); rr(c, sx - r * .62, sy - r * 1.08 + bob, r * 1.24, r * .9, r * .3); c.stroke(); c.beginPath(); c.arc(sx, sy - r * 1.45 + bob, r * .13, 0, 7); c.stroke();
   if (o.me) { c.strokeStyle = '#3ddc84'; c.lineWidth = T * .08; c.beginPath(); c.ellipse(sx, sy + r * .8, r * 1.25, r * .55, 0, 0, 7); c.stroke(); }
   if (o.frozen) { c.fillStyle = 'rgba(140,220,255,.55)'; rr(c, sx - r * 1.1, sy - r * 1.5, r * 2.2, r * 2.5, r * .3); c.fill(); }
   c.lineWidth = T * .06; c.strokeStyle = ol;
@@ -1226,7 +1259,7 @@ function frame(now) {
   const TH = T * K, lift = tv ? (HH - MH * TH) / 2 - T * .2 : 0;   // TV: 경기장을 아래로 붙이고 위쪽 빈 띠에 시계·순위를 둠
   const Ti = Math.max(8, Math.round(T * DPR)); if (!groundCv || groundT !== Ti) { groundCv = buildGround(Ti); groundT = Ti; }
   const X = wx => (wx - camX) * T + W / 2, Y = wy => (wy - camY) * TH + HH / 2 + lift;
-  const c = cx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#1b1340'; c.fillRect(0, 0, W, HH);
+  const c = cx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#1a2620'; c.fillRect(0, 0, W, HH);
   if (V.shake > .3) { c.translate(rnd(-V.shake, V.shake), rnd(-V.shake, V.shake)); V.shake *= .86; }
   c.drawImage(groundCv, X(0), Y(0), MW * T, MH * TH);
   const list = actors(g), viewer = tv ? null : ME, z = zoneRect(g, m);
@@ -1388,8 +1421,8 @@ function homeArt() {
 /* ===================== 📖 움직이는 게임 설명 =====================
    GUIDE의 한 칸이 그림 한 장: t 제목, cap 설명 글, P 한 바퀴 시간(초), d(c, k, t) 그리기(k는 0~1로 되풀이). 그림판은 가로 800·세로 400 기준. */
 const GT = 50, gSeg = (k, a, b) => clamp((k - a) / (b - a), 0, 1), gLerp = (a, b, k) => a + (b - a) * k;
-function gFloor(c) { c.fillStyle = '#ecdfc6'; c.fillRect(0, 0, 16 * GT, 8 * GT); c.strokeStyle = 'rgba(150,125,85,.17)'; c.lineWidth = 1.5; c.beginPath(); for (let x = 1; x < 16; x++) { c.moveTo(x * GT, 0); c.lineTo(x * GT, 8 * GT); } for (let y = 1; y < 8; y++) { c.moveTo(0, y * GT); c.lineTo(16 * GT, y * GT); } c.stroke(); }
-function gBush(c, x, y, w, h) { c.fillStyle = '#c3dd94'; rr(c, x - 3, y - 3, w * GT + 6, h * GT + 6, 12); c.fill(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (const [ox, oy, r] of [[.26, .3, .29], [.74, .27, .27], [.2, .8, .26], [.53, .88, .28], [.85, .8, .25]]) ball(c, x + (i + ox) * GT, y + (j + oy) * GT, r * GT); }
+function gFloor(c) { cobbles(c, GT, 16, 8, () => false); c.fillStyle = 'rgba(178,160,122,.42)'; c.fillRect(0, 0, 16 * GT, 8 * GT); }
+function gBush(c, x, y, w, h) { c.fillStyle = '#3f6c33'; rr(c, x - 6, y - 6, w * GT + 12, h * GT + 12, 14); c.fill(); c.fillStyle = '#4f8240'; rr(c, x - 2, y - 2, w * GT + 4, h * GT + 4, 12); c.fill(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let k = 0; for (const [ox, oy, r] of [[.26, .3, .29], [.74, .27, .27], [.2, .8, .26], [.53, .88, .28], [.85, .8, .25]]) ball(c, x + (i + ox) * GT, y + (j + oy) * GT, r * GT, r * GT, hsh(i, j, ++k) % 4 === 0 ? FLW[hsh(i, j) % 4] : null); } }
 function gBolt(c, x, y, a) { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = '#fff36b'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(-34, 0); c.lineTo(-16, -8); c.lineTo(-6, 7); c.lineTo(14, 0); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); c.restore(); }
 function gDot(c, x, y, r) { c.fillStyle = 'rgba(125,249,255,.45)'; c.beginPath(); c.arc(x, y, r * 1.7, 0, 7); c.fill(); c.fillStyle = '#e8feff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 function gText(c, txt, x, y, size, col) { c.font = `${size}px Jua`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = size * .28; c.strokeStyle = '#2a2440'; c.strokeText(txt, x, y); c.fillStyle = col || '#fff'; c.fillText(txt, x, y); }
